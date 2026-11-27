@@ -10,6 +10,8 @@
 **ASHA Awaaz (आशा आवाज़)**
 *Voice-first visit recording for India's ASHA community health workers — built voice-first with Wispr Flow.*
 Speak once, in your own Hindi–English mix. Confirm hands-free by voice. Done.
+- **Live Keyless HTTPS Demo:** https://asha-awaaz-production.up.railway.app
+- **Public GitHub Repo:** https://github.com/ag2631897-arch/asha-awaaz
 - **Voice-First Build Workflow:** Built using **Wispr Flow** for hands-free prompting, spec dictation, rural dialect test-case drafting, and rapid engineering iteration.
 
 ---

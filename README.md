@@ -5,6 +5,8 @@
 
 **Team:** Neural Knights — Aryan Gautam, Devesh Koshta
 **Event:** Scaler × Wispr Flow — Build for Bharat, Round 2 *(extension of Round 1 idea "ASHA Awaaz")*
+**Live Keyless HTTPS Demo (test voice on Chrome mobile/desktop):** https://asha-awaaz-production.up.railway.app
+**GitHub Repository:** https://github.com/ag2631897-arch/asha-awaaz
 **Workflow:** Built **voice-first** using **Wispr Flow** for hands-free prompting, spec dictation, and dialect test-case drafting.
 
 > **Demo & Safety Notice.** This is a hackathon prototype using **mock/fake data only**. Do not enter real patient information. Danger prompts are configurable rules reminding the worker to contact the ANM — they are **not** medical advice or a diagnosis. Items marked **[VERIFY]** in `docs/` must be validated against official MoHFW guidance before any real-world deployment.
