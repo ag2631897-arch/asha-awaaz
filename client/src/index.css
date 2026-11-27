@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F4F7F6;
+  --text: #111827;
+  --primary: #0F766E;
+  --success: #15803D;
+  --warn-bg: #FEF3C7;
+  --warn-text: #78350F;
+  --danger-bg: #FEE2E2;
+  --danger-text: #7F1D1D;
+  --border: #CBD5E1;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Noto Sans Devanagari", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", Mangal, sans-serif;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #0F766E;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+  .print-only-demo {
+    display: block !important;
+    border: 1px solid #000;
+    padding: 4px 8px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    text-align: center;
+  }
+}

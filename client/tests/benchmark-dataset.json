@@ -1,0 +1,422 @@
+[
+  {
+    "id": "B01",
+    "category": "clean-hinglish-anc",
+    "transcript": "Sunita ben, saatvaan mahina, BP 150 by 95, iron ki goli di, agli visit 15 tarikh",
+    "expected": { "patient_name": "Sunita", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B02",
+    "category": "devanagari-numbers",
+    "transcript": "कविता दीदी, पांचवां महीना, बीपी डेढ़ सौ बाय नब्बे, कैल्शियम की गोली दी, अगली विज़िट 20 तारीख",
+    "expected": { "patient_name": "कविता", "visit_type": "ANC", "pregnancy_month": 5, "bp_systolic": 150, "bp_diastolic": 90, "medicines_given": ["calcium"], "next_visit_date": "2026-12-20", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B03",
+    "category": "clean-hbnc",
+    "transcript": "Rita ben, navjaat bachcha din 7, vajan 3.1 kilo, doodh pilane ki salah di, agli visit 7 din baad",
+    "expected": { "patient_name": "Rita", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.1, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B04",
+    "category": "clean-hbyc",
+    "transcript": "Meena ji, 9 mahine ka bachcha, vajan 8 kilo, vitamin A diya, agli visit agle hafte",
+    "expected": { "patient_name": "Meena", "visit_type": "HBYC", "child_age_months": 9, "weight_kg": 8, "medicines_given": ["vitamin_a"], "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B05",
+    "category": "missing-date",
+    "transcript": "Asha devi, chautha mahina, BP 118 by 76, iron aur calcium ki goli di",
+    "expected": { "patient_name": "Asha", "visit_type": "ANC", "pregnancy_month": 4, "bp_systolic": 118, "bp_diastolic": 76, "medicines_given": ["iron", "calcium"], "next_visit_date": null, "danger_flags": [] }
+  },
+  {
+    "id": "B06",
+    "category": "newborn-danger",
+    "transcript": "Suman ben, navjaat bachcha din 3, doodh nahi pi raha aur saans tez hai, agli visit kal",
+    "expected": { "patient_name": "Suman", "visit_type": "HBNC", "hbnc_day": 3, "next_visit_date": "2026-11-28", "danger_flags": ["DR-NOFEED", "DR-BREATH"] }
+  },
+  {
+    "id": "B07",
+    "category": "out-of-range-bp",
+    "transcript": "Pooja ben, aathvaan mahina, BP 900, agli visit 10 tarikh",
+    "expected": { "patient_name": "Pooja", "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": null, "bp_diastolic": null, "next_visit_date": "2026-12-10", "danger_flags": [] }
+  },
+  {
+    "id": "B08",
+    "category": "hindi-number-words",
+    "transcript": "Rekha ji teesra mahina BP ek sau bees by assi folic acid diya agli visit parso",
+    "expected": { "patient_name": "Rekha", "visit_type": "ANC", "pregnancy_month": 3, "bp_systolic": 120, "bp_diastolic": 80, "medicines_given": ["folic_acid"], "next_visit_date": "2026-11-29", "danger_flags": [] }
+  },
+  {
+    "id": "B09",
+    "category": "devanagari-hbnc",
+    "transcript": "गीता देवी नवजात बच्चा दिन 14 वजन 3.4 किलो अगली विज़िट 7 दिन बाद",
+    "expected": { "patient_name": "गीता", "visit_type": "HBNC", "hbnc_day": 14, "weight_kg": 3.4, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B10",
+    "category": "devanagari-hbyc-years",
+    "transcript": "सविता बहन 1 साल का बच्चा वजन 9 किलो ओआरएस और जिंक दिया अगली विज़िट 28 तारीख",
+    "expected": { "patient_name": "सविता", "visit_type": "HBYC", "child_age_months": 12, "weight_kg": 9, "medicines_given": ["ors", "zinc"], "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B11",
+    "category": "maternal-bleeding-danger",
+    "transcript": "Kiran ben chhatha mahina khoon zyada bah raha hai BP 110/70 agli visit kal",
+    "expected": { "patient_name": "Kiran", "visit_type": "ANC", "pregnancy_month": 6, "bp_systolic": 110, "bp_diastolic": 70, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BLEED"] }
+  },
+  {
+    "id": "B12",
+    "category": "maternal-fever-fahrenheit",
+    "transcript": "Anita didi aathvaan mahina 101 degree bukhar hai paracetamol di agli visit kal",
+    "expected": { "patient_name": "Anita", "visit_type": "ANC", "pregnancy_month": 8, "temperature_c": 38.3, "medicines_given": ["paracetamol"], "next_visit_date": "2026-11-28", "danger_flags": ["DR-TEMP"] }
+  },
+  {
+    "id": "B13",
+    "category": "negated-fever-safe",
+    "transcript": "Seema ben navjaat din 21 bukhar nahi hai vajan 3.6 kilo agli visit 7 din baad",
+    "expected": { "patient_name": "Seema", "visit_type": "HBNC", "hbnc_day": 21, "weight_kg": 3.6, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B14",
+    "category": "discharge-danger",
+    "transcript": "Mamta ji navjaat din 7 maa ko badbu aa rahi hai agli visit kal",
+    "expected": { "patient_name": "Mamta", "visit_type": "HBNC", "hbnc_day": 7, "next_visit_date": "2026-11-28", "danger_flags": ["DR-DISCHARGE"] }
+  },
+  {
+    "id": "B15",
+    "category": "fits-danger",
+    "transcript": "Rani ben nauvaan mahina jhatke aaye BP 160 by 100 agli visit kal",
+    "expected": { "patient_name": "Rani", "visit_type": "ANC", "pregnancy_month": 9, "bp_systolic": 160, "bp_diastolic": 100, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BP", "DR-FITS"] }
+  },
+  {
+    "id": "B16",
+    "category": "bp-no-by-word",
+    "transcript": "Priya didi 7वां महीना बीपी 135 85 आयरन की गोली दी अगली विज़िट 5 दिसंबर",
+    "expected": { "patient_name": "Priya", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 135, "bp_diastolic": 85, "medicines_given": ["iron"], "next_visit_date": "2026-12-05", "danger_flags": [] }
+  },
+  {
+    "id": "B17",
+    "category": "indian-english-bp",
+    "transcript": "Neha ben fifth month BP one forty by ninety iron tablets given next visit 12 december",
+    "expected": { "patient_name": "Neha", "visit_type": "ANC", "pregnancy_month": 5, "bp_systolic": 140, "bp_diastolic": 90, "medicines_given": ["iron"], "next_visit_date": "2026-12-12", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B18",
+    "category": "honorific-bai-not-by",
+    "transcript": "Sita bai chautha mahina BP 115 by 75 iron diya agli visit 30 tarikh",
+    "expected": { "patient_name": "Sita", "visit_type": "ANC", "pregnancy_month": 4, "bp_systolic": 115, "bp_diastolic": 75, "medicines_given": ["iron"], "next_visit_date": "2026-11-30", "danger_flags": [] }
+  },
+  {
+    "id": "B19",
+    "category": "explicit-naam-keyword",
+    "transcript": "मरीज़ का नाम राधा है गर्भवती छठा महीना वजन 53 किलो अगली विज़िट 10 दिन बाद",
+    "expected": { "patient_name": "राधा", "visit_type": "ANC", "pregnancy_month": 6, "weight_kg": 53, "next_visit_date": "2026-12-07", "danger_flags": [] }
+  },
+  {
+    "id": "B20",
+    "category": "hbnc-day-42",
+    "transcript": "Shanti devi navjaat din bayalis vajan 4.2 kilo agli visit 15 tarikh",
+    "expected": { "patient_name": "Shanti", "visit_type": "HBNC", "hbnc_day": 42, "weight_kg": 4.2, "next_visit_date": "2026-12-15", "danger_flags": [] }
+  },
+  {
+    "id": "B21",
+    "category": "hbnc-day-1-homebirth",
+    "transcript": "Lakshmi ben navjaat bachcha pehla din vajan 2.8 kilo agli visit 2 din baad",
+    "expected": { "patient_name": "Lakshmi", "visit_type": "HBNC", "hbnc_day": 1, "weight_kg": 2.8, "next_visit_date": "2026-11-29", "danger_flags": [] }
+  },
+  {
+    "id": "B22",
+    "category": "hbyc-15-months",
+    "transcript": "Komal didi 15 mahine ka bachcha vajan 10 kilo albendazole diya agli visit 1 mahine baad",
+    "expected": { "patient_name": "Komal", "visit_type": "HBYC", "child_age_months": 15, "weight_kg": 10, "medicines_given": ["albendazole"], "next_visit_date": "2026-12-27", "danger_flags": [] }
+  },
+  {
+    "id": "B23",
+    "category": "hbyc-3-months",
+    "transcript": "Jyoti ben 3 mahine ka bachcha vajan 5.5 kilo teeka lagaya agli visit 15 tarikh",
+    "expected": { "patient_name": "Jyoti", "visit_type": "HBYC", "child_age_months": 3, "weight_kg": 5.5, "next_visit_date": "2026-12-15", "danger_flags": [] }
+  },
+  {
+    "id": "B24",
+    "category": "celsius-temp",
+    "transcript": "Usha ji navjaat din 28 temperature 38.5 degree agli visit kal",
+    "expected": { "patient_name": "Usha", "visit_type": "HBNC", "hbnc_day": 28, "temperature_c": 38.5, "next_visit_date": "2026-11-28", "danger_flags": ["DR-TEMP"] }
+  },
+  {
+    "id": "B25",
+    "category": "negated-medicine",
+    "transcript": "Poonam ben doosra mahina BP 110 by 70 iron nahi di calcium di agli visit 18 tarikh",
+    "expected": { "patient_name": "Poonam", "visit_type": "ANC", "pregnancy_month": 2, "bp_systolic": 110, "bp_diastolic": 70, "medicines_given": ["calcium"], "next_visit_date": "2026-12-18", "danger_flags": [] }
+  },
+  {
+    "id": "B26",
+    "category": "other-visit",
+    "transcript": "Ramesh ji anya visit bukhar 99 degree paracetamol di agli visit parso",
+    "expected": { "patient_name": "Ramesh", "visit_type": "OTHER", "temperature_c": 37.2, "medicines_given": ["paracetamol"], "next_visit_date": "2026-11-29", "danger_flags": [] }
+  },
+  {
+    "id": "B27",
+    "category": "paune-do-sau-bp",
+    "transcript": "Saroj ben saatvaan mahina BP paune do sau by nabbe agli visit kal",
+    "expected": { "patient_name": "Saroj", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 175, "bp_diastolic": 90, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B28",
+    "category": "sava-sau-bp",
+    "transcript": "Kamlesh didi teesra mahina BP sava sau by assi iron di agli visit 14 tarikh",
+    "expected": { "patient_name": "Kamlesh", "visit_type": "ANC", "pregnancy_month": 3, "bp_systolic": 125, "bp_diastolic": 80, "medicines_given": ["iron"], "next_visit_date": "2026-12-14", "danger_flags": [] }
+  },
+  {
+    "id": "B29",
+    "category": "missing-patient-name",
+    "transcript": "गर्भवती आठवां महीना बीपी 120 बाय 80 अगली विज़िट 15 तारीख",
+    "expected": { "patient_name": null, "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": 120, "bp_diastolic": 80, "next_visit_date": "2026-12-15", "danger_flags": [] }
+  },
+  {
+    "id": "B30",
+    "category": "invalid-hbnc-day-5",
+    "transcript": "Babita ben navjaat bachcha din 5 vajan 3 kilo agli visit 12 tarikh",
+    "expected": { "patient_name": "Babita", "visit_type": "HBNC", "hbnc_day": null, "weight_kg": 3, "next_visit_date": "2026-12-12", "danger_flags": [] }
+  },
+  {
+    "id": "B31",
+    "category": "lal-goli-synonym",
+    "transcript": "राधिका जी पाँचवाँ महीना लाल गोली दी वजन 50 किलो अगली विज़िट अगले हफ्ते",
+    "expected": { "patient_name": "राधिका", "visit_type": "ANC", "pregnancy_month": 5, "weight_kg": 50, "medicines_given": ["iron"], "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B32",
+    "category": "hbyc-12-months-devanagari",
+    "transcript": "अंजली दीदी बारह महीने का बच्चा वजन 9.5 किलो विटामिन ए दिया अगली विज़िट 25 तारीख",
+    "expected": { "patient_name": "अंजली", "visit_type": "HBYC", "child_age_months": 12, "weight_kg": 9.5, "medicines_given": ["vitamin_a"], "next_visit_date": "2026-12-25", "danger_flags": [] }
+  },
+  {
+    "id": "B33",
+    "category": "stt-slip-bhai-for-by",
+    "transcript": "सुनीता बेन सातवां महीना बीपी 150 भाई 95 आयरन की गोरी दी अगली विजिट 15 तारिक",
+    "expected": { "patient_name": "सुनीता", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B34",
+    "category": "stt-slip-bate-vp",
+    "transcript": "कविता दीदी छठा महीना वीपी 140 बटे 90 केल्शियम की गोली दी असली विजिट 20 तारीख",
+    "expected": { "patient_name": "कविता", "visit_type": "ANC", "pregnancy_month": 6, "bp_systolic": 140, "bp_diastolic": 90, "medicines_given": ["calcium"], "next_visit_date": "2026-12-20", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B35",
+    "category": "stt-spoken-decimal-hi",
+    "transcript": "रीता बेन नवजात बच्चा दिन 7 वजन तीन पॉइंट एक किलो अगली बजट 7 दिन बाद",
+    "expected": { "patient_name": "रीता", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.1, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B36",
+    "category": "stt-spoken-decimal-temp",
+    "transcript": "सुमन दीदी नवजात दिन 3 तापमान अड़तीस दशमलव पांच डिग्री अगली विजिट कल",
+    "expected": { "patient_name": "सुमन", "visit_type": "HBNC", "hbnc_day": 3, "temperature_c": 38.5, "next_visit_date": "2026-11-28", "danger_flags": ["DR-TEMP"] }
+  },
+  {
+    "id": "B37",
+    "category": "stt-dedh-sau-bhai",
+    "transcript": "Pooja ben aathvaan mahina BP dedh sau bhai assi iron diya agli visit 18 tarikh",
+    "expected": { "patient_name": "Pooja", "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": 150, "bp_diastolic": 80, "medicines_given": ["iron"], "next_visit_date": "2026-12-18", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B38",
+    "category": "stt-english-decimal",
+    "transcript": "Nisha ben newborn day 14 weight three point four kilo next visit 7 din baad",
+    "expected": { "patient_name": "Nisha", "visit_type": "HBNC", "hbnc_day": 14, "weight_kg": 3.4, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B39",
+    "category": "stt-devanagari-digits",
+    "transcript": "ममता बहन सातवाँ महीना बीपी १५०/९५ आयरन दी अगली विज़िट १५ तारीख",
+    "expected": { "patient_name": "ममता", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B40",
+    "category": "stt-hbyc-mixed-slip",
+    "transcript": "रेखा जी 6 महीने का बच्चा वजन सात पॉइंट पांच किलो ओआरएस और जिंक दिया अगली विजट अगले हफ्ते",
+    "expected": { "patient_name": "रेखा", "visit_type": "HBYC", "child_age_months": 6, "weight_kg": 7.5, "medicines_given": ["ors", "zinc"], "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B41",
+    "category": "marathi-anc-deedshe",
+    "transcript": "सुनीता ताई सातवा महिना बीपी दीडशे बाय नव्वद आयर्नची गोळी दिली पुढची भेट 15 तारीख",
+    "expected": { "patient_name": "सुनीता", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 90, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B42",
+    "category": "marathi-hbnc-newborn",
+    "transcript": "रीता मावशी नवजात बाळ दिवस 7 वजन 3.2 किलो पुढची भेट उद्या",
+    "expected": { "patient_name": "रीता", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.2, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B43",
+    "category": "marathi-hbyc",
+    "transcript": "मीना ताई 9 महिने बाळ वजन 8 किलो ओआरएस दिले पुढच्या आठवड्यात",
+    "expected": { "patient_name": "मीना", "visit_type": "HBYC", "child_age_months": 9, "weight_kg": 8, "medicines_given": ["ors"], "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B44",
+    "category": "marathi-danger-bleeding",
+    "transcript": "कविता ताई सहावा महिना जास्त रक्तस्राव आहे बीपी 110 बाय 70 पुढची भेट उद्या",
+    "expected": { "patient_name": "कविता", "visit_type": "ANC", "pregnancy_month": 6, "bp_systolic": 110, "bp_diastolic": 70, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BLEED"] }
+  },
+  {
+    "id": "B45",
+    "category": "bengali-anc-bp",
+    "transcript": "সুনীতা দিদি সাত মাস বিপি ১৫০ বাই ৯৫ আয়রন বড়ি দিয়েছি পরের ভিজিট ১৫ তারিখ",
+    "expected": { "patient_name": "সুনীতা", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B46",
+    "category": "bengali-hbnc-digits",
+    "transcript": "রীতা দিদি নবজাতক শিশু দিন ৭ ওজন ৩.২ কেজি পরের ভিজিট আগামী সপ্তাহে",
+    "expected": { "patient_name": "রীতা", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.2, "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B47",
+    "category": "bengali-hbyc-ors",
+    "transcript": "মীনা বৌদি ৯ মাসের শিশু ওজন ৮ কেজি ওআরএস ও জিংক দেওয়া হয়েছে পরের ভিজিট আগামীকাল",
+    "expected": { "patient_name": "মীনা", "visit_type": "HBYC", "child_age_months": 9, "weight_kg": 8, "medicines_given": ["ors", "zinc"], "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B48",
+    "category": "bengali-danger-newborn",
+    "transcript": "সুমন দিদি নবজাতক দিন ৩ দুধ খাচ্ছে না এবং শ্বাসকষ্ট আছে পরের ভিজিট আগামীকাল",
+    "expected": { "patient_name": "সুমন", "visit_type": "HBNC", "hbnc_day": 3, "next_visit_date": "2026-11-28", "danger_flags": ["DR-NOFEED", "DR-BREATH"] }
+  },
+  {
+    "id": "B49",
+    "category": "dialect-bhojpuri-anc",
+    "transcript": "सुनीता माई सातवा महिनवा बीपी 145 बाय 92 आयरन गोली दई अगिला भेंट 12 तारीख",
+    "expected": { "patient_name": "सुनीता", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 145, "bp_diastolic": 92, "medicines_given": ["iron"], "next_visit_date": "2026-12-12", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B50",
+    "category": "dialect-bhojpuri-danger",
+    "transcript": "चमेली माई नवजात बच्चवा दिन 3 दूध ना पीअत और सांस फूलत बा अगिला भेंट कल",
+    "expected": { "patient_name": "चमेली", "visit_type": "HBNC", "hbnc_day": 3, "next_visit_date": "2026-11-28", "danger_flags": ["DR-NOFEED", "DR-BREATH"] }
+  },
+  {
+    "id": "B51",
+    "category": "dialect-bundeli-bleeding",
+    "transcript": "राधा बहन आठवा महिनवा खून जादा बह रहा बीपी 118 बाय 78 अगली विजिट कल",
+    "expected": { "patient_name": "राधा", "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": 118, "bp_diastolic": 78, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BLEED"] }
+  },
+  {
+    "id": "B52",
+    "category": "marathi-newborn-danger",
+    "transcript": "सुमन ताई नवजात बाळ दिवस 3 दूध पीत नाही आणि दम लागतो पुढची भेट उद्या",
+    "expected": { "patient_name": "सुमन", "visit_type": "HBNC", "hbnc_day": 3, "next_visit_date": "2026-11-28", "danger_flags": ["DR-NOFEED", "DR-BREATH"] }
+  },
+  {
+    "id": "B53",
+    "category": "rural-slang-anc-swelling-pills",
+    "transcript": "बबीता भौजी पाँव भारी है सातवाँ महिनवा बीपी 150 बटे 95 हाथ पाँव फूल गए खून की गोली और सफ़ेद गोली दी अगली विज़िट 15 तारीख",
+    "expected": { "patient_name": "बबीता", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron", "calcium"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP", "DR-SWELL"] }
+  },
+  {
+    "id": "B54",
+    "category": "rural-slang-pasli-sadhe-teen",
+    "transcript": "चमेली काकी नवजात बच्चवा दिन 3 वजन साढ़े तीन किलो पसली चल रही है और बदन गरम है अगली विज़िट कल",
+    "expected": { "patient_name": "चमेली", "visit_type": "HBNC", "hbnc_day": 3, "weight_kg": 3.5, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BREATH", "DR-FEVER"] }
+  },
+  {
+    "id": "B55",
+    "category": "rural-slang-pet-se-lal-paani",
+    "transcript": "लक्ष्मी बाईसा पेट से है छठा महीनो लाल पानी जा रहा है और चेहरे पर सूजन है अगली विज़िट काले",
+    "expected": { "patient_name": "लक्ष्मी", "visit_type": "ANC", "pregnancy_month": 6, "next_visit_date": "2026-11-28", "danger_flags": ["DR-BLEED", "DR-SWELL"] }
+  },
+  {
+    "id": "B56",
+    "category": "rural-slang-chhati-mirgi",
+    "transcript": "सावित्री काकी नवजात टाबर दिन 7 छती से नहीं लग रहा और अकड़न है अगली विज़िट कल",
+    "expected": { "patient_name": "सावित्री", "visit_type": "HBNC", "hbnc_day": 7, "next_visit_date": "2026-11-28", "danger_flags": ["DR-NOFEED", "DR-FITS"] }
+  },
+  {
+    "id": "B57",
+    "category": "rural-slang-takat-haddi-sui",
+    "transcript": "किरण भौजी उमीद से है पाँचवाँ महीना ताकत की गोली और हड्डी की गोली दी सुई लगवाई अगली विज़िट 20 तारीख",
+    "expected": { "patient_name": "किरण", "visit_type": "ANC", "pregnancy_month": 5, "medicines_given": ["iron", "calcium"], "next_visit_date": "2026-12-20", "danger_flags": [] }
+  },
+  {
+    "id": "B58",
+    "category": "gujarati-anc-digits",
+    "transcript": "મીના બેન ગર્ભવતી ૭ મહિના બીપી ૧૫૦ બાય ૯૫ આયર્ન ગોળી આપી આગલી મુલાકાત ૧૫ તારીખ",
+    "expected": { "patient_name": "મીના", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B59",
+    "category": "odia-hbnc",
+    "transcript": "ସୁନୀତା ଦେବୀ ନବଜାତ ଶିଶୁ ଦିନ ୭ ଓଜନ ୩.୨ କିଲୋ ପରବର୍ତ୍ତୀ ଭିଜିଟ୍ ଆସନ୍ତାକାଲି",
+    "expected": { "patient_name": "ସୁନୀତା", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.2, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B60",
+    "category": "telugu-anc-bp",
+    "transcript": "లక్ష్మి అక్క గర్భిణి 7 నెల బీపీ 145 బై 90 ఐరన్ మాత్ర ఇచ్చాము తదుపరి విజిట్ 15 తేదీ",
+    "expected": { "patient_name": "లక్ష్మి", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 145, "bp_diastolic": 90, "medicines_given": ["iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B61",
+    "category": "tamil-hbyc",
+    "transcript": "கவிதா அக்கா 9 மாத குழந்தை எடை 8 கிலோ ஓஆர்எஸ் கொடுக்கப்பட்டது அடுத்த விசிட் அடுத்த வாரம்",
+    "expected": { "patient_name": "கவிதா", "visit_type": "HBYC", "child_age_months": 9, "weight_kg": 8, "medicines_given": ["ors"], "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B62",
+    "category": "kannada-anc",
+    "transcript": "ಗೀತಾ ಅಕ್ಕ ಗರ್ಭಿಣಿ 8 ತಿಂಗಳು ಬಿಪಿ 120 ಬೈ 80 ಕ್ಯಾಲ್ಸಿಯಂ ಮಾತ್ರೆ ಕೊಡಲಾಗಿದೆ ಮುಂದಿನ ಭೇಟಿ ನಾಳೆ",
+    "expected": { "patient_name": "ಗೀತಾ", "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": 120, "bp_diastolic": 80, "medicines_given": ["calcium"], "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B63",
+    "category": "malayalam-hbnc",
+    "transcript": "അനിത അമ്മ നവജാത കുഞ്ഞ് ദിവസം 14 ഭാരം 3.4 കിലോ അടുത്ത സന്ദർശനം നാളെ",
+    "expected": { "patient_name": "അനിത", "visit_type": "HBNC", "hbnc_day": 14, "weight_kg": 3.4, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B64",
+    "category": "chhattisgarhi-haryanvi-hbyc",
+    "transcript": "रीना दई 6 महीना छोरा वजन साढ़े सात किलो पोलियो की बूँद अगली विज़िट काल्हि",
+    "expected": { "patient_name": "रीना", "visit_type": "HBYC", "child_age_months": 6, "weight_kg": 7.5, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B65",
+    "category": "codemix-marathi-bhojpuri-english-typo",
+    "transcript": "Sunita tai garodar aahe 7th mahinwa BP deedshe bate 95 calshium aur laal goli dili pudhchi visit 15 tarikh",
+    "expected": { "patient_name": "Sunita", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 150, "bp_diastolic": 95, "medicines_given": ["calcium", "iron"], "next_visit_date": "2026-12-15", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B66",
+    "category": "codemix-bengali-marathi-phonetic-hindi",
+    "transcript": "Rita boudi nabjaat bachcha day 7 bajan sadhe teen kg porer bhet agamikal",
+    "expected": { "patient_name": "Rita", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.5, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B67",
+    "category": "codemix-suffix-glued-stems",
+    "transcript": "Kavita didi garbhbati 6 mahina BP 130 by 85 ironchi goli aur pholic di tarikhla 20",
+    "expected": { "patient_name": "Kavita", "visit_type": "ANC", "pregnancy_month": 6, "bp_systolic": 130, "bp_diastolic": 85, "medicines_given": ["iron", "folic_acid"], "next_visit_date": "2026-12-20", "danger_flags": [] }
+  },
+  {
+    "id": "B68",
+    "category": "codemix-fuzzy-misspellings",
+    "transcript": "Meena ben pregnent 8th mahyna BP 145/92 calshium di agli bisit 10 december",
+    "expected": { "patient_name": "Meena", "visit_type": "ANC", "pregnancy_month": 8, "bp_systolic": 145, "bp_diastolic": 92, "medicines_given": ["calcium"], "next_visit_date": "2026-12-10", "danger_flags": ["DR-BP"] }
+  },
+  {
+    "id": "B69",
+    "category": "codemix-devanagari-phonetic-mix",
+    "transcript": "पूजा ताई नबजात बच्चा दिन 14 बजन 3.3 किलो पुढची विजिट udya",
+    "expected": { "patient_name": "पूजा", "visit_type": "HBNC", "hbnc_day": 14, "weight_kg": 3.3, "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B70",
+    "category": "codemix-multi-script-south-hindi",
+    "transcript": "Lakshmi akka garbhini 5 maas BP 122 by 78 ironchi goli di next visit repu",
+    "expected": { "patient_name": "Lakshmi", "visit_type": "ANC", "pregnancy_month": 5, "bp_systolic": 122, "bp_diastolic": 78, "medicines_given": ["iron"], "next_visit_date": "2026-11-28", "danger_flags": [] }
+  }
+]

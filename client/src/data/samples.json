@@ -1,0 +1,100 @@
+[
+  {
+    "id": "S-01",
+    "tag_hi": "गर्भवती + ज़्यादा BP",
+    "tag_en": "ANC + High BP danger",
+    "transcript": "Sunita ben, saatvaan mahina, BP 150 by 95, iron ki goli di, agli visit 15 tarikh",
+    "confidence": 0.94
+  },
+  {
+    "id": "S-02",
+    "tag_hi": "हिंदी संख्या (डेढ़ सौ)",
+    "tag_en": "Devanagari + Hindi numbers",
+    "transcript": "कविता दीदी, पांचवां महीना, बीपी डेढ़ सौ बाय नब्बे, कैल्शियम की गोली दी, अगली विज़िट 20 तारीख",
+    "confidence": 0.92
+  },
+  {
+    "id": "S-03",
+    "tag_hi": "नवजात (HBNC दिन 7)",
+    "tag_en": "Newborn HBNC day 7",
+    "transcript": "Rita ben, navjaat bachcha din 7, vajan 3.1 kilo, doodh pilane ki salah di, agli visit 7 din baad",
+    "confidence": 0.91
+  },
+  {
+    "id": "S-04",
+    "tag_hi": "छोटा बच्चा (HBYC 9 महीने)",
+    "tag_en": "Young child HBYC 9 months",
+    "transcript": "Meena ji, 9 mahine ka bachcha, vajan 8 kilo, vitamin A diya, agli visit agle hafte",
+    "confidence": 0.9
+  },
+  {
+    "id": "S-05",
+    "tag_hi": "अगली तारीख़ छूटी (सवाल)",
+    "tag_en": "Missing date (triggers question)",
+    "transcript": "Asha devi, chautha mahina, BP 118 by 76, iron aur calcium ki goli di",
+    "confidence": 0.93
+  },
+  {
+    "id": "S-06",
+    "tag_hi": "नवजात ख़तरे के संकेत",
+    "tag_en": "Newborn danger signs",
+    "transcript": "Suman ben, navjaat bachcha din 3, doodh nahi pi raha aur saans tez hai, agli visit kal",
+    "confidence": 0.89
+  },
+  {
+    "id": "S-07",
+    "tag_hi": "गलत BP (सीमा से बाहर)",
+    "tag_en": "Out-of-range BP 900 (TC-11)",
+    "transcript": "Pooja ben, aathvaan mahina, BP 900, agli visit 10 tarikh",
+    "confidence": 0.88
+  },
+  {
+    "id": "S-08",
+    "tag_hi": "अस्पष्ट आवाज़ (कम शब्द)",
+    "tag_en": "Noisy / 2 words (rejected, TC-05)",
+    "transcript": "hello bp",
+    "confidence": 0.42
+  },
+  {
+    "id": "S-09",
+    "tag_hi": "मराठी (Marathi ANC + BP)",
+    "tag_en": "Marathi ANC + High BP",
+    "transcript": "सुनीता ताई, सातवा महिना, बीपी दीडशे बाय नव्वद, आयर्नची गोळी दिली, पुढची भेट 15 तारीख",
+    "confidence": 0.93
+  },
+  {
+    "id": "S-10",
+    "tag_hi": "বাংলা (Bengali HBNC)",
+    "tag_en": "Bengali Newborn HBNC Day 7",
+    "transcript": "রীতা দিদি, নবজাতক শিশু দিন ৭, ওজন ৩.২ কেজি, পরের ভিজিট আগামী সপ্তাহে",
+    "confidence": 0.91
+  },
+  {
+    "id": "S-11",
+    "tag_hi": "ग्रामीण बोली (पाँव भारी + सूजन + लाल/सफ़ेद गोली)",
+    "tag_en": "Rural slang (paon bhari + swelling + red/white pills)",
+    "transcript": "बबीता भौजी, पाँव भारी है सातवाँ महिनवा, बीपी 150 बटे 95, हाथ-पाँव फूल गए, खून की गोली और सफ़ेद गोली दी, अगली विज़िट 15 तारीख",
+    "confidence": 0.9
+  },
+  {
+    "id": "S-12",
+    "tag_hi": "नवजात ग्रामीण संकेत (पसली चलना + साढ़े तीन किलो)",
+    "tag_en": "Rural newborn danger (pasli chal rahi + sadhe teen kg)",
+    "transcript": "चमेली काकी, नवजात बच्चवा दिन 3, वजन साढ़े तीन किलो, पसली चल रही है और बदन गरम है, अगली विज़िट कल",
+    "confidence": 0.89
+  },
+  {
+    "id": "S-13",
+    "tag_hi": "कोड-मिक्स (मराठी + भोजपुरी + हिंदी + इंग्लिश + अशुद्ध शब्द)",
+    "tag_en": "Wild Code-Mix (Marathi + Bhojpuri + Hindi + English + typos)",
+    "transcript": "Sunita tai, garodar aahe 7th mahinwa, BP deedshe bate 95, calshium aur laal goli dili, pudhchi visit 15 tarikh",
+    "confidence": 0.91
+  },
+  {
+    "id": "S-14",
+    "tag_hi": "कोड-मिक्स (बंगाली + मराठी + हिंदी उच्चारण)",
+    "tag_en": "Wild Code-Mix (Bengali + phonetic Hindi + Marathi + English)",
+    "transcript": "Rita boudi, nabjaat bachcha day 7, bajan sadhe teen kg, porer bhet agamikal",
+    "confidence": 0.9
+  }
+]

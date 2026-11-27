@@ -1,0 +1,16 @@
+{
+  "name": "आशा आवाज़ — ASHA Awaaz",
+  "short_name": "ASHA Awaaz",
+  "description": "Voice-first visit recording for ASHA community health workers (demo, fake data only)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

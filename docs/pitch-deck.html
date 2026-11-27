@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ASHA Awaaz — Pitch Deck (Text-Readable PDF Export)</title>
+  <style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      background: #e2e8f0;
+      color: #111827;
+      line-height: 1.45;
+    }
+    .print-bar {
+      position: sticky; top: 0; z-index: 10;
+      background: #0F766E; color: #fff; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600;
+    }
+    .print-bar button {
+      background: #fff; color: #0F766E; border: 0; border-radius: 8px;
+      padding: 8px 16px; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .slide {
+      width: 13.333in; height: 7.5in;
+      margin: 24px auto; background: #ffffff;
+      padding: 0.55in 0.7in;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      page-break-after: always; break-after: page;
+      position: relative; overflow: hidden;
+    }
+    .slide.cover {
+      background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+      color: #ffffff;
+    }
+    .tag {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: #CCFBF1; color: #0F766E; font-weight: 700; font-size: 13px;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .cover .tag { background: rgba(255,255,255,0.18); color: #ffffff; }
+    h1 { font-size: 52px; margin: 14px 0 8px; line-height: 1.1; }
+    h2 { font-size: 34px; margin: 10px 0 14px; color: #0F766E; line-height: 1.15; }
+    .subtitle { font-size: 22px; opacity: 0.94; max-width: 9.5in; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: #F4F7F6; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 18px 20px;
+    }
+    .card.accent { border-color: #0F766E; background: #F0FDFA; }
+    .card.warn { border-color: #D97706; background: #FEF3C7; color: #78350F; }
+    .card.danger { border-color: #B91C1C; background: #FEE2E2; color: #7F1D1D; }
+    .card h3 { margin: 0 0 8px; font-size: 19px; color: #0F766E; }
+    .card.warn h3 { color: #78350F; }
+    .card.danger h3 { color: #7F1D1D; }
+    ul { margin: 6px 0; padding-left: 20px; font-size: 17px; }
+    li { margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+    th, td { border: 1px solid #CBD5E1; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F4F7F6; color: #0F766E; font-weight: 700; }
+    .kpi { font-size: 36px; font-weight: 800; color: #0F766E; line-height: 1.1; }
+    .kpi-label { font-size: 14px; font-weight: 700; color: #475569; margin-top: 4px; }
+    .quote {
+      background: #F0FDFA; border-left: 5px solid #0F766E; padding: 14px 18px;
+      font-size: 19px; font-weight: 600; border-radius: 8px; margin-bottom: 14px;
+    }
+    .footer {
+      display: flex; justify-content: space-between; font-size: 13px; color: #64748B;
+      border-top: 1px solid #E2E8F0; padding-top: 10px;
+    }
+    .cover .footer { color: rgba(255,255,255,0.8); border-top-color: rgba(255,255,255,0.25); }
+    @media print {
+      body { background: #fff; }
+      .print-bar { display: none; }
+      .slide { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>ASHA Awaaz — Text-Readable Pitch Deck (Press Print → Save as PDF with Background Graphics ON)</span>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover">
+    <div>
+      <span class="tag">Scaler × Wispr Flow · Build for Bharat · Round 2 (Extension of Round 1)</span>
+    </div>
+    <div>
+      <h1>आशा आवाज़ · ASHA Awaaz</h1>
+      <p class="subtitle"><strong>Voice-first</strong> visit recording for India's ASHA community health workers.<br/>Speak once in your own Hindi–English mix. Confirm hands-free by voice. Done.</p>
+      <div style="margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 16px;">
+        <span class="tag">Team Neural Knights: Aryan Gautam, Devesh Koshta</span>
+        <span class="tag">Theme: Healthcare Access · Voice-First</span>
+        <span class="tag">🎙️ Built Voice-First with Wispr Flow (Prompting &amp; Dictation)</span>
+        <span class="tag">Keyless Docker Prototype · Mock Data Only</span>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Honesty note: Hackathon prototype with mock data only. Pilot metrics are targets, not field results.</span>
+      <span>1 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM -->
+  <section class="slide">
+    <div>
+      <span class="tag">1. The Problem</span>
+      <h2>Double entry, late nights, and missed follow-ups</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>What happens after every home visit</h3>
+          <ul>
+            <li>ASHAs visit 6–10 homes daily: pregnant women (ANC), newborns (HBNC), and young children (HBYC).</li>
+            <li>The same facts get recorded <strong>multiple times</strong>: by hand in paper registers/cards, then re-entered into English-menu mobile forms late at night.</li>
+            <li>Typing regional scripts on a small phone while caring for a mother or newborn leads to skipped entries and errors.</li>
+            <li>Delays hide missed antenatal check-ups, overdue newborn visits, and danger signs.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Evidence that shaped our design</h3>
+          <ul>
+            <li><strong>UP Observational Study (Indian Pediatrics, 2014):</strong> ASHAs struggled to examine newborns and write records simultaneously, leaving assessment gaps.</li>
+            <li><strong>MoHFW Home-Visit Job Aid &amp; NHM Incentives:</strong> HBNC (days 3, 7, 14, 21, 28, 42) and HBYC (3, 6, 9, 12, 15 mo) cards are the basis for ASHA incentive payment — missing records cost her income.</li>
+            <li><strong>CHW Payment Study (PMC):</strong> Duplicated records create heavy administrative burden.</li>
+            <li><strong>SHG Digital Slate Field Trial (2010):</strong> Spoken whole-number read-back builds trust; printable paper copies remain essential.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>2 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 3: SOLUTION -->
+  <section class="slide">
+    <div>
+      <span class="tag">2. The Solution · Voice-First by Design</span>
+      <h2>Voice-First End-to-End: Speak Once → Confirm Hands-Free → 3 Outputs</h2>
+      <div class="quote">
+        “Sunita ben, saatvaan mahina, BP 150 by 95, iron ki goli di, agli visit 15 tarikh.”
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h3>1. Capture &amp; Code-Mix</h3>
+          <p style="font-size:14.5px;margin:0;">120 px mic with pause-tolerant listening &amp; live audio meter. Understands <strong>4 UI languages</strong>, <strong>10 Indian scripts</strong>, <strong>12+ rural dialects</strong>, and wild code-mixing + phonetic slips (<em>“calshium”</em>, <em>“nabjaat”</em>).</p>
+        </div>
+        <div class="card">
+          <h3>2. Never Guess</h3>
+          <p style="font-size:14.5px;margin:0;">Local parser extracts fields in <strong>0.24 ms</strong>. Missing/out-of-range values stay yellow &amp; ask 1 question aloud. Duplicate names (e.g. 2 <em>Sunitas</em>) disambiguate by voice (<em>“Ramesh”</em> / <em>“पूर्वी टोला”</em>) + show BP trend.</p>
+        </div>
+        <div class="card accent">
+          <h3>3. Voice Confirm</h3>
+          <p style="font-size:14.5px;margin:0;">Reads whole numbers aloud (<em>“एक सौ पचास बाई पचानवे। सही है?”</em>) &amp; auto-listens hands-free: say <strong>“नहीं, 140”</strong> or multi-field fixes, or <strong>“हाँ”</strong> to save offline.</p>
+        </div>
+        <div class="card">
+          <h3>4. Multi-Output</h3>
+          <p style="font-size:14.5px;margin:0;">1 voice note populates printable <strong>Register</strong>, <strong>App Form</strong>, <strong>Longitudinal Patient Cards</strong>, <strong>ANM Roster &amp; HBNC/HBYC Incentive Tracker</strong>, RCH/e-Kavach exports &amp; <strong>AES-256-GCM</strong> sync.</p>
+        </div>
+      </div>
+      <div class="card danger" style="margin-top:16px;padding:12px 18px;font-size:15px;">
+        <strong>Non-diagnostic safety prompt:</strong> Configurable rules catch rural idioms &amp; vitals (ANC BP ≥ 140/90, <em>पसली चल रही</em> chest indrawing, <em>हाथ-पाँव सूजन</em>, <em>लाल पानी</em>, baby not feeding; negation-aware) and alert <em>“तुरंत ANM को बताएँ”</em> — never a diagnosis.
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>3 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 4: WHO IT IS FOR & HOW MANY -->
+  <section class="slide">
+    <div>
+      <span class="tag">3. Users &amp; Scale</span>
+      <h2>Who it is for and how many</h2>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card accent">
+          <div class="kpi">~10.4 Lakh</div>
+          <div class="kpi-label">ASHA Workers Nationally (Sep 2026 report)</div>
+          <p style="font-size:15px;margin:8px 0 0;">Primary users. Basic Android phones, Hindi + English mix, regional accents, 6–10 home visits/day.</p>
+        </div>
+        <div class="card">
+          <div class="kpi">Per Block</div>
+          <div class="kpi-label">ANMs &amp; Health Supervisors</div>
+          <p style="font-size:15px;margin:8px 0 0;">Support ~8–15 ASHAs each. Need instant visibility into overdue HBNC/HBYC visits and danger cases.</p>
+        </div>
+        <div class="card">
+          <div class="kpi">~50 ASHAs</div>
+          <div class="kpi-label">Initial 1-District Pilot Scope</div>
+          <p style="font-size:15px;margin:8px 0 0;">Reaching several thousand mothers and newborns across one block over 8 weeks before scaling.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Built for frontline reality (Illustrative persona: Kamla Devi, 34, Class 10)</h3>
+        <ul>
+          <li><strong>No English menus to learn:</strong> Hindi (Devanagari) default with 1-tap English toggle; icon + colour + text on every status.</li>
+          <li><strong>Sunlight &amp; thumb-friendly:</strong> High-contrast palette (≥ 4.5:1), 18–26 px type, ≥ 56 px touch targets, one primary action per screen.</li>
+          <li><strong>Intermittent rural network:</strong> IndexedDB + Service Worker keep saving, viewing, printing, and CSV export working offline.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>4 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 5: ARCHITECTURE & BENCHMARK -->
+  <section class="slide">
+    <div>
+      <span class="tag">4. Working Prototype &amp; Benchmark</span>
+      <h2>Built end-to-end, keyless, tested, and measured honestly</h2>
+      <div class="grid-2">
+        <div class="card" style="padding:14px 18px;">
+          <h3>Architecture (Single Container, Port 3000)</h3>
+          <ul style="font-size:15px;margin:4px 0;">
+            <li style="margin-bottom:6px;"><strong>Code-split Voice-First Client (React 18 + TS + Dexie + SW):</strong> Pure-function voice state machine, 4-language UI (<code>hi</code>/<code>mr</code>/<code>bn</code>/<code>en</code>), Pan-India code-mix &amp; phonetic parser, longitudinal Patient Cards (BP trends + voice disambiguation), ANM Roster, HBNC/HBYC tracker, Web Crypto <strong>AES-256-GCM</strong> sync, and RCH/e-Kavach exports.</li>
+            <li style="margin-bottom:6px;"><strong>Server (Node 20 + Express):</strong> Serves static SPA + <code>GET /api/health</code> + optional DPDP <code>POST /api/transcribe</code> (Sarvam / Whisper / IndicConformer) + optional Zod-validated <code>POST /api/extract</code> (returns <code>501</code> keyless; never logs audio or transcripts).</li>
+            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 34 client tests, 5 server tests, 0 secrets, live browser end-to-end pass.</li>
+          </ul>
+        </div>
+        <div class="card accent" style="padding:14px 18px;">
+          <h3>Parser Benchmark (70 Pan-India &amp; Code-Mix Utterances)</h3>
+          <p style="font-size:14px;margin:0 0 8px;">Covers Hinglish, Devanagari, Chrome <code>hi-IN</code> slips, rural slang (<em>“पाँव भारी”</em>, <em>“पसली चल रही”</em>), 10 Indian scripts, and wild code-mixing + phonetic recovery (<em>“nabjaat”</em>, <em>“calshium”</em>, <em>“ironchi”</em>).</p>
+          <table style="font-size:14.5px;">
+            <thead>
+              <tr><th>Run</th><th>Field Acc.</th><th>Exact Match</th><th>Danger</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Initial baseline (32)</td><td>95.0%</td><td>75.0%</td><td>90.0%</td></tr>
+              <tr><td><strong>Pan-India + Code-Mix (70)</strong></td><td><strong>478/478 (100%)</strong></td><td><strong>70/70 (100%)</strong></td><td><strong>31/31 (100%)</strong></td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:13px;color:#475569;margin:8px 0 0;">Mean parse latency: <strong>0.23 ms/utterance</strong>. Bugs caught &amp; fixed: decimal regex splitting (<code>3.1 → 3</code>) and temperature stealing HBNC days. <em>Built-in Live WER Bench supports real volunteer audio trials.</em></p>
+        </div>
+      </div>
+      <div class="card accent" style="margin-top:12px;padding:10px 16px;font-size:14.5px;border-left:5px solid #0F766E;">
+        <strong>🎙️ Built Voice-First with Wispr Flow:</strong> We practiced what we preach — using <strong>Wispr Flow</strong> throughout development to dictate prompts, product specs, rural dialect/code-mix test cases, and engineering iterations hands-free, turning natural spoken thoughts into a shipped voice-first product for Bharat.
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>5 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 6: DEPENDENCIES & RESILIENCE -->
+  <section class="slide">
+    <div>
+      <span class="tag">5. Dependencies &amp; Unit Economics</span>
+      <h2>What it depends on — and what happens if it gets costly or stops</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">Dependency</th>
+            <th style="width:24%;">What it powers</th>
+            <th style="width:14%;">Default Cost</th>
+            <th style="width:40%;">Fallback if it becomes costly or stops</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pluggable SpeechAdapter</strong> (Web Speech + DPDP <code>/api/transcribe</code>)</td>
+            <td>Speech in / spoken read-back across 4+ Indic languages</td>
+            <td><strong>₹0</strong> (default keyless)</td>
+            <td><strong>Core flow stays alive:</strong> visual read-back, large visit-type buttons + 64 px number pad, and sample-phrase mode need zero speech APIs. Plugging <code>STT_PROVIDER</code> switches via <code>MediaRecorder</code> to India-hosted Sarvam AI, self-hosted Whisper, or AI4Bharat IndicConformer for all browsers &amp; DPDP compliance.</td>
+          </tr>
+          <tr>
+            <td><strong>Pan-India Code-Mix Parser &amp; Rules</strong></td>
+            <td>Extraction, 8 Indic digit scripts, phonetic recovery, danger rules</td>
+            <td><strong>₹0</strong> (on-device)</td>
+            <td>Zero external dependency — pure TypeScript + JSON tables bundled &amp; code-split locally (~0.24 ms/parse).</td>
+          </tr>
+          <tr>
+            <td><strong>Optional LLM Endpoint</strong> (<code>/api/extract</code>)</td>
+            <td>Secondary extraction assist for messy phrasing</td>
+            <td><strong>₹0</strong> (off by default)</td>
+            <td>App starts with no keys; if disabled, rate-limited, slow (&gt; 8 s), or invalid JSON, the app silently falls back to the rule-based parser.</td>
+          </tr>
+          <tr>
+            <td><strong>IndexedDB + Service Worker</strong></td>
+            <td>Offline storage &amp; offline reload</td>
+            <td><strong>₹0</strong> (browser)</td>
+            <td>Private-mode in-memory fallback keeps recording functional for the session.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="card accent" style="margin-top:16px;padding:12px 18px;font-size:16px;">
+        <strong>Variable operating cost in default configuration: ₹0 per ASHA per month.</strong> Static/container hosting scales to thousands of workers on minimal compute because parsing and storage run on the worker's device.
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>6 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 7: SAFETY, PRIVACY & HONESTY -->
+  <section class="slide">
+    <div>
+      <span class="tag">6. Safety, Privacy &amp; Honest Limits</span>
+      <h2>Safety by design — and what must be verified before real use</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Built-in guardrails already implemented</h3>
+          <ul>
+            <li><strong>Never guess:</strong> Unclear or out-of-range inputs stay blank/yellow and are asked explicitly; nothing saves without confirmation.</li>
+            <li><strong>No silent misrecognition:</strong> Low confidence (&lt; 0.6) or &lt; 3 words rejected; whole-number read-back &amp; voice duplicate-name disambiguation prevent wrong-patient records.</li>
+            <li><strong>DPDP privacy-by-design:</strong> Client-side <strong>AES-256-GCM (PBKDF2-SHA256)</strong> encrypted sync bundle + pluggable India-resident/on-prem <code>/api/transcribe</code> adapter; server never logs audio or transcripts.</li>
+            <li><strong>Mock data &amp; non-diagnostic:</strong> Permanent <em>“डेमो — नकली डेटा”</em> banner; danger banners only alert to contact the ANM.</li>
+          </ul>
+        </div>
+        <div class="card warn">
+          <h3>Required before real-world deployment</h3>
+          <ul>
+            <li><strong>Enable DPDP Indic STT in production:</strong> Default keyless mode uses Chrome Web Speech (vendor cloud — demo data only). Production rollout sets <code>STT_PROVIDER</code> to India-hosted / on-prem Indic STT + consent flow + legal review.</li>
+            <li><strong>[VERIFY] Domain &amp; State Schemas:</strong> Confirm exact danger thresholds, BP recording scope, and exported RCH / ANMOL / e-Kavach columns with MoHFW &amp; state officials.</li>
+            <li><strong>Real field audio benchmark:</strong> Collect real rural volunteer recordings via the built-in <strong>Live Audio &amp; WER Benchmark</strong> tool across accents &amp; noisy homes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>7 / 8</span></div>
+  </section>
+
+  <!-- SLIDE 8: LAUNCH PLAN -->
+  <section class="slide">
+    <div>
+      <span class="tag">7. Launch Plan &amp; Pilot Targets</span>
+      <h2>One block, 50 ASHAs, 8 weeks — expand only on measured results</h2>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <h3>Phase 1 · Weeks 1–2</h3>
+          <p style="font-size:15px;margin:0;">Partner with 1 block health office or public-health NGO. Verify <strong>[VERIFY]</strong> clinical thresholds &amp; local register columns with ANMs. Integrate DPDP-compliant Indic STT.</p>
+        </div>
+        <div class="card">
+          <h3>Phase 2 · Weeks 3–4</h3>
+          <p style="font-size:15px;margin:0;">Train ~50 ASHAs through their existing ANM / block facilitators (1-hour hands-on training). Run alongside paper registers — zero disruption to incentive claims.</p>
+        </div>
+        <div class="card accent">
+          <h3>Phase 3 · Weeks 5–8</h3>
+          <p style="font-size:15px;margin:0;">Measure baseline (week 0) vs week 8 on speed, timeliness, accuracy, and retention. Scale to additional blocks or integrate state sync only after targets are met.</p>
+        </div>
+      </div>
+      <h3 style="margin:0 0 10px;color:#0F766E;font-size:19px;">8-Week Pilot Targets <span style="font-weight:400;color:#64748B;font-size:15px;">(explicit targets to measure, not current results)</span></h3>
+      <div class="grid-4">
+        <div class="card accent"><div class="kpi">&lt; 60 s</div><div class="kpi-label">Time to speak &amp; confirm 1 visit</div></div>
+        <div class="card accent"><div class="kpi">≥ 90%</div><div class="kpi-label">Visits recorded within 24 hours</div></div>
+        <div class="card accent"><div class="kpi">≥ 90%</div><div class="kpi-label">Field accuracy vs register audit</div></div>
+        <div class="card accent"><div class="kpi">≥ 70%</div><div class="kpi-label">Pilot ASHAs active weekly in Wk 8</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights · Built Voice-First with Wispr Flow · Speak once. Confirm by voice. Done.</span><span>8 / 8</span></div>
+  </section>
+</body>
+</html>
