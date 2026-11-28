@@ -24,7 +24,7 @@ import {
   updateVisit,
 } from './db/repo';
 import { encryptSyncBundle, recordsToEkavachJson, recordsToRchAnmolCsv } from './db/exports';
-import { startAudioMeter, type RecognitionHandle } from './speech/recognition';
+import { type RecognitionActivity, type RecognitionHandle } from './speech/recognition';
 import {
   isAnySpeechInputSupported,
   langToBcp47,
@@ -89,6 +89,7 @@ export function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListeningSub, setIsListeningSub] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
+  const [micStatus, setMicStatus] = useState<'starting' | 'on' | 'hearing' | 'quiet'>('starting');
   const [syncToast, setSyncToast] = useState<string | null>(null);
 
   const [session, dispatch] = useReducer(sessionReducer, undefined, initialSessionState);
@@ -212,7 +213,28 @@ export function App() {
 
     cancelSpeech();
     playChime('start');
-    const stopMeter = startAudioMeter(setAudioLevel);
+    // Visual level is driven by the recogniser's own audio/sound/speech events.
+    // (A parallel getUserMedia meter stole the mic from SpeechRecognition on Android.)
+    let activity: RecognitionActivity = 'starting';
+    let quietSince = 0;
+    setMicStatus('starting');
+    const pulse = setInterval(() => {
+      if (activity === 'sound' || activity === 'speech') {
+        setAudioLevel(0.35 + Math.random() * 0.6);
+      } else if (activity === 'audio') {
+        setAudioLevel(0.03 + Math.random() * 0.05);
+        if (quietSince && Date.now() - quietSince > 4000) setMicStatus('quiet');
+      } else {
+        setAudioLevel(0);
+      }
+    }, 140);
+    let meterStopped = false;
+    const stopMeter = () => {
+      if (meterStopped) return;
+      meterStopped = true;
+      clearInterval(pulse);
+      setAudioLevel(0);
+    };
 
     const handle = startSpeechAdapter({
       mode: speechMode,
@@ -221,6 +243,16 @@ export function App() {
       continuous: true,
       silenceMs: 8000,
       trailingSilenceMs: 2500,
+      onActivity: (a) => {
+        activity = a;
+        if (a === 'audio') {
+          if (!quietSince) quietSince = Date.now();
+          setMicStatus((prev) => (prev === 'hearing' || prev === 'quiet' ? prev : 'on'));
+        } else if (a === 'sound' || a === 'speech') {
+          quietSince = 0;
+          setMicStatus('hearing');
+        }
+      },
       onInterim: (text) => dispatch({ type: 'INTERIM_RESULT', text }),
       onFinal: (transcript, confidence) => {
         stopMeter();
@@ -235,7 +267,7 @@ export function App() {
       },
       onError: (code) => {
         stopMeter();
-        if (code === 'network_error' || code === 'unsupported' || code === 'mic_denied') {
+        if (code === 'network_error' || code === 'unsupported' || code === 'mic_denied' || code === 'mic_silent') {
           setShowSamplesDrawer(true);
         }
         dispatch({ type: 'SPEECH_ERROR', code });
@@ -615,6 +647,7 @@ export function App() {
     if (session.notice === 'mic_denied') return c.mic_denied;
     if (session.notice === 'unsupported') return c.unsupported;
     if (session.notice === 'network_error') return c.network_err;
+    if (session.notice === 'mic_silent') return c.mic_silent;
     return null;
   }, [session.phase, session.notice, c]);
 
@@ -681,6 +714,7 @@ export function App() {
             state={session}
             readbackText={readbackText}
             audioLevel={audioLevel}
+            micStatus={micStatus}
             isSpeaking={isSpeaking}
             isListeningSub={isListeningSub}
             hasHindiVoice={voiceStatus.hasHindiVoice}

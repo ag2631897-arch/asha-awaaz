@@ -46,7 +46,8 @@ export type SessionNotice =
   | 'confirm_unclear'
   | 'mic_denied'
   | 'unsupported'
-  | 'network_error';
+  | 'network_error'
+  | 'mic_silent';
 
 export interface SessionState {
   phase: SessionPhase;
@@ -84,7 +85,7 @@ export type SessionEvent =
   | { type: 'FOCUS_FIELD'; field: FieldKey | null }
   | { type: 'PATCH_FIELD'; field: FieldKey; patch: Partial<VisitFields>; today: string }
   | { type: 'LLM_MERGED'; llmFields: Partial<VisitFields>; today: string }
-  | { type: 'SPEECH_ERROR'; code: 'mic_denied' | 'unsupported' | 'network_error' }
+  | { type: 'SPEECH_ERROR'; code: 'mic_denied' | 'unsupported' | 'network_error' | 'mic_silent' }
   | { type: 'CANCEL' }
   | { type: 'RESET' };
 

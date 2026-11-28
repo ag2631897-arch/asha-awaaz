@@ -61,6 +61,11 @@ export interface Copy {
   unsupported: string;
   mic_denied: string;
   network_err: string;
+  mic_silent: string;
+  mic_starting: string;
+  mic_on: string;
+  mic_hearing: string;
+  mic_quiet_warn: string;
   missing_placeholder: string;
   uncertain_badge: string;
   fallback_title: string;
@@ -198,6 +203,11 @@ const HI_COPY: Copy = {
     unsupported: 'इस ब्राउज़र में आवाज़ पहचान नहीं चलती। नमूना वाक्य आज़माएँ।',
     mic_denied: 'माइक की अनुमति नहीं मिली। ब्राउज़र में अनुमति दें या नमूना वाक्य आज़माएँ।',
     network_err: 'इस ब्राउज़र की आवाज़ सेवा नहीं जुड़ पाई (Brave या इन-ऐप ब्राउज़र में ऐसा होता है)। लाइव माइक के लिए Google Chrome / Edge में खोलें, या नीचे नमूना वाक्य आज़माएँ।',
+  mic_silent: 'माइक चालू हुआ, पर कोई आवाज़ नहीं आई। माइक म्यूट तो नहीं? एड्रेस बार के 🎤 आइकन से सही माइक चुनें, फिर दोबारा बोलें।',
+  mic_starting: 'माइक शुरू हो रहा है…',
+  mic_on: '🎤 माइक चालू है — अब बोलिए',
+  mic_hearing: '🟢 आवाज़ आ रही है…',
+  mic_quiet_warn: '⚠️ माइक से आवाज़ नहीं आ रही — माइक म्यूट या गलत माइक चुना हो सकता है',
     missing_placeholder: '— बताइए —',
     uncertain_badge: 'जाँचें',
     fallback_title: 'बटन से जानकारी भरें',
@@ -325,6 +335,11 @@ const EN_COPY: Copy = {
     unsupported: "Speech recognition isn't available in this browser. Try sample phrases.",
     mic_denied: 'Microphone permission was denied. Allow mic access or try sample phrases.',
     network_err: 'Browser speech service could not connect (common in embedded preview tabs or Brave). Open in Google Chrome / Edge for live mic, or try sample phrases below.',
+  mic_silent: 'The mic turned on but picked up no sound. Is it muted? Pick the right microphone from the 🎤 icon in the address bar, then try again.',
+  mic_starting: 'Starting microphone…',
+  mic_on: '🎤 Mic is on — speak now',
+  mic_hearing: '🟢 Hearing you…',
+  mic_quiet_warn: '⚠️ No sound from the mic — it may be muted or the wrong mic is selected',
     missing_placeholder: '— please tell —',
     uncertain_badge: 'Check',
     fallback_title: 'Enter details with large buttons',

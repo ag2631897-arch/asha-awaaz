@@ -42,6 +42,7 @@ export function VoiceFlowOverlay({
   state,
   readbackText,
   audioLevel,
+  micStatus = 'on',
   isSpeaking,
   isListeningSub,
   hasHindiVoice,
@@ -63,6 +64,7 @@ export function VoiceFlowOverlay({
   state: SessionState;
   readbackText: string;
   audioLevel: number;
+  micStatus?: 'starting' | 'on' | 'hearing' | 'quiet';
   isSpeaking: boolean;
   isListeningSub: boolean;
   hasHindiVoice: boolean;
@@ -101,6 +103,26 @@ export function VoiceFlowOverlay({
             );
           })}
         </div>
+
+        {/* Live mic status: tells the worker whether the mic is actually picking up her voice */}
+        <p
+          role="status"
+          className={`text-[15px] font-semibold rounded-full px-4 py-1.5 ${
+            micStatus === 'quiet'
+              ? 'bg-warnbg text-warntext border border-amber-400'
+              : micStatus === 'hearing'
+                ? 'bg-teal-50 text-primary border border-primary/40'
+                : 'bg-surface text-muted border border-slate-200'
+          }`}
+        >
+          {micStatus === 'starting'
+            ? c.mic_starting
+            : micStatus === 'hearing'
+              ? c.mic_hearing
+              : micStatus === 'quiet'
+                ? c.mic_quiet_warn
+                : c.mic_on}
+        </p>
 
         <div
           aria-live="polite"

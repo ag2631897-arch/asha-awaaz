@@ -119,6 +119,7 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       };
 
       recorder.start(250);
+      opts.onActivity?.('sound');
       // Guard max clip length (25 s for visit note, 8 s for short replies)
       const capMs = opts.continuous ? 25000 : 8000;
       maxTimer = setTimeout(() => {

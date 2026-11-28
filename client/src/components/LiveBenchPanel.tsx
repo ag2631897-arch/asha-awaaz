@@ -143,8 +143,16 @@ export function LiveBenchPanel({
         setRecording(false);
         setErr(lang === 'hi' ? 'कुछ सुनाई नहीं दिया' : 'No speech detected');
       },
-      onError: () => {
+      onError: (code) => {
         setRecording(false);
+        if (code === 'mic_silent') {
+          setErr(lang === 'hi' ? 'माइक से कोई आवाज़ नहीं आई — माइक म्यूट/गलत माइक चुना है?' : 'Mic picked up no sound — muted or wrong mic selected?');
+          return;
+        }
+        if (code === 'mic_denied') {
+          setErr(lang === 'hi' ? 'माइक की अनुमति दें (एड्रेस बार 🎤)' : 'Allow microphone access (🎤 in address bar)');
+          return;
+        }
         setErr(lang === 'hi' ? 'लाइव माइक के लिए Chrome/Edge या Server STT चुनें' : 'Open in Chrome/Edge or enable Server STT for live mic');
       },
     });
