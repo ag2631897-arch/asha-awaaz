@@ -103,4 +103,18 @@ describe('Speech recognition reliability', () => {
     b.handle.stop();
     expect(b.out.final).toBe('haan sahi hai');
   });
+
+  it('flushes buffered audio via rec.stop() when user taps Stop before first result arrives', () => {
+    const { out, handle, rec } = setup(true);
+    const inst = rec();
+    inst.onaudiostart?.();
+    inst.onsoundstart?.();
+    // Simulate Chrome delivering final result during rec.stop() flush before onend
+    inst.stop = () => {
+      inst.emit(['Sunita ben saatvaan mahina'], true);
+      inst.onend?.();
+    };
+    handle.stop();
+    expect(out.final).toBe('Sunita ben saatvaan mahina');
+  });
 });

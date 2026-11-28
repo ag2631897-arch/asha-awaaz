@@ -123,6 +123,7 @@ export function startRecognition(cb: RecognitionCallbacks): RecognitionHandle {
   const startedAt = Date.now();
 
   let finished = false;
+  let userStopped = false;
   let rec: SpeechRecognitionLike | null = null;
   let restarts = 0;
   let audioStarted = false;
@@ -267,8 +268,12 @@ export function startRecognition(cb: RecognitionCallbacks): RecognitionHandle {
         cb.onActivity?.('speech');
       }
 
-      if (!continuous && hasFinal && text) {
+      if ((userStopped || !continuous) && hasFinal && text) {
         finish();
+        return;
+      }
+      if (userStopped) {
+        armTimer(500);
         return;
       }
       armTimer(heardSpeech ? trailingSilenceMs : remainingInitial());
@@ -300,6 +305,11 @@ export function startRecognition(cb: RecognitionCallbacks): RecognitionHandle {
         sessionConfCount = 0;
       }
       rec = null;
+
+      if (userStopped) {
+        finish();
+        return;
+      }
 
       const canRestart = audioStarted && restarts < MAX_RESTARTS;
       if (heardSpeech) {
@@ -341,7 +351,23 @@ export function startRecognition(cb: RecognitionCallbacks): RecognitionHandle {
 
   return {
     stop: () => {
-      // User tapped "Stop": submit what we have (or explain why nothing was captured).
+      if (finished) return;
+      userStopped = true;
+      if (fullTranscript()) {
+        finish();
+        return;
+      }
+      // Give the browser recogniser a brief flush window via rec.stop() so speech
+      // spoken right before tapping Stop is not discarded by an immediate abort().
+      if (rec && audioStarted) {
+        armTimer(1500);
+        try {
+          rec.stop();
+        } catch {
+          finish();
+        }
+        return;
+      }
       finish();
     },
     abort: () => {
