@@ -6,7 +6,24 @@ import { COPY, formatShortDate, visitTypeShort } from '../app/i18n';
 import { formatDueBadge, isCreatedToday, isDueToday, isOverdue } from '../core/schedule';
 import { MicButton, StatusBadge } from '../components/Common';
 import { AlertIcon, CheckIcon, SpeakerIcon } from '../components/Icons';
+import { speak } from '../speech/synthesis';
 import samples from '../data/samples.json';
+import ashaQuestions from '../data/asha-questions.json';
+
+interface AshaQuestionItem {
+  id: string;
+  badge_hi: string;
+  badge_en: string;
+  q_hi: string;
+  q_mr: string;
+  q_bn: string;
+  q_en: string;
+  cue_hi: string;
+  cue_en: string;
+  say_example: string;
+}
+
+const QUESTION_BANK = ashaQuestions as unknown as Record<'ANC' | 'HBNC' | 'HBYC', AshaQuestionItem[]>;
 
 interface SampleItem {
   id: string;
@@ -50,16 +67,26 @@ export function HomeScreen({
   const c = COPY[lang];
   const [customPhrase, setCustomPhrase] = useState('');
   const [sampleGroup, setSampleGroup] = useState<'core' | 'regional' | 'edge' | 'all'>('core');
+  const [showQuestionsGuide, setShowQuestionsGuide] = useState(false);
+  const [guideTab, setGuideTab] = useState<'ANC' | 'HBNC' | 'HBYC'>('ANC');
   const todayRecords = records.filter((r) => isCreatedToday(r, today));
   const pendingCount = records.filter((r) => r.sync_status === 'pending').length;
 
   const filteredSamples = (samples as SampleItem[]).filter((s) => {
     if (sampleGroup === 'all') return true;
     const n = Number(s.id.replace(/\D/g, ''));
-    if (sampleGroup === 'core') return n >= 1 && n <= 5;
+    if (sampleGroup === 'core') return (n >= 1 && n <= 5) || n >= 15;
     if (sampleGroup === 'edge') return n >= 6 && n <= 8;
-    return n >= 9;
+    return n >= 9 && n <= 14;
   });
+
+  const activeQuestions = QUESTION_BANK[guideTab] ?? [];
+  const questionText = (q: AshaQuestionItem) =>
+    lang === 'mr' ? q.q_mr : lang === 'bn' ? q.q_bn : lang === 'en' ? q.q_en : q.q_hi;
+  const speakQuestionsList = () => {
+    const text = activeQuestions.map((q, idx) => `${idx + 1}. ${questionText(q)}`).join(' ');
+    void speak(text, lang, 0.92);
+  };
   const dueRecords = records
     .filter((r) => isOverdue(r, today) || isDueToday(r, today))
     .slice(0, 4);
@@ -145,10 +172,10 @@ export function HomeScreen({
             <div className="flex flex-wrap gap-1.5 pb-1">
               {(
                 [
-                  ['core', lang === 'en' ? 'Core (5)' : 'मुख्य (5)'],
+                  ['core', lang === 'en' ? 'Core & MCP (7)' : 'मुख्य व MCP (7)'],
                   ['regional', lang === 'en' ? 'Regional & Code-Mix (6)' : 'बोली / कोड-मिक्स (6)'],
                   ['edge', lang === 'en' ? 'Safety & Errors (3)' : 'सुरक्षा / त्रुटि (3)'],
-                  ['all', lang === 'en' ? 'All (14)' : 'सभी (14)'],
+                  ['all', lang === 'en' ? 'All (16)' : 'सभी (16)'],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -176,6 +203,99 @@ export function HomeScreen({
                 <div className="text-[15px] text-ink leading-snug mt-0.5">“{s.transcript}”</div>
               </button>
             ))}
+          </div>
+        )}
+      </section>
+
+      {/* Guided MoHFW ASHA Visit Questions Checklist (what ASHAs ask mothers during home visits) */}
+      <section className="rounded-2xl bg-white border border-line overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowQuestionsGuide((v) => !v)}
+          className="w-full min-h-[54px] px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-surface"
+        >
+          <div>
+            <div className="font-bold text-[16px] text-ink">
+              📋{' '}
+              {lang === 'en'
+                ? 'ASHA Home-Visit Questions Guide (ANC · HBNC · HBYC)'
+                : lang === 'mr'
+                  ? 'आशा भेटीचे महत्त्वाचे प्रश्न (ANC · HBNC · HBYC)'
+                  : lang === 'bn'
+                    ? 'আশা কর্মীর জরুরি প্রশ্ন তালিকা (ANC · HBNC · HBYC)'
+                    : 'ASHA के ज़रूरी सवाल (ANC · HBNC · HBYC)'}
+            </div>
+            <div className="text-[13px] text-muted">
+              {lang === 'en'
+                ? '18 MoHFW MCP Card questions — hear aloud or record answers by voice'
+                : 'MCP कार्ड के 18 ज़रूरी सवाल — सुनें और सीधे आवाज़ से दर्ज करें'}
+            </div>
+          </div>
+          <span className="font-bold text-primary text-[15px] shrink-0">{showQuestionsGuide ? '▲' : '▼'}</span>
+        </button>
+
+        {showQuestionsGuide && (
+          <div className="px-4 pb-4 pt-1 border-t border-line space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['ANC', lang === 'en' ? 'ANC Pregnant (6)' : 'गर्भवती ANC (6)'],
+                  ['HBNC', lang === 'en' ? 'HBNC Newborn (7)' : 'नवजात HBNC (7)'],
+                  ['HBYC', lang === 'en' ? 'HBYC Child (5)' : 'बच्चा HBYC (5)'],
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setGuideTab(tab)}
+                  className={`min-h-[38px] px-3 rounded-full text-[13px] font-bold border ${
+                    guideTab === tab ? 'bg-primary text-white border-primary' : 'bg-surface text-ink border-line'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={speakQuestionsList}
+                className="ml-auto min-h-[38px] px-3 rounded-full bg-teal-50 border border-primary/40 text-primary text-[13px] font-bold inline-flex items-center gap-1"
+              >
+                <SpeakerIcon className="w-4 h-4" /> {lang === 'en' ? 'Read aloud' : 'बोलकर सुनें'}
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {activeQuestions.map((q, idx) => (
+                <div key={q.id} className="rounded-xl bg-surface border border-line p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-white border border-line text-primary">
+                      {idx + 1}. {lang === 'en' ? q.badge_en : q.badge_hi}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void speak(questionText(q), lang, 0.92)}
+                      aria-label="Speak question"
+                      className="text-primary p-1 rounded hover:bg-teal-50"
+                    >
+                      <SpeakerIcon className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-[15px] font-bold text-ink leading-snug">{questionText(q)}</p>
+                  <p className="text-[12.5px] text-muted">{lang === 'en' ? q.cue_en : q.cue_hi}</p>
+                  <div className="text-[12.5px] font-semibold text-primary">
+                    🎤 {lang === 'en' ? 'Say:' : 'ऐसे बोलें:'} “{q.say_example}”
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={onMicTap}
+              className="w-full min-h-[48px] rounded-xl bg-primary text-white font-bold text-[16px] hover:bg-primary-dark"
+            >
+              🎤 {lang === 'en' ? 'Record answers by voice now' : 'अब आवाज़ से जवाब रिकॉर्ड करें'}
+            </button>
           </div>
         )}
       </section>

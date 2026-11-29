@@ -535,9 +535,16 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     hbnc_day: 'नवजात दिन',
     child_age_months: 'बच्चे की उम्र',
     bp: 'BP',
+    hemoglobin_gdl: 'हीमोग्लोबिन (Hb)',
     temperature_c: 'तापमान',
     weight_kg: 'वज़न',
+    muac_cm: 'बाँह माप (MUAC)',
+    fetal_movement: 'बच्चे की हरकत',
+    breastfeeding_ok: 'स्तनपान (दूध)',
+    cord_status: 'नाभि (नाल) जाँच',
     medicines_given: 'दवा दी',
+    ifa_tablets_count: 'आयरन गोली संख्या',
+    vaccines_given: 'टीकाकरण',
     advice: 'सलाह',
     next_visit_date: 'अगली विज़िट',
   },
@@ -548,9 +555,16 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     hbnc_day: 'नवजात दिवस',
     child_age_months: 'बाळाचे वय',
     bp: 'BP',
+    hemoglobin_gdl: 'हिमोग्लोबिन (Hb)',
     temperature_c: 'तापमान',
     weight_kg: 'वजन',
+    muac_cm: 'दंडाचे माप (MUAC)',
+    fetal_movement: 'बाळाची हालचाल',
+    breastfeeding_ok: 'स्तनपान',
+    cord_status: 'नाळ तपासणी',
     medicines_given: 'दिलेली औषधे',
+    ifa_tablets_count: 'आयर्न गोळ्यांची संख्या',
+    vaccines_given: 'लसीकरण',
     advice: 'सल्ला',
     next_visit_date: 'पुढची भेट',
   },
@@ -561,9 +575,16 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     hbnc_day: 'নবজাতকের দিন',
     child_age_months: 'শিশুর বয়স',
     bp: 'BP',
+    hemoglobin_gdl: 'হিমোগ্লোবিন (Hb)',
     temperature_c: 'তাপমাত্রা',
     weight_kg: 'ওজন',
+    muac_cm: 'বাহুর মাপ (MUAC)',
+    fetal_movement: 'বাচ্চার নড়াচড়া',
+    breastfeeding_ok: 'স্তন্যপান',
+    cord_status: 'নাভি পরীক্ষা',
     medicines_given: 'ওষুধ',
+    ifa_tablets_count: 'আয়রন বড়ির সংখ্যা',
+    vaccines_given: 'টিকা',
     advice: 'পরামর্শ',
     next_visit_date: 'পরের ভিজিট',
   },
@@ -574,9 +595,16 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     hbnc_day: 'HBNC day',
     child_age_months: 'Child age',
     bp: 'BP',
+    hemoglobin_gdl: 'Hemoglobin (Hb)',
     temperature_c: 'Temperature',
     weight_kg: 'Weight',
+    muac_cm: 'Arm MUAC',
+    fetal_movement: 'Fetal movement',
+    breastfeeding_ok: 'Breastfeeding',
+    cord_status: 'Umbilical cord',
     medicines_given: 'Medicines',
+    ifa_tablets_count: 'IFA tablet count',
+    vaccines_given: 'Vaccines',
     advice: 'Advice',
     next_visit_date: 'Next visit',
   },
@@ -590,9 +618,16 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
     hbnc_day: { q: 'नवजात का कौन सा दिन है?', example: 'जैसे: "दिन 7" या "दिन 14" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'बच्चा कितने महीने का है?', example: 'जैसे: "9 महीने" या "1 साल"' },
     bp: { q: 'BP सही से फिर से बताइए', example: 'जैसे: "120 बाय 80" या "140 बाय 90"' },
+    hemoglobin_gdl: { q: 'हीमोग्लोबिन (Hb) कितना है?', example: 'जैसे: "Hb 10.5" या "9"' },
     temperature_c: { q: 'तापमान कितना है?', example: 'जैसे: "99 डिग्री" या "37.5"' },
     weight_kg: { q: 'वज़न कितना किलो है?', example: 'जैसे: "3.2 किलो" या "52 किलो"' },
+    muac_cm: { q: 'बाँह की माप (MUAC) कितनी है?', example: 'जैसे: "MUAC 12.5"' },
+    fetal_movement: { q: 'क्या बच्चे की हरकत ठीक है?', example: 'जैसे: "हरकत ठीक है" या "हरकत कम है"' },
+    breastfeeding_ok: { q: 'क्या बच्चा ठीक से दूध पी रहा है?', example: 'जैसे: "दूध ठीक पी रहा है" या "दूध नहीं पी रहा"' },
+    cord_status: { q: 'बच्चे की नाभि कैसी है?', example: 'जैसे: "नाभि सूखी है" या "नाभि में मवाद है"' },
     medicines_given: { q: 'कौन सी दवा दी?', example: 'जैसे: "आयरन की गोली"' },
+    ifa_tablets_count: { q: 'कितनी आयरन गोली दी?', example: 'जैसे: "30" या "60"' },
+    vaccines_given: { q: 'कौन सा टीका लगा?', example: 'जैसे: "TD 1", "BCG", या "पोलियो"' },
     advice: { q: 'क्या सलाह दी?', example: 'जैसे: "आराम करने की सलाह"' },
     next_visit_date: { q: 'अगली विज़िट कब है?', example: 'जैसे: "15 तारीख", "कल", या "7 दिन बाद"' },
   },
@@ -603,9 +638,16 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
     hbnc_day: { q: 'नवजात बाळाचा कितवा दिवस आहे?', example: 'उदा.: "दिवस 7" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'बाळ किती महिन्यांचे आहे?', example: 'उदा.: "9 महिने" किंवा "1 वर्ष"' },
     bp: { q: 'BP पुन्हा स्पष्ट सांगा', example: 'उदा.: "120 बाय 80"' },
+    hemoglobin_gdl: { q: 'हिमोग्लोबिन (Hb) किती आहे?', example: 'उदा.: "Hb 10.5"' },
     temperature_c: { q: 'तापमान किती आहे?', example: 'उदा.: "99" किंवा "37.5"' },
     weight_kg: { q: 'वजन किती किलो आहे?', example: 'उदा.: "3.2 किलो"' },
+    muac_cm: { q: 'दंडाचे माप (MUAC) किती आहे?', example: 'उदा.: "12.5"' },
+    fetal_movement: { q: 'बाळाची हालचाल नीट आहे का?', example: 'उदा.: "हालचाल ठीक" किंवा "कमी"' },
+    breastfeeding_ok: { q: 'बाळ नीट दूध पिते का?', example: 'उदा.: "दूध ठीक पिते"' },
+    cord_status: { q: 'नाळ कोरडी व स्वच्छ आहे का?', example: 'उदा.: "नाळ कोरडी आहे"' },
     medicines_given: { q: 'कोणते औषध दिले?', example: 'उदा.: "आयर्नची गोळी"' },
+    ifa_tablets_count: { q: 'किती आयर्न गोळ्या दिल्या?', example: 'उदा.: "30"' },
+    vaccines_given: { q: 'कोणती लस दिली?', example: 'उदा.: "TD 1", "BCG", "पोलिओ"' },
     advice: { q: 'काय सल्ला दिला?', example: 'उदा.: "विश्रांती घ्या"' },
     next_visit_date: { q: 'पुढची भेट कधी आहे?', example: 'उदा.: "15 तारीख", "उद्या", "7 दिवसानंतर"' },
   },
@@ -616,9 +658,16 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
     hbnc_day: { q: 'নবজাতকের কততম দিন?', example: 'যেমন: "দিন 7" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'শিশুর বয়স কত মাস?', example: 'যেমন: "9 মাস" বা "1 বছর"' },
     bp: { q: 'BP আবার পরিষ্কার করে বলুন', example: 'যেমন: "120 বাই 80"' },
+    hemoglobin_gdl: { q: 'হিমোগ্লোবিন (Hb) কত?', example: 'যেমন: "10.5"' },
     temperature_c: { q: 'তাপমাত্রা কত?', example: 'যেমন: "99" বা "37.5"' },
     weight_kg: { q: 'ওজন কত কেজি?', example: 'যেমন: "3.2 কেজি"' },
+    muac_cm: { q: 'বাহুর মাপ (MUAC) কত?', example: 'যেমন: "12.5"' },
+    fetal_movement: { q: 'বাচ্চার নড়াচড়া কি ঠিক আছে?', example: 'যেমন: "ঠিক আছে" বা "কম"' },
+    breastfeeding_ok: { q: 'বাচ্চা কি ঠিকমতো দুধ খাচ্ছে?', example: 'যেমন: "ঠিকমতো খাচ্ছে"' },
+    cord_status: { q: 'নাভি কি শুকনো ও পরিষ্কার?', example: 'যেমন: "শুকনো আছে"' },
     medicines_given: { q: 'কোন ওষুধ দেওয়া হয়েছে?', example: 'যেমন: "আয়রন বড়ি"' },
+    ifa_tablets_count: { q: 'কয়টি আয়রন বড়ি দেওয়া হয়েছে?', example: 'যেমন: "30"' },
+    vaccines_given: { q: 'কোন টিকা দেওয়া হয়েছে?', example: 'যেমন: "TD 1", "BCG", "পোলিও"' },
     advice: { q: 'কী পরামর্শ দেওয়া হয়েছে?', example: 'যেমন: "বিশ্রাম নিন"' },
     next_visit_date: { q: 'পরের ভিজিট কবে?', example: 'যেমন: "15 তারিখ", "আগামীকাল"' },
   },
@@ -629,9 +678,16 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
     hbnc_day: { q: 'Which HBNC day is this?', example: 'e.g. "Day 7" or "Day 14" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'How many months old is the child?', example: 'e.g. "9 months" or "1 year"' },
     bp: { q: 'Please repeat the blood pressure', example: 'e.g. "120 by 80" or "140 by 90"' },
+    hemoglobin_gdl: { q: 'What is the Hemoglobin (Hb) value?', example: 'e.g. "10.5" or "8.2" g/dL' },
     temperature_c: { q: 'What is the temperature?', example: 'e.g. "99 degrees" or "37.5"' },
     weight_kg: { q: 'What is the weight in kg?', example: 'e.g. "3.2 kg" or "52 kg"' },
+    muac_cm: { q: 'What is the arm MUAC measurement (cm)?', example: 'e.g. "12.5"' },
+    fetal_movement: { q: 'Are fetal movements normal?', example: 'e.g. "movement normal" or "reduced"' },
+    breastfeeding_ok: { q: 'Is the newborn breastfeeding well?', example: 'e.g. "feeding well" or "not feeding"' },
+    cord_status: { q: 'How is the umbilical cord?', example: 'e.g. "cord clean" or "cord infected"' },
     medicines_given: { q: 'Which medicine was given?', example: 'e.g. "iron tablets"' },
+    ifa_tablets_count: { q: 'How many IFA tablets were given?', example: 'e.g. "30" or "60"' },
+    vaccines_given: { q: 'Which vaccines were given?', example: 'e.g. "TD-1", "BCG", "OPV"' },
     advice: { q: 'What advice was given?', example: 'e.g. "take rest"' },
     next_visit_date: { q: 'When is the next visit?', example: 'e.g. "15 tarikh", "tomorrow", or "7 din baad"' },
   },
@@ -734,6 +790,86 @@ export function formatMedicines(meds: string[], lang: Lang): string {
   return meds.map((m) => MED_LABELS[lang][m] ?? m).join(', ');
 }
 
+export const ALL_VACCINES = ['td_1', 'td_2', 'td_booster', 'td', 'bcg', 'opv', 'hep_b', 'penta', 'rota', 'mr'] as const;
+
+const VAX_LABELS: Record<Lang, Record<string, string>> = {
+  hi: {
+    td_1: 'TD-1 टीका',
+    td_2: 'TD-2 टीका',
+    td_booster: 'TD बूस्टर',
+    td: 'TD/TT टीका',
+    bcg: 'BCG',
+    opv: 'पोलियो (OPV)',
+    hep_b: 'हेपेटाइटिस-B',
+    penta: 'पेंटावेलेंट',
+    rota: 'रोटावायरस',
+    mr: 'खसरा (MR)',
+  },
+  mr: {
+    td_1: 'TD-1 लस',
+    td_2: 'TD-2 लस',
+    td_booster: 'TD बूस्टर',
+    td: 'TD/TT लस',
+    bcg: 'BCG',
+    opv: 'पोलिओ (OPV)',
+    hep_b: 'हेपॅटायटिस-B',
+    penta: 'पेंटा',
+    rota: 'रोटाव्हायरस',
+    mr: 'गोवर (MR)',
+  },
+  bn: {
+    td_1: 'TD-1 টিকা',
+    td_2: 'TD-2 টিকা',
+    td_booster: 'TD বুস্টার',
+    td: 'TD/TT টিকা',
+    bcg: 'BCG',
+    opv: 'পোলিও (OPV)',
+    hep_b: 'হেপাটাইটিস-B',
+    penta: 'পেন্টা',
+    rota: 'রোটাভাইরাস',
+    mr: 'হাম (MR)',
+  },
+  en: {
+    td_1: 'TD-1',
+    td_2: 'TD-2',
+    td_booster: 'TD Booster',
+    td: 'TD / TT',
+    bcg: 'BCG',
+    opv: 'OPV (Polio)',
+    hep_b: 'Hep-B',
+    penta: 'Pentavalent',
+    rota: 'Rotavirus',
+    mr: 'Measles (MR)',
+  },
+};
+
+export function vaccineLabel(id: string, lang: Lang): string {
+  return VAX_LABELS[lang][id] ?? id;
+}
+
+export function formatVaccines(vax: string[] | undefined, lang: Lang): string {
+  if (!vax || !vax.length) return '—';
+  return vax.map((v) => vaccineLabel(v, lang)).join(', ');
+}
+
+export function formatFetalMovement(v: 'normal' | 'reduced' | null | undefined, lang: Lang): string {
+  if (!v) return '—';
+  if (v === 'reduced') return lang === 'en' ? 'Reduced ⚠' : lang === 'mr' ? 'कमी ⚠' : lang === 'bn' ? 'কম ⚠' : 'कम ⚠';
+  return lang === 'en' ? 'Normal ✓' : lang === 'mr' ? 'ठीक ✓' : lang === 'bn' ? 'ঠিক আছে ✓' : 'ठीक ✓';
+}
+
+export function formatBreastfeeding(v: boolean | null | undefined, lang: Lang): string {
+  if (v == null) return '—';
+  if (!v) return lang === 'en' ? 'Not feeding ⚠' : lang === 'mr' ? 'पीत नाही ⚠' : lang === 'bn' ? 'খাচ্ছে না ⚠' : 'दूध नहीं पी रहा ⚠';
+  return lang === 'en' ? 'Feeding well ✓' : lang === 'mr' ? 'ठीक ✓' : lang === 'bn' ? 'ঠিকমতো খাচ্ছে ✓' : 'ठीक पी रहा ✓';
+}
+
+export function formatCordStatus(v: 'clean' | 'infected' | null | undefined, lang: Lang): string {
+  if (!v) return '—';
+  if (v === 'infected') return lang === 'en' ? 'Red / Pus ⚠' : lang === 'mr' ? 'लाल / पू ⚠' : lang === 'bn' ? 'সংক্রমণ ⚠' : 'लाल / मवाद ⚠';
+  return lang === 'en' ? 'Dry & Clean ✓' : lang === 'mr' ? 'कोरडी व स्वच्छ ✓' : lang === 'bn' ? 'শুকনো ও পরিষ্কার ✓' : 'सूखी व साफ़ ✓';
+}
+
 const SHORT_MONTHS_HI = ['जन.', 'फ़र.', 'मार्च', 'अप्रै.', 'मई', 'जून', 'जुल.', 'अग.', 'सितं.', 'अक्टू.', 'नवं.', 'दिसं.'];
 const SHORT_MONTHS_MR = ['जाने.', 'फेब्रु.', 'मार्च', 'एप्रि.', 'मे', 'जून', 'जुलै', 'ऑग.', 'सप्टें.', 'ऑक्टो.', 'नोव्हें.', 'डिसें.'];
 const SHORT_MONTHS_BN = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
@@ -758,6 +894,12 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
   hi: {
     'DR-BP': 'ज़्यादा BP',
     'DR-TEMP': 'तेज़ तापमान',
+    'DR-HB': 'गंभीर एनीमिया (Hb < 7)',
+    'DR-LBW': 'कम जन्म वज़न (< 2.5 kg)',
+    'DR-MUAC': 'गंभीर कुपोषण (MUAC < 11.5)',
+    'DR-FMOVE': 'बच्चे की हरकत कम',
+    'DR-CORD': 'नाभि में संक्रमण / मवाद',
+    'DR-JAUNDICE': 'नवजात पीलिया',
     'DR-BLEED': 'ज़्यादा ख़ून बहना',
     'DR-FEVER': 'बुखार / बदन गरम',
     'DR-DISCHARGE': 'बदबूदार स्राव',
@@ -769,6 +911,12 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
   mr: {
     'DR-BP': 'जास्त BP',
     'DR-TEMP': 'जास्त तापमान',
+    'DR-HB': 'तीव्र रक्तक्षय (Hb < 7)',
+    'DR-LBW': 'कमी जन्म वजन (< 2.5 kg)',
+    'DR-MUAC': 'तीव्र कुपोषण (MUAC < 11.5)',
+    'DR-FMOVE': 'बाळाची हालचाल कमी',
+    'DR-CORD': 'नाळेचा संसर्ग',
+    'DR-JAUNDICE': 'कावीळ (पीलिया)',
     'DR-BLEED': 'जास्त रक्तस्राव',
     'DR-FEVER': 'ताप',
     'DR-DISCHARGE': 'दुर्गंधी स्राव',
@@ -780,6 +928,12 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
   bn: {
     'DR-BP': 'উচ্চ BP',
     'DR-TEMP': 'উচ্চ তাপমাত্রা',
+    'DR-HB': 'তীব্র রক্তাল্পতা (Hb < 7)',
+    'DR-LBW': 'কম জন্ম ওজন (< 2.5 kg)',
+    'DR-MUAC': 'তীব্র অপুষ্টি (MUAC < 11.5)',
+    'DR-FMOVE': 'বাচ্চার নড়াচড়া কম',
+    'DR-CORD': 'নাভিতে সংক্রমণ',
+    'DR-JAUNDICE': 'জন্ডিস',
     'DR-BLEED': 'অতিরিক্ত রক্তপাত',
     'DR-FEVER': 'জ্বর',
     'DR-DISCHARGE': 'দুর্গন্ধযুক্ত স্রাব',
@@ -791,6 +945,12 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
   en: {
     'DR-BP': 'High BP',
     'DR-TEMP': 'High temperature',
+    'DR-HB': 'Severe anemia (Hb < 7)',
+    'DR-LBW': 'Low birth weight (< 2.5 kg)',
+    'DR-MUAC': 'Severe malnutrition (MUAC < 11.5)',
+    'DR-FMOVE': 'Reduced fetal movement',
+    'DR-CORD': 'Umbilical cord infection',
+    'DR-JAUNDICE': 'Newborn jaundice',
     'DR-BLEED': 'Heavy bleeding',
     'DR-FEVER': 'Fever / hot body',
     'DR-DISCHARGE': 'Foul-smelling discharge',

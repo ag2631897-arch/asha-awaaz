@@ -168,4 +168,40 @@ describe('WER calculator, State RCH/e-Kavach exports & AES-256-GCM encryption', 
     expect(decrypted.visits.length).toBe(visits.length);
     expect(decrypted.patients.length).toBe(patients.length);
   });
+
+  it('extracts MoHFW MCP fields (Hb, IFA count, vaccines, fetal movement, cord, breastfeeding, MUAC) & danger rules', () => {
+    const anc = parseTranscript(
+      'Seema didi 7th mahina BP 126 by 82 Hb 6.5 30 iron ki goli di TD 1 tika laga bachche ki harkat kam hai agli visit kal',
+      TODAY,
+    );
+    expect(anc.fields.hemoglobin_gdl).toBe(6.5);
+    expect(anc.fields.ifa_tablets_count).toBe(30);
+    expect(anc.fields.vaccines_given).toEqual(['td_1']);
+    expect(anc.fields.fetal_movement).toBe('reduced');
+    expect(anc.danger_flags).toEqual(expect.arrayContaining(['DR-HB', 'DR-FMOVE']));
+    expect(buildReadbackText(anc.fields, 'hi')).toContain('हीमोग्लोबिन');
+
+    // Out-of-range Hb 45 is rejected cleanly (never-guess guard)
+    const badHb = parseTranscript('Pooja ben 6 mahina Hb 45 agli visit kal', TODAY);
+    expect(badHb.fields.hemoglobin_gdl).toBeNull();
+    expect(badHb.invalid_fields).toContain('hemoglobin_gdl');
+
+    // HBNC LBW + infected cord + jaundice + birth vaccines
+    const hbnc = parseTranscript(
+      'Rani ben navjaat bachcha din 3 vajan 2.2 kilo naabhi mein mavaad hai aankhen peeli hain BCG aur polio ki boond pilai agli visit kal',
+      TODAY,
+    );
+    expect(hbnc.fields.cord_status).toBe('infected');
+    expect(hbnc.fields.vaccines_given).toEqual(expect.arrayContaining(['bcg', 'opv']));
+    expect(hbnc.danger_flags).toEqual(expect.arrayContaining(['DR-LBW', 'DR-CORD', 'DR-JAUNDICE']));
+
+    // HBYC MUAC SAM alert + vaccines + RCH export includes new columns
+    const hbyc = parseTranscript('Rina ji 9 mahine ka bachcha MUAC 11.1 penta aur khasra ka tika agli visit kal', TODAY);
+    expect(hbyc.fields.muac_cm).toBe(11.1);
+    expect(hbyc.danger_flags).toContain('DR-MUAC');
+    expect(hbyc.fields.vaccines_given).toEqual(expect.arrayContaining(['penta', 'mr']));
+
+    const corr = classifyConfirmResponse('नहीं, Hb 9.5 था', anc.fields, TODAY);
+    expect(corr).toMatchObject({ kind: 'correction', patch: { hemoglobin_gdl: 9.5 } });
+  });
 });

@@ -24,6 +24,7 @@ export default defineConfig({
             './src/data/keywords.json',
             './src/data/regional-packs.json',
             './src/data/danger-rules.json',
+            './src/data/asha-questions.json',
           ],
         },
       },

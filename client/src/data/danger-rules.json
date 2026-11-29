@@ -3,12 +3,16 @@
   "rules": [
     { "id": "DR-BP", "type": "bp", "visit_types": ["ANC"], "systolic_gte": 140, "diastolic_gte": 90 },
     { "id": "DR-TEMP", "type": "temperature", "temperature_c_gte": 38 },
+    { "id": "DR-HB", "type": "hb_low", "hemoglobin_lt": 7 },
+    { "id": "DR-LBW", "type": "lbw", "visit_types": ["HBNC"], "weight_lt": 2.5 },
+    { "id": "DR-MUAC", "type": "muac_low", "muac_lt": 11.5 },
     { "id": "DR-BLEED", "type": "keyword", "terms": ["bleeding", "ब्लीडिंग", "khoon zyada", "khoon jyada", "khoon bah", "खून ज्यादा", "खून ज़्यादा", "खून बह", "रक्तस्राव", "raktasrav", "lal paani", "laal pani", "लाल पानी", "खून जादा जा रहा", "खून ज्यादा जा रहा"] },
     { "id": "DR-FEVER", "type": "keyword", "terms": ["bukhar", "तेज बुखार", "badan garam", "बदन गरम", "tap raha", "tap rahi", "तप रहा", "तप रही"] },
     { "id": "DR-DISCHARGE", "type": "keyword", "terms": ["badbu", "बदबू", "badboo", "smell", "foul"] },
     { "id": "DR-NOFEED", "type": "keyword", "negation_inside": true, "terms": ["doodh nahin", "doodh nahin pi", "doodh nahin peeta", "दूध नहीं", "दूध nahin", "feed nahin", "not feeding", "stanpan nahin", "स्तनपान नहीं", "chhati se nahin", "छाती से नहीं", "छती से नहीं", "दूध नहीं खींच", "doodh nahin kheench"] },
     { "id": "DR-BREATH", "type": "keyword", "terms": ["saans tez", "saans tej", "सांस तेज", "साँस तेज", "सांस तेज़", "fast breathing", "saans phool", "pasli chal rahi", "पसली चल रही", "पसलियां चल रही", "पसलियाँ चल रही", "दम फूल रहा", "dam phool raha"] },
     { "id": "DR-FITS", "type": "keyword", "terms": ["jhatke", "झटके", "jhatka", "झटका", "daura", "दौरा", "convulsion", "fits", "mirgi", "मिर्गी", "akdan", "अकड़न"] },
-    { "id": "DR-SWELL", "type": "keyword", "terms": ["hath paon phool", "hath pair phool", "हाथ पांव फूल", "हाथ पाँव फूल", "हाथ पैर फूल", "चेहरे पर सूजन", "chehre par sujan", "चेहरा सूज", "सूजन ज्यादा", "सूजन ज़्यादा", "sujan zyada"] }
+    { "id": "DR-SWELL", "type": "keyword", "terms": ["hath paon phool", "hath pair phool", "हाथ पांव फूल", "हाथ पाँव फूल", "हाथ पैर फूल", "चेहरे पर सूजन", "chehre par sujan", "चेहरा सूज", "सूजन ज्यादा", "सूजन ज़्यादा", "sujan zyada"] },
+    { "id": "DR-JAUNDICE", "type": "keyword", "terms": ["piliya", "peeliya", "पीलिया", "peela pad", "pila pad", "पीला पड़", "पीलापन", "aankhen peeli", "आंखें पीली", "आँखें पीली", "jaundice", "talwe peele", "तलवे पीले", "कावीळ", "জন্ডিস"] }
   ]
 }

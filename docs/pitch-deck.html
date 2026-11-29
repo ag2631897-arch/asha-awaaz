@@ -215,22 +215,22 @@
           <ul style="font-size:15px;margin:4px 0;">
             <li style="margin-bottom:6px;"><strong>Code-split Voice-First Client (React 18 + TS + Dexie + SW):</strong> Pure-function voice state machine, 4-language UI (<code>hi</code>/<code>mr</code>/<code>bn</code>/<code>en</code>), Pan-India code-mix &amp; phonetic parser, longitudinal Patient Cards (BP trends + voice disambiguation), ANM Roster, HBNC/HBYC tracker, Web Crypto <strong>AES-256-GCM</strong> sync, and RCH/e-Kavach exports.</li>
             <li style="margin-bottom:6px;"><strong>Server (Node 20 + Express):</strong> Serves static SPA + <code>GET /api/health</code> + optional DPDP <code>POST /api/transcribe</code> (Sarvam / Whisper / IndicConformer) + optional Zod-validated <code>POST /api/extract</code> (returns <code>501</code> keyless; never logs audio or transcripts).</li>
-            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 34 client tests, 5 server tests, 0 secrets, live browser end-to-end pass.</li>
+            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 41 client tests, 5 server tests, 0 secrets, clean-clone Docker &amp; live mobile browser pass.</li>
           </ul>
         </div>
         <div class="card accent" style="padding:14px 18px;">
-          <h3>Parser Benchmark (70 Pan-India &amp; Code-Mix Utterances)</h3>
-          <p style="font-size:14px;margin:0 0 8px;">Covers Hinglish, Devanagari, Chrome <code>hi-IN</code> slips, rural slang (<em>“पाँव भारी”</em>, <em>“पसली चल रही”</em>), 10 Indian scripts, and wild code-mixing + phonetic recovery (<em>“nabjaat”</em>, <em>“calshium”</em>, <em>“ironchi”</em>).</p>
+          <h3>Parser Benchmark (76 Pan-India, MCP &amp; Code-Mix Utterances)</h3>
+          <p style="font-size:14px;margin:0 0 8px;">Covers Hinglish, Devanagari, rural slang, 10 Indian scripts, MoHFW MCP fields (<em>Hb, IFA count, TD/BCG/OPV/MR, fetal movement, cord, MUAC</em>), and wild code-mixing + phonetic recovery.</p>
           <table style="font-size:14.5px;">
             <thead>
               <tr><th>Run</th><th>Field Acc.</th><th>Exact Match</th><th>Danger</th></tr>
             </thead>
             <tbody>
               <tr><td>Initial baseline (32)</td><td>95.0%</td><td>75.0%</td><td>90.0%</td></tr>
-              <tr><td><strong>Pan-India + Code-Mix (70)</strong></td><td><strong>478/478 (100%)</strong></td><td><strong>70/70 (100%)</strong></td><td><strong>31/31 (100%)</strong></td></tr>
+              <tr><td><strong>Pan-India + MCP + Code-Mix (76)</strong></td><td><strong>534/534 (100%)</strong></td><td><strong>76/76 (100%)</strong></td><td><strong>34/34 (100%)</strong></td></tr>
             </tbody>
           </table>
-          <p style="font-size:13px;color:#475569;margin:8px 0 0;">Mean parse latency: <strong>0.23 ms/utterance</strong>. Bugs caught &amp; fixed: decimal regex splitting (<code>3.1 → 3</code>) and temperature stealing HBNC days. <em>Built-in Live WER Bench supports real volunteer audio trials.</em></p>
+          <p style="font-size:13px;color:#475569;margin:8px 0 0;">Mean parse latency: <strong>&lt; 1 ms/utterance</strong>. Bugs caught &amp; fixed: decimal splitting (<code>3.1 → 3</code>), temp stealing HBNC days, and <em>“बच्चे की हरकत”</em> ANC vs HBYC classification. <em>Built-in Live WER Bench supports real volunteer audio trials.</em></p>
         </div>
       </div>
       <div class="card accent" style="margin-top:12px;padding:10px 16px;font-size:14.5px;border-left:5px solid #0F766E;">

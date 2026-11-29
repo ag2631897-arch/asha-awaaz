@@ -9,8 +9,20 @@ export const REQUIRED: Record<VisitType, FieldKey[]> = {
   OTHER: ['patient_name', 'visit_type'],
 };
 
-/** Question priority: patient name → visit type → month/day/age → next visit date. */
-const QUESTION_ORDER: FieldKey[] = ['patient_name', 'visit_type', 'pregnancy_month', 'hbnc_day', 'child_age_months', 'bp', 'temperature_c', 'weight_kg', 'next_visit_date'];
+/** Question priority: patient name → visit type → month/day/age → vitals/clinical → next visit date. */
+const QUESTION_ORDER: FieldKey[] = [
+  'patient_name',
+  'visit_type',
+  'pregnancy_month',
+  'hbnc_day',
+  'child_age_months',
+  'bp',
+  'hemoglobin_gdl',
+  'temperature_c',
+  'weight_kg',
+  'muac_cm',
+  'next_visit_date',
+];
 
 export function requiredFor(visitType: VisitType | null): FieldKey[] {
   return visitType ? REQUIRED[visitType] : ['patient_name', 'visit_type'];

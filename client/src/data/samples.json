@@ -96,5 +96,19 @@
     "tag_en": "Wild Code-Mix (Bengali + phonetic Hindi + Marathi + English)",
     "transcript": "Rita boudi, nabjaat bachcha day 7, bajan sadhe teen kg, porer bhet agamikal",
     "confidence": 0.9
+  },
+  {
+    "id": "S-15",
+    "tag_hi": "MCP कार्ड ANC (Hb 6.5 + 30 IFA + TD-1 + हरकत कम)",
+    "tag_en": "Full MCP ANC (Hb 6.5 anemia + 30 IFA + TD-1 + reduced movement)",
+    "transcript": "Seema didi, 7th mahina, BP 126 by 82, Hb 6.5, 30 iron ki goli di, TD 1 tika laga, bachche ki harkat kam hai, agli visit kal",
+    "confidence": 0.93
+  },
+  {
+    "id": "S-16",
+    "tag_hi": "HBNC जाँच (कम वज़न 2.2kg + नाभि मवाद + पीलिया + BCG/OPV)",
+    "tag_en": "Full HBNC check (LBW 2.2kg + cord pus + jaundice + BCG/OPV)",
+    "transcript": "Rani ben, navjaat bachcha din 3, vajan 2.2 kilo, naabhi mein mavaad hai, aankhen peeli hain, BCG aur polio ki boond pilai, agli visit kal",
+    "confidence": 0.91
   }
 ]

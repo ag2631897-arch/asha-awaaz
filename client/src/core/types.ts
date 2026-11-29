@@ -37,7 +37,14 @@ export interface VisitFields {
   bp_diastolic: number | null;
   temperature_c: number | null;
   weight_kg: number | null;
+  hemoglobin_gdl?: number | null;
+  ifa_tablets_count?: number | null;
+  muac_cm?: number | null;
   medicines_given: string[];
+  vaccines_given?: string[];
+  fetal_movement?: 'normal' | 'reduced' | null;
+  breastfeeding_ok?: boolean | null;
+  cord_status?: 'clean' | 'infected' | null;
   advice: string | null;
   next_visit_date: string | null; // ISO date (YYYY-MM-DD)
 }
@@ -52,7 +59,14 @@ export type FieldKey =
   | 'bp'
   | 'temperature_c'
   | 'weight_kg'
+  | 'hemoglobin_gdl'
+  | 'ifa_tablets_count'
+  | 'muac_cm'
   | 'medicines_given'
+  | 'vaccines_given'
+  | 'fetal_movement'
+  | 'breastfeeding_ok'
+  | 'cord_status'
   | 'advice'
   | 'next_visit_date';
 
@@ -63,9 +77,16 @@ export const FIELD_ORDER: FieldKey[] = [
   'hbnc_day',
   'child_age_months',
   'bp',
+  'hemoglobin_gdl',
   'temperature_c',
   'weight_kg',
+  'muac_cm',
+  'fetal_movement',
+  'breastfeeding_ok',
+  'cord_status',
   'medicines_given',
+  'ifa_tablets_count',
+  'vaccines_given',
   'advice',
   'next_visit_date',
 ];
@@ -75,8 +96,11 @@ export const NUMERIC_FIELDS: FieldKey[] = [
   'hbnc_day',
   'child_age_months',
   'bp',
+  'hemoglobin_gdl',
+  'ifa_tablets_count',
   'temperature_c',
   'weight_kg',
+  'muac_cm',
 ];
 
 export interface ParseResult {
@@ -127,7 +151,14 @@ export function emptyFields(): VisitFields {
     bp_diastolic: null,
     temperature_c: null,
     weight_kg: null,
+    hemoglobin_gdl: null,
+    ifa_tablets_count: null,
+    muac_cm: null,
     medicines_given: [],
+    vaccines_given: [],
+    fetal_movement: null,
+    breastfeeding_ok: null,
+    cord_status: null,
     advice: null,
     next_visit_date: null,
   };
@@ -140,6 +171,8 @@ export function hasValue(fields: VisitFields, key: FieldKey): boolean {
       return fields.bp_systolic != null && fields.bp_diastolic != null;
     case 'medicines_given':
       return fields.medicines_given.length > 0;
+    case 'vaccines_given':
+      return (fields.vaccines_given?.length ?? 0) > 0;
     default:
       return (fields as unknown as Record<string, unknown>)[key] != null;
   }

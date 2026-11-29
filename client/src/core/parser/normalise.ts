@@ -131,6 +131,11 @@ export function tokenize(text: string): Token[] {
       pushWord(out, part);
       continue;
     }
+    // Preserve canonical underscore tokens produced by phrase replacement (e.g. "td_1", "td_2", "hep_b")
+    if (/^[a-z]+_[a-z0-9_]+$/.test(part)) {
+      out.push({ raw: part, t: part });
+      continue;
+    }
     // Split digits glued to letters: "15तारीख", "7वां" (ordinal kept)
     const m = part.match(/^(\d+(?:\.\d+)?)([^\d.].*)$/);
     if (m) {

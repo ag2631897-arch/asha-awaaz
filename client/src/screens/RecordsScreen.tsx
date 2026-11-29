@@ -6,12 +6,18 @@ import type { Lang, PatientProfile, VisitRecord } from '../core/types';
 import { getPatientHistory } from '../core/patients';
 import {
   ALL_MEDICINES,
+  ALL_VACCINES,
   COPY,
   FIELD_LABELS,
+  formatBreastfeeding,
+  formatCordStatus,
   formatDangerTags,
+  formatFetalMovement,
   formatMedicines,
   formatShortDate,
+  formatVaccines,
   medicineLabel,
+  vaccineLabel,
   visitTypeLabel,
   visitTypeShort,
 } from '../app/i18n';
@@ -72,7 +78,14 @@ export function RecordsScreen({
   const [editBpDia, setEditBpDia] = useState('');
   const [editWeight, setEditWeight] = useState('');
   const [editTemp, setEditTemp] = useState('');
+  const [editHb, setEditHb] = useState('');
+  const [editIfa, setEditIfa] = useState('');
+  const [editMuac, setEditMuac] = useState('');
   const [editMeds, setEditMeds] = useState<string[]>([]);
+  const [editVax, setEditVax] = useState<string[]>([]);
+  const [editFmove, setEditFmove] = useState<'normal' | 'reduced' | ''>('');
+  const [editBf, setEditBf] = useState<'yes' | 'no' | ''>('');
+  const [editCord, setEditCord] = useState<'clean' | 'infected' | ''>('');
   const [editNext, setEditNext] = useState('');
   const [editAdvice, setEditAdvice] = useState('');
   const pendingCount = records.filter((r) => r.sync_status === 'pending').length;
@@ -110,7 +123,14 @@ export function RecordsScreen({
       setEditBpDia(selected.bp_diastolic != null ? String(selected.bp_diastolic) : '');
       setEditWeight(selected.weight_kg != null ? String(selected.weight_kg) : '');
       setEditTemp(selected.temperature_c != null ? String(selected.temperature_c) : '');
+      setEditHb(selected.hemoglobin_gdl != null ? String(selected.hemoglobin_gdl) : '');
+      setEditIfa(selected.ifa_tablets_count != null ? String(selected.ifa_tablets_count) : '');
+      setEditMuac(selected.muac_cm != null ? String(selected.muac_cm) : '');
       setEditMeds([...selected.medicines_given]);
+      setEditVax([...(selected.vaccines_given ?? [])]);
+      setEditFmove(selected.fetal_movement ?? '');
+      setEditBf(selected.breastfeeding_ok == null ? '' : selected.breastfeeding_ok ? 'yes' : 'no');
+      setEditCord(selected.cord_status ?? '');
       setEditNext(selected.next_visit_date ?? '');
       setEditAdvice(selected.advice ?? '');
       setEditing(true);
@@ -124,7 +144,14 @@ export function RecordsScreen({
         bp_diastolic: editBpDia.trim() ? Number(editBpDia) : null,
         weight_kg: editWeight.trim() ? Number(editWeight) : null,
         temperature_c: editTemp.trim() ? Number(editTemp) : null,
+        hemoglobin_gdl: editHb.trim() ? Number(editHb) : null,
+        ifa_tablets_count: editIfa.trim() ? Number(editIfa) : null,
+        muac_cm: editMuac.trim() ? Number(editMuac) : null,
         medicines_given: editMeds,
+        vaccines_given: editVax,
+        fetal_movement: editFmove || null,
+        breastfeeding_ok: editBf === '' ? null : editBf === 'yes',
+        cord_status: editCord || null,
         next_visit_date: editNext || null,
         advice: editAdvice.trim() || null,
       };
@@ -192,7 +219,22 @@ export function RecordsScreen({
               />
               <FormBox label={FIELD_LABELS[lang].temperature_c} value={selected.temperature_c != null ? `${selected.temperature_c} °C` : '—'} />
               <FormBox label={FIELD_LABELS[lang].weight_kg} value={selected.weight_kg != null ? `${selected.weight_kg} kg` : '—'} />
+              <FormBox label={FIELD_LABELS[lang].hemoglobin_gdl} value={selected.hemoglobin_gdl != null ? `${selected.hemoglobin_gdl} g/dL` : '—'} />
+              <FormBox label={FIELD_LABELS[lang].ifa_tablets_count} value={selected.ifa_tablets_count != null ? String(selected.ifa_tablets_count) : '—'} />
+              {selected.visit_type === 'HBYC' || selected.muac_cm != null ? (
+                <FormBox label={FIELD_LABELS[lang].muac_cm} value={selected.muac_cm != null ? `${selected.muac_cm} cm` : '—'} />
+              ) : null}
+              {selected.visit_type === 'ANC' || selected.fetal_movement ? (
+                <FormBox label={FIELD_LABELS[lang].fetal_movement} value={formatFetalMovement(selected.fetal_movement, lang)} />
+              ) : null}
+              {selected.visit_type === 'HBNC' || selected.breastfeeding_ok != null ? (
+                <FormBox label={FIELD_LABELS[lang].breastfeeding_ok} value={formatBreastfeeding(selected.breastfeeding_ok, lang)} />
+              ) : null}
+              {selected.visit_type === 'HBNC' || selected.cord_status ? (
+                <FormBox label={FIELD_LABELS[lang].cord_status} value={formatCordStatus(selected.cord_status, lang)} />
+              ) : null}
               <FormBox label={FIELD_LABELS[lang].medicines_given} value={formatMedicines(selected.medicines_given, lang)} wide />
+              <FormBox label={FIELD_LABELS[lang].vaccines_given} value={formatVaccines(selected.vaccines_given, lang)} wide />
               <FormBox label={FIELD_LABELS[lang].advice} value={selected.advice ?? '—'} wide />
               <FormBox label={FIELD_LABELS[lang].next_visit_date} value={formatShortDate(selected.next_visit_date, lang)} />
               <FormBox label={lang === 'hi' ? 'ख़तरे के संकेत' : 'Danger flags'} value={selected.danger_flags.length ? formatDangerTags(selected.danger_flags, lang).join(', ') : '—'} />
@@ -297,6 +339,101 @@ export function RecordsScreen({
                     })}
                   </div>
                 </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="text-[13px] font-bold text-muted">Hb (g/dL)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={editHb}
+                      onChange={(e) => setEditHb(e.target.value)}
+                      placeholder="10.5"
+                      className="w-full min-h-[44px] px-2.5 rounded-xl border border-line text-[16px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[13px] font-bold text-muted">IFA #</label>
+                    <input
+                      type="number"
+                      value={editIfa}
+                      onChange={(e) => setEditIfa(e.target.value)}
+                      placeholder="30"
+                      className="w-full min-h-[44px] px-2.5 rounded-xl border border-line text-[16px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[13px] font-bold text-muted">MUAC (cm)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={editMuac}
+                      onChange={(e) => setEditMuac(e.target.value)}
+                      placeholder="12.5"
+                      className="w-full min-h-[44px] px-2.5 rounded-xl border border-line text-[16px]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[14px] font-bold text-muted">{FIELD_LABELS[lang].vaccines_given}</label>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {ALL_VACCINES.map((vx) => {
+                      const active = editVax.includes(vx);
+                      return (
+                        <button
+                          key={vx}
+                          type="button"
+                          onClick={() =>
+                            setEditVax((prev) => (prev.includes(vx) ? prev.filter((x) => x !== vx) : [...prev, vx]))
+                          }
+                          className={`min-h-[38px] px-2.5 py-1 rounded-xl border font-bold text-[13px] ${
+                            active ? 'bg-primary text-white border-primary' : 'bg-surface text-ink border-line'
+                          }`}
+                        >
+                          {active ? '✓ ' : '+ '}
+                          {vaccineLabel(vx, lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="text-[12px] font-bold text-muted">{FIELD_LABELS[lang].fetal_movement}</label>
+                    <select
+                      value={editFmove}
+                      onChange={(e) => setEditFmove(e.target.value as 'normal' | 'reduced' | '')}
+                      className="w-full min-h-[42px] px-2 rounded-xl border border-line text-[14px] bg-white"
+                    >
+                      <option value="">—</option>
+                      <option value="normal">{formatFetalMovement('normal', lang)}</option>
+                      <option value="reduced">{formatFetalMovement('reduced', lang)}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-bold text-muted">{FIELD_LABELS[lang].breastfeeding_ok}</label>
+                    <select
+                      value={editBf}
+                      onChange={(e) => setEditBf(e.target.value as 'yes' | 'no' | '')}
+                      className="w-full min-h-[42px] px-2 rounded-xl border border-line text-[14px] bg-white"
+                    >
+                      <option value="">—</option>
+                      <option value="yes">{formatBreastfeeding(true, lang)}</option>
+                      <option value="no">{formatBreastfeeding(false, lang)}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-bold text-muted">{FIELD_LABELS[lang].cord_status}</label>
+                    <select
+                      value={editCord}
+                      onChange={(e) => setEditCord(e.target.value as 'clean' | 'infected' | '')}
+                      className="w-full min-h-[42px] px-2 rounded-xl border border-line text-[14px] bg-white"
+                    >
+                      <option value="">—</option>
+                      <option value="clean">{formatCordStatus('clean', lang)}</option>
+                      <option value="infected">{formatCordStatus('infected', lang)}</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
                   <label className="text-[14px] font-bold text-muted">{FIELD_LABELS[lang].next_visit_date}</label>
                   <input
@@ -332,7 +469,28 @@ export function RecordsScreen({
                 <DetailPair label={FIELD_LABELS[lang].next_visit_date} value={formatShortDate(selected.next_visit_date, lang)} />
                 <DetailPair label={FIELD_LABELS[lang].weight_kg} value={selected.weight_kg != null ? `${selected.weight_kg} kg` : '—'} />
                 <DetailPair label={FIELD_LABELS[lang].temperature_c} value={selected.temperature_c != null ? `${selected.temperature_c} °C` : '—'} />
+                {selected.hemoglobin_gdl != null && (
+                  <DetailPair label={FIELD_LABELS[lang].hemoglobin_gdl} value={`${selected.hemoglobin_gdl} g/dL`} />
+                )}
+                {selected.ifa_tablets_count != null && (
+                  <DetailPair label={FIELD_LABELS[lang].ifa_tablets_count} value={String(selected.ifa_tablets_count)} />
+                )}
+                {selected.muac_cm != null && (
+                  <DetailPair label={FIELD_LABELS[lang].muac_cm} value={`${selected.muac_cm} cm`} />
+                )}
+                {selected.fetal_movement && (
+                  <DetailPair label={FIELD_LABELS[lang].fetal_movement} value={formatFetalMovement(selected.fetal_movement, lang)} />
+                )}
+                {selected.breastfeeding_ok != null && (
+                  <DetailPair label={FIELD_LABELS[lang].breastfeeding_ok} value={formatBreastfeeding(selected.breastfeeding_ok, lang)} />
+                )}
+                {selected.cord_status && (
+                  <DetailPair label={FIELD_LABELS[lang].cord_status} value={formatCordStatus(selected.cord_status, lang)} />
+                )}
                 <DetailPair label={FIELD_LABELS[lang].medicines_given} value={formatMedicines(selected.medicines_given, lang)} />
+                {(selected.vaccines_given?.length ?? 0) > 0 && (
+                  <DetailPair label={FIELD_LABELS[lang].vaccines_given} value={formatVaccines(selected.vaccines_given, lang)} />
+                )}
                 <DetailPair label={FIELD_LABELS[lang].advice} value={selected.advice ?? '—'} />
                 {step && (
                   <DetailPair
@@ -539,7 +697,9 @@ export function RecordsScreen({
                         <span className="font-semibold">
                           {v.created_at.slice(0, 10)} · {stageText(v)}
                           {v.bp_systolic != null && v.bp_diastolic != null ? ` · BP ${v.bp_systolic}/${v.bp_diastolic}` : ''}
+                          {v.hemoglobin_gdl != null ? ` · Hb ${v.hemoglobin_gdl}` : ''}
                           {v.weight_kg != null ? ` · ${v.weight_kg}kg` : ''}
+                          {(v.vaccines_given?.length ?? 0) > 0 ? ` · 💉 ${formatVaccines(v.vaccines_given, lang)}` : ''}
                         </span>
                         {v.danger_flags.length > 0 && <StatusBadge tone="danger">⚠</StatusBadge>}
                       </button>
@@ -565,6 +725,7 @@ export function RecordsScreen({
                   <th className="p-2.5 border-r border-line">{FIELD_LABELS[lang].visit_type}</th>
                   <th className="p-2.5 border-r border-line">{lang === 'hi' ? 'माह/दिन' : 'Stage'}</th>
                   <th className="p-2.5 border-r border-line">BP</th>
+                  <th className="p-2.5 border-r border-line">{lang === 'hi' ? 'Hb / टीके / जाँच' : 'Hb / Vax / Checks'}</th>
                   <th className="p-2.5 border-r border-line">{FIELD_LABELS[lang].medicines_given}</th>
                   <th className="p-2.5 border-r border-line">{FIELD_LABELS[lang].next_visit_date}</th>
                   <th className="p-2.5">{lang === 'hi' ? 'ख़तरा' : 'Danger'}</th>
@@ -584,7 +745,21 @@ export function RecordsScreen({
                     <td className="p-2.5 border-r border-line">
                       {r.bp_systolic != null && r.bp_diastolic != null ? `${r.bp_systolic}/${r.bp_diastolic}` : '—'}
                     </td>
-                    <td className="p-2.5 border-r border-line">{formatMedicines(r.medicines_given, lang)}</td>
+                    <td className="p-2.5 border-r border-line text-[13px]">
+                      {[
+                        r.hemoglobin_gdl != null ? `Hb ${r.hemoglobin_gdl}` : null,
+                        r.muac_cm != null ? `MUAC ${r.muac_cm}` : null,
+                        (r.vaccines_given?.length ?? 0) > 0 ? formatVaccines(r.vaccines_given, lang) : null,
+                        r.fetal_movement ? `${FIELD_LABELS[lang].fetal_movement}: ${formatFetalMovement(r.fetal_movement, lang)}` : null,
+                        r.cord_status ? `${FIELD_LABELS[lang].cord_status}: ${formatCordStatus(r.cord_status, lang)}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || '—'}
+                    </td>
+                    <td className="p-2.5 border-r border-line">
+                      {formatMedicines(r.medicines_given, lang)}
+                      {r.ifa_tablets_count != null ? ` (${r.ifa_tablets_count})` : ''}
+                    </td>
                     <td className="p-2.5 border-r border-line">{formatShortDate(r.next_visit_date, lang)}</td>
                     <td className="p-2.5 font-bold text-dangertext">
                       {r.danger_flags.length ? formatDangerTags(r.danger_flags, lang).join(', ') : '—'}

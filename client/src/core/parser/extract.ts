@@ -31,11 +31,16 @@ const HONORIFIC_SET = new Set([
 ]);
 const NAME_FILLER_SET = new Set((keywords.name_fillers as string[]).map((w) => fold(w)));
 const MEDICINE_SET = new Set(keywords.medicines as string[]);
+const VACCINE_SET = new Set((keywords.vaccines as string[]) ?? []);
 const FAHRENHEIT_SET = new Set((keywords.fahrenheit_hint as string[]).map((w) => fold(w)));
 
 const BOUNDARY_CANON = new Set([
   'bp',
   'by',
+  'hb',
+  'muac',
+  'naabhi',
+  'harkat',
   'mahina',
   'din',
   'saal',
@@ -74,6 +79,7 @@ const BOUNDARY_CANON = new Set([
   'daura',
   'badbu',
   ...MEDICINE_SET,
+  ...VACCINE_SET,
 ]);
 
 const NON_NAME_WORDS = new Set([
@@ -145,6 +151,32 @@ const MEDICINE_EN: Record<string, string> = {
   paracetamol: 'paracetamol',
   albendazole: 'albendazole',
   vitamin_a: 'vitamin A',
+};
+
+const VACCINE_HI: Record<string, string> = {
+  td_1: 'टीडी 1 टीका',
+  td_2: 'टीडी 2 टीका',
+  td_booster: 'टीडी बूस्टर टीका',
+  td: 'टीडी टीका',
+  bcg: 'बीसीजी',
+  opv: 'पोलियो बूँद',
+  hep_b: 'हेपेटाइटिस बी',
+  penta: 'पेंटावेलेंट',
+  rota: 'रोटावायरस',
+  mr: 'खसरा एमआर',
+};
+
+const VACCINE_EN: Record<string, string> = {
+  td_1: 'TD-1',
+  td_2: 'TD-2',
+  td_booster: 'TD Booster',
+  td: 'TD/TT',
+  bcg: 'BCG',
+  opv: 'OPV (Polio)',
+  hep_b: 'Hep-B',
+  penta: 'Pentavalent',
+  rota: 'Rotavirus',
+  mr: 'Measles/MR',
 };
 
 const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
@@ -361,11 +393,45 @@ export function parseTranscript(
     }
   }
 
+  // 4b. Hemoglobin (Hb g/dL): "Hb 9.5", "hemoglobin 6.8", "हीमोग्लोबिन 8"
+  for (let i = 0; i < tokens.length; i++) {
+    if (used.has(i) || tokens[i].t !== 'hb') continue;
+    let j = i + 1;
+    while (j < tokens.length && ['ka', 'hai', 'tha'].includes(tokens[j].t)) j++;
+    if (j < tokens.length && !used.has(j) && tokens[j].num != null) {
+      fields.hemoglobin_gdl = tokens[j].num!;
+      markSpan(used, i, j + 1);
+      const unitAfter = tokens[j + 1]?.raw ? fold(tokens[j + 1].raw) : '';
+      if (['g', 'gm', 'gram', 'gdl', 'ग्राम'].includes(unitAfter)) used.add(j + 1);
+      break;
+    }
+  }
+
+  // 4c. MUAC arm tape (cm): "MUAC 11.2", "बाँह की माप 12.5 cm"
+  for (let i = 0; i < tokens.length; i++) {
+    if (used.has(i) || tokens[i].t !== 'muac') continue;
+    let j = i + 1;
+    while (j < tokens.length && ['ka', 'hai', 'tha'].includes(tokens[j].t)) j++;
+    if (j < tokens.length && !used.has(j) && tokens[j].num != null) {
+      fields.muac_cm = tokens[j].num!;
+      markSpan(used, i, j + 1);
+      const unitAfter = tokens[j + 1]?.raw ? fold(tokens[j + 1].raw) : '';
+      if (['cm', 'cms', 'सेंमी', 'सेमी'].includes(unitAfter)) used.add(j + 1);
+      break;
+    }
+  }
+
   // 5. Visit type + pregnancy_month / hbnc_day / child_age_months
-  const hasAncKw = tokens.some((t, i) => !used.has(i) && t.t === 'anc_kw');
+  const hasAncKw = tokens.some((t, i) => !used.has(i) && (t.t === 'anc_kw' || t.t === 'harkat'));
   const hasHbncKw = tokens.some((t, i) => !used.has(i) && t.t === 'hbnc_kw');
   const hasHbycKw = tokens.some((t, i) => !used.has(i) && t.t === 'hbyc_kw');
-  const hasChildKw = tokens.some((t, i) => !used.has(i) && t.t === 'child');
+  // Ignore "bachche" when it's part of fetal movement ("bachche ki harkat")
+  const hasChildKw = tokens.some(
+    (t, i) =>
+      !used.has(i) &&
+      t.t === 'child' &&
+      !(tokens[i + 1]?.t === 'harkat' || (tokens[i + 1]?.t === 'ka' && tokens[i + 2]?.t === 'harkat')),
+  );
   const hasTeekaKw = tokens.some((t, i) => !used.has(i) && t.t === 'teeka');
   const hasOtherKw = tokens.some((t, i) => !used.has(i) && t.t === 'other_kw');
 
@@ -454,8 +520,9 @@ export function parseTranscript(
     if (found) fields.child_age_months = months;
   }
 
-  // 6. Medicines (skip negated ones like "iron ki goli nahin di")
+  // 6. Medicines (skip negated ones like "iron ki goli nahin di") + optional IFA tablet count
   const meds: string[] = [];
+  let ironTokenIdx = -1;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i].t;
     if (!MEDICINE_SET.has(t)) continue;
@@ -463,9 +530,85 @@ export function parseTranscript(
     const prev = tokens[i - 1]?.t;
     if (prev === 'nahin' || windowAfter.includes('nahin')) continue;
     if (!meds.includes(t)) meds.push(t);
+    if (t === 'iron' && ironTokenIdx === -1) ironTokenIdx = i;
     used.add(i);
   }
   fields.medicines_given = meds;
+
+  // IFA tablet count: "30 iron ki goli", "iron ki 60 goli", "100 IFA"
+  if (ironTokenIdx >= 0) {
+    const candidates = [ironTokenIdx - 1, ironTokenIdx + 1, ironTokenIdx + 2];
+    for (const idx of candidates) {
+      if (idx < 0 || idx >= tokens.length || used.has(idx)) continue;
+      const n = tokens[idx].num;
+      if (n != null && Number.isInteger(n) && n >= 1 && n <= 180) {
+        const nextT = tokens[idx + 1]?.t;
+        if (['mahina', 'din', 'tarikh', 'by', 'kg', 'degree'].includes(nextT ?? '')) continue;
+        fields.ifa_tablets_count = n;
+        used.add(idx);
+        break;
+      }
+    }
+  }
+
+  // 6b. Vaccines (TD-1, TD-2, TD Booster, BCG, OPV, Hep-B, Penta, Rota, MR — skip negated)
+  const vax: string[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    let t = tokens[i].t;
+    if (!VACCINE_SET.has(t)) continue;
+    const windowAfter = tokens.slice(i + 1, i + 5).map((x) => x.t);
+    const prev = tokens[i - 1]?.t;
+    if (prev === 'nahin' || windowAfter.includes('nahin')) continue;
+    if (t === 'td') {
+      const nextN = tokens[i + 1]?.num ?? tokens[i + 1]?.ord;
+      if (nextN === 1 && !used.has(i + 1)) {
+        t = 'td_1';
+        used.add(i + 1);
+      } else if (nextN === 2 && !used.has(i + 1)) {
+        t = 'td_2';
+        used.add(i + 1);
+      }
+    }
+    if (!vax.includes(t)) vax.push(t);
+    used.add(i);
+  }
+  fields.vaccines_given = vax;
+
+  // 6c. Structured clinical checks: fetal movement, umbilical cord, breastfeeding
+  const canonAll = ` ${canonicalText(tokens)} `;
+  if (
+    /\b(harkat kam|harkat nahin|kam harkat|kam hil|nahin hil|movement kam|movement nahin|reduced movement|no movement|hil nahin|halchal kam|halchal nahin)\b/.test(
+      canonAll,
+    )
+  ) {
+    fields.fetal_movement = 'reduced';
+  } else if (
+    /\b(harkat theek|harkat sahi|harkat normal|harkat achhi|harkat acchi|hil raha|hil rahi|movement normal|movement theek|movement ok|halchal theek)\b/.test(
+      canonAll,
+    )
+  ) {
+    fields.fetal_movement = 'normal';
+  }
+
+  if (/\bnaabhi\b/.test(canonAll)) {
+    const naabhiIdx = canonAll.indexOf('naabhi');
+    const win = canonAll.slice(Math.max(0, naabhiIdx - 20), Math.min(canonAll.length, naabhiIdx + 55));
+    if (/\b(laal|lal|mavaad|mawad|pas|pus|sooj|sujan|badbu|gila|infected|khoon|लाल|मवाद|सूजन|पस|गंदा)\b/.test(win)) {
+      fields.cord_status = 'infected';
+    } else if (/\b(sukhi|sookhi|saaf|saf|theek|sahi|clean|dry|normal|सूखी|साफ|साफ़)\b/.test(win)) {
+      fields.cord_status = 'clean';
+    }
+  }
+
+  if (/(?:doodh|दूध|stanpan|स्तनपान|not feeding|feed nahin|chhati se nahin)\s*nahin|not feeding|feed nahin|chhati se nahin/.test(canonAll)) {
+    fields.breastfeeding_ok = false;
+  } else if (
+    /(?:doodh|दूध|stanpan|स्तनपान|breastfeeding)\s+(?:theek|sahi|achhe|ache|achha|अच्छे|पी\s+रहा|पी\s+रही|pi\s+raha|pee\s+raha|ok|well|normal)/.test(
+      canonAll,
+    )
+  ) {
+    fields.breastfeeding_ok = true;
+  }
 
   // 7. Advice (supports both "salah: <text>" and Hindi SOV "<text> ki salah di")
   for (let i = 0; i < tokens.length; i++) {
@@ -682,6 +825,21 @@ export function parseFieldAnswer(
       return v != null && inRange('weight_kg', v) ? { weight_kg: v } : null;
     }
 
+    case 'hemoglobin_gdl': {
+      const v = firstNumberOrOrd(tokens);
+      return v != null && inRange('hemoglobin_gdl', v) ? { hemoglobin_gdl: v } : null;
+    }
+
+    case 'ifa_tablets_count': {
+      const v = firstNumberOrOrd(tokens);
+      return v != null && Number.isInteger(v) && inRange('ifa_tablets_count', v) ? { ifa_tablets_count: v } : null;
+    }
+
+    case 'muac_cm': {
+      const v = firstNumberOrOrd(tokens);
+      return v != null && inRange('muac_cm', v) ? { muac_cm: v } : null;
+    }
+
     case 'next_visit_date': {
       const m = findDate(tokens, today, 0, tokens.length, true);
       return m ? { next_visit_date: m.date } : null;
@@ -690,6 +848,26 @@ export function parseFieldAnswer(
     case 'medicines_given': {
       const meds = tokens.map((t) => t.t).filter((t) => MEDICINE_SET.has(t));
       return meds.length > 0 ? { medicines_given: [...new Set(meds)] } : null;
+    }
+
+    case 'vaccines_given': {
+      const vax = tokens.map((t) => t.t).filter((t) => VACCINE_SET.has(t));
+      return vax.length > 0 ? { vaccines_given: [...new Set(vax)] } : null;
+    }
+
+    case 'fetal_movement': {
+      const p = parseTranscript(transcript, today);
+      return p.fields.fetal_movement ? { fetal_movement: p.fields.fetal_movement } : null;
+    }
+
+    case 'breastfeeding_ok': {
+      const p = parseTranscript(transcript, today);
+      return p.fields.breastfeeding_ok != null ? { breastfeeding_ok: p.fields.breastfeeding_ok } : null;
+    }
+
+    case 'cord_status': {
+      const p = parseTranscript(transcript, today);
+      return p.fields.cord_status ? { cord_status: p.fields.cord_status } : null;
     }
 
     case 'advice': {
@@ -809,15 +987,36 @@ export function classifyConfirmResponse(
     if (patch) addField('hbnc_day', patch);
   }
 
-  // 5. Temperature, weight, medicines
+  // 5. Temperature, weight, hemoglobin, IFA count, MUAC, medicines, vaccines & clinical checks
   if (parsed.fields.temperature_c != null) {
     addField('temperature_c', { temperature_c: parsed.fields.temperature_c });
   }
   if (parsed.fields.weight_kg != null) {
     addField('weight_kg', { weight_kg: parsed.fields.weight_kg });
   }
+  if (parsed.fields.hemoglobin_gdl != null) {
+    addField('hemoglobin_gdl', { hemoglobin_gdl: parsed.fields.hemoglobin_gdl });
+  }
+  if (parsed.fields.ifa_tablets_count != null) {
+    addField('ifa_tablets_count', { ifa_tablets_count: parsed.fields.ifa_tablets_count });
+  }
+  if (parsed.fields.muac_cm != null) {
+    addField('muac_cm', { muac_cm: parsed.fields.muac_cm });
+  }
   if (parsed.fields.medicines_given.length > 0) {
     addField('medicines_given', { medicines_given: parsed.fields.medicines_given });
+  }
+  if ((parsed.fields.vaccines_given?.length ?? 0) > 0) {
+    addField('vaccines_given', { vaccines_given: parsed.fields.vaccines_given });
+  }
+  if (parsed.fields.fetal_movement) {
+    addField('fetal_movement', { fetal_movement: parsed.fields.fetal_movement });
+  }
+  if (parsed.fields.cord_status) {
+    addField('cord_status', { cord_status: parsed.fields.cord_status });
+  }
+  if (parsed.fields.breastfeeding_ok != null) {
+    addField('breastfeeding_ok', { breastfeeding_ok: parsed.fields.breastfeeding_ok });
   }
 
   if (matched.length > 0) {
@@ -986,8 +1185,22 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
         return fields.temperature_c != null ? `तापमान ${fields.temperature_c} अंश` : '';
       case 'weight_kg':
         return fields.weight_kg != null ? `वजन ${fields.weight_kg} किलो` : '';
+      case 'hemoglobin_gdl':
+        return fields.hemoglobin_gdl != null ? `हिमोग्लोबिन ${fields.hemoglobin_gdl}` : '';
+      case 'ifa_tablets_count':
+        return fields.ifa_tablets_count != null ? `${fields.ifa_tablets_count} आयर्न गोळ्या` : '';
+      case 'muac_cm':
+        return fields.muac_cm != null ? `बाहू माप ${fields.muac_cm} सेमी` : '';
       case 'medicines_given':
         return fields.medicines_given.length > 0 ? `${fields.medicines_given.map((m) => MEDICINE_HI[m] ?? m).join(' आणि ')} दिली` : '';
+      case 'vaccines_given':
+        return (fields.vaccines_given?.length ?? 0) > 0 ? `लस: ${(fields.vaccines_given ?? []).map((v) => VACCINE_HI[v] ?? v).join(', ')}` : '';
+      case 'fetal_movement':
+        return fields.fetal_movement === 'reduced' ? 'बाळाची हालचाल कमी' : fields.fetal_movement === 'normal' ? 'बाळाची हालचाल ठीक' : '';
+      case 'breastfeeding_ok':
+        return fields.breastfeeding_ok === false ? 'बाळ दूध पीत नाही' : fields.breastfeeding_ok === true ? 'स्तनपान ठीक' : '';
+      case 'cord_status':
+        return fields.cord_status === 'infected' ? 'नाळेला संसर्ग' : fields.cord_status === 'clean' ? 'नाळ कोरडी व स्वच्छ' : '';
       case 'advice':
         return fields.advice ? `सल्ला: ${fields.advice}` : '';
       case 'next_visit_date':
@@ -1012,8 +1225,22 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
         return fields.temperature_c != null ? `তাপমাত্রা ${fields.temperature_c} ডিগ্রি` : '';
       case 'weight_kg':
         return fields.weight_kg != null ? `ওজন ${fields.weight_kg} কেজি` : '';
+      case 'hemoglobin_gdl':
+        return fields.hemoglobin_gdl != null ? `হিমোগ্লোবিন ${fields.hemoglobin_gdl}` : '';
+      case 'ifa_tablets_count':
+        return fields.ifa_tablets_count != null ? `${fields.ifa_tablets_count}টি আয়রন বড়ি` : '';
+      case 'muac_cm':
+        return fields.muac_cm != null ? `MUAC ${fields.muac_cm} সেমি` : '';
       case 'medicines_given':
         return fields.medicines_given.length > 0 ? `${fields.medicines_given.map((m) => MEDICINE_EN[m] ?? m).join(' ও ')} দেওয়া হয়েছে` : '';
+      case 'vaccines_given':
+        return (fields.vaccines_given?.length ?? 0) > 0 ? `টিকা: ${(fields.vaccines_given ?? []).map((v) => VACCINE_EN[v] ?? v).join(', ')}` : '';
+      case 'fetal_movement':
+        return fields.fetal_movement === 'reduced' ? 'বাচ্চার নড়াচড়া কম' : fields.fetal_movement === 'normal' ? 'বাচ্চার নড়াচড়া ঠিক আছে' : '';
+      case 'breastfeeding_ok':
+        return fields.breastfeeding_ok === false ? 'শিশু দুধ খাচ্ছে না' : fields.breastfeeding_ok === true ? 'স্তন্যপান ঠিক আছে' : '';
+      case 'cord_status':
+        return fields.cord_status === 'infected' ? 'নাভিতে সংক্রমণ' : fields.cord_status === 'clean' ? 'নাভি শুকনো ও পরিষ্কার' : '';
       case 'advice':
         return fields.advice ? `পরামর্শ: ${fields.advice}` : '';
       case 'next_visit_date':
@@ -1051,10 +1278,26 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
         return fields.temperature_c != null ? `तापमान ${toHindiWords(fields.temperature_c)} डिग्री` : '';
       case 'weight_kg':
         return fields.weight_kg != null ? `वज़न ${toHindiWords(fields.weight_kg)} किलो` : '';
+      case 'hemoglobin_gdl':
+        return fields.hemoglobin_gdl != null ? `हीमोग्लोबिन ${toHindiWords(fields.hemoglobin_gdl)}` : '';
+      case 'ifa_tablets_count':
+        return fields.ifa_tablets_count != null ? `${toHindiWords(fields.ifa_tablets_count)} आयरन गोली` : '';
+      case 'muac_cm':
+        return fields.muac_cm != null ? `बाँह की माप ${toHindiWords(fields.muac_cm)} सेंटीमीटर` : '';
       case 'medicines_given':
         return fields.medicines_given.length > 0
           ? `${fields.medicines_given.map((m) => MEDICINE_HI[m] ?? m).join(' और ')} दी`
           : '';
+      case 'vaccines_given':
+        return (fields.vaccines_given?.length ?? 0) > 0
+          ? `टीका ${(fields.vaccines_given ?? []).map((v) => VACCINE_HI[v] ?? v).join(' और ')}`
+          : '';
+      case 'fetal_movement':
+        return fields.fetal_movement === 'reduced' ? 'बच्चे की हरकत कम' : fields.fetal_movement === 'normal' ? 'बच्चे की हरकत ठीक' : '';
+      case 'breastfeeding_ok':
+        return fields.breastfeeding_ok === false ? 'बच्चा दूध नहीं पी रहा' : fields.breastfeeding_ok === true ? 'स्तनपान ठीक है' : '';
+      case 'cord_status':
+        return fields.cord_status === 'infected' ? 'नाभि में संक्रमण' : fields.cord_status === 'clean' ? 'नाभि सूखी व साफ़' : '';
       case 'advice':
         return fields.advice ? `सलाह: ${fields.advice}` : '';
       case 'next_visit_date':
@@ -1082,10 +1325,26 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
         return fields.temperature_c != null ? `temperature ${toEnglishWords(fields.temperature_c)} degrees` : '';
       case 'weight_kg':
         return fields.weight_kg != null ? `weight ${toEnglishWords(fields.weight_kg)} kg` : '';
+      case 'hemoglobin_gdl':
+        return fields.hemoglobin_gdl != null ? `hemoglobin ${fields.hemoglobin_gdl}` : '';
+      case 'ifa_tablets_count':
+        return fields.ifa_tablets_count != null ? `${toEnglishWords(fields.ifa_tablets_count)} IFA tablets` : '';
+      case 'muac_cm':
+        return fields.muac_cm != null ? `MUAC ${fields.muac_cm} cm` : '';
       case 'medicines_given':
         return fields.medicines_given.length > 0
           ? `${fields.medicines_given.map((m) => MEDICINE_EN[m] ?? m).join(' and ')} given`
           : '';
+      case 'vaccines_given':
+        return (fields.vaccines_given?.length ?? 0) > 0
+          ? `vaccines ${(fields.vaccines_given ?? []).map((v) => VACCINE_EN[v] ?? v).join(' and ')}`
+          : '';
+      case 'fetal_movement':
+        return fields.fetal_movement === 'reduced' ? 'reduced fetal movement' : fields.fetal_movement === 'normal' ? 'normal fetal movement' : '';
+      case 'breastfeeding_ok':
+        return fields.breastfeeding_ok === false ? 'baby not feeding' : fields.breastfeeding_ok === true ? 'breastfeeding well' : '';
+      case 'cord_status':
+        return fields.cord_status === 'infected' ? 'umbilical cord infected' : fields.cord_status === 'clean' ? 'umbilical cord clean' : '';
       case 'advice':
         return fields.advice ? `advice: ${fields.advice}` : '';
       case 'next_visit_date':
@@ -1118,9 +1377,16 @@ export function buildReadbackText(
       'hbnc_day',
       'child_age_months',
       'bp',
+      'hemoglobin_gdl',
       'temperature_c',
       'weight_kg',
+      'muac_cm',
+      'fetal_movement',
+      'breastfeeding_ok',
+      'cord_status',
       'medicines_given',
+      'ifa_tablets_count',
+      'vaccines_given',
       'advice',
       'next_visit_date',
     ];

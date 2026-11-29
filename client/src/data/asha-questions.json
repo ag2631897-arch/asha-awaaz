@@ -1,0 +1,225 @@
+{
+  "_comment": "Real MoHFW MCP Card, ANC, HBNC, and HBYC questions ASHA workers ask mothers/families during home visits. Thresholds marked [VERIFY] against MoHFW state guidelines; non-diagnostic ANM referral cues only.",
+  "ANC": [
+    {
+      "id": "anc-stage",
+      "badge_hi": "महीना / LMP",
+      "badge_en": "Month / LMP",
+      "q_hi": "गर्भ का कौन सा महीना चल रहा है? आख़िरी माहवारी कब थी?",
+      "q_mr": "गरोदरपणाचा कितवा महिना सुरू आहे?",
+      "q_bn": "গর্ভাবস্থার কত মাস চলছে?",
+      "q_en": "Which month of pregnancy is this? When was the last period (LMP)?",
+      "cue_hi": "मासिक जाँच व प्रसव की संभावित तारीख (EDD) के लिए ज़रूरी",
+      "cue_en": "Tracks ANC schedule & expected delivery date (EDD)",
+      "say_example": "सातवाँ महीना"
+    },
+    {
+      "id": "anc-fmove",
+      "badge_hi": "बच्चे की हरकत",
+      "badge_en": "Fetal Movement",
+      "q_hi": "क्या पेट में बच्चा रोज़ ठीक से हिल-डुल (हरकत) रहा है?",
+      "q_mr": "बाळाची हालचाल रोज नीट जाणवते का?",
+      "q_bn": "পেটে বাচ্চার নড়াচড়া কি প্রতিদিন ঠিকমতো টের পাচ্ছেন?",
+      "q_en": "Are you feeling regular baby movements every day?",
+      "cue_hi": "[VERIFY] हरकत कम या बंद लगना ख़तरे का संकेत — तुरंत ANM को बताएँ",
+      "cue_en": "[VERIFY] Reduced/no movement is a danger sign — alert ANM immediately",
+      "say_example": "बच्चे की हरकत ठीक है / हरकत कम है"
+    },
+    {
+      "id": "anc-bp-hb",
+      "badge_hi": "BP व हीमोग्लोबिन (Hb)",
+      "badge_en": "BP & Hemoglobin",
+      "q_hi": "BP कितना आया और खून की जाँच (हीमोग्लोबिन / Hb) कितनी है?",
+      "q_mr": "बीपी किती आहे आणि रक्ताची (हिमोग्लोबिन / Hb) तपासणी किती आली?",
+      "q_bn": "বিপি কত এবং রক্তের হিমোগ্লোবিন (Hb) কত এসেছে?",
+      "q_en": "What is the BP reading and Hemoglobin (Hb) test result?",
+      "cue_hi": "[VERIFY] BP ≥ 140/90 या Hb < 7 g/dL (गंभीर एनीमिया) → हाई-रिस्क ANM सूचना",
+      "cue_en": "[VERIFY] BP ≥ 140/90 or Hb < 7 g/dL (severe anemia) → High-Risk ANM alert",
+      "say_example": "BP 130 by 85, Hb 10.5"
+    },
+    {
+      "id": "anc-ifa",
+      "badge_hi": "आयरन (लाल) व कैल्शियम गोली",
+      "badge_en": "IFA Count & Calcium",
+      "q_hi": "आयरन की लाल गोली और कैल्शियम की सफ़ेद गोली रोज़ खा रही हैं? कितनी गोलियाँ दीं?",
+      "q_mr": "आयर्नची लाल गोळी व कॅल्शियम रोज घेता का? किती गोळ्या दिल्या?",
+      "q_bn": "আয়রনের লাল বড়ি ও ক্যালসিয়াম কি রোজ খাচ্ছেন? কয়টি বড়ি দেওয়া হলো?",
+      "q_en": "Taking iron (red) & calcium (white) pills daily? How many IFA tablets given?",
+      "cue_hi": "लक्ष्य: गर्भावस्था में कम से कम 180 आयरन गोलियाँ (RCH में संख्या दर्ज होती है)",
+      "cue_en": "Target: 180 IFA tablets in pregnancy (RCH tracks exact tablet count)",
+      "say_example": "30 आयरन की गोली और कैल्शियम दी"
+    },
+    {
+      "id": "anc-td",
+      "badge_hi": "TD / TT टीका",
+      "badge_en": "TD / TT Vaccine",
+      "q_hi": "क्या टिटनेस (TD-1 / TD-2 / बूस्टर) का टीका लगवा लिया?",
+      "q_mr": "धनुर्वाताची (TD-1 / TD-2) लस घेतली का?",
+      "q_bn": "টিটেনাসের (TD-1 / TD-2) টিকা কি নিয়েছেন?",
+      "q_en": "Have you received your TD-1 / TD-2 / Booster tetanus shot?",
+      "cue_hi": "माँ और नवजात को टिटनेस से बचाने के लिए MCP कार्ड में अनिवार्य",
+      "cue_en": "Mandatory on MCP card to protect mother & newborn from tetanus",
+      "say_example": "TD 1 टीका लगवाया"
+    },
+    {
+      "id": "anc-danger",
+      "badge_hi": "ख़तरे के संकेत",
+      "badge_en": "Danger Signs",
+      "q_hi": "क्या ज़्यादा खून बहना, हाथ-पाँव या चेहरे पर सूजन, तेज़ बुखार, धुँधला दिखना या झटके तो नहीं?",
+      "q_mr": "जास्त रक्तस्राव, हात-पाय सुजणे, ताप किंवा आकडी अशी लक्षणे आहेत का?",
+      "q_bn": "অতিরিক্ত রক্তপাত, হাত-পা ফোলা, জ্বর বা খিঁচুনি কি হচ্ছে?",
+      "q_en": "Any heavy bleeding, swelling of hands/feet/face, high fever, blurred vision, or fits?",
+      "cue_hi": "[VERIFY] कोई भी संकेत मिलने पर तुरंत ANM / PHC से संपर्क करें",
+      "cue_en": "[VERIFY] Any sign triggers immediate non-diagnostic ANM alert",
+      "say_example": "हाथ-पाँव फूल गए हैं"
+    }
+  ],
+  "HBNC": [
+    {
+      "id": "hbnc-feed",
+      "badge_hi": "स्तनपान (दूध पीना)",
+      "badge_en": "Breastfeeding",
+      "q_hi": "क्या बच्चा हर 2–3 घंटे में माँ का दूध ठीक से खींचकर पी रहा है?",
+      "q_mr": "बाळ दर २-३ तासांनी आईचे दूध नीट पिते का?",
+      "q_bn": "বাচ্চা কি ২-৩ ঘণ্টা পর পর মায়ের দুধ ঠিকমতো খাচ্ছে?",
+      "q_en": "Is the newborn sucking and feeding well on breastmilk every 2–3 hours?",
+      "cue_hi": "[VERIFY] दूध न पीना नवजात में बड़ा ख़तरे का संकेत है",
+      "cue_en": "[VERIFY] Not feeding / poor sucking is a critical newborn danger sign",
+      "say_example": "दूध ठीक पी रहा है / दूध नहीं पी रहा"
+    },
+    {
+      "id": "hbnc-weight",
+      "badge_hi": "वज़न (LBW < 2.5 kg)",
+      "badge_en": "Birth Weight",
+      "q_hi": "बच्चे का आज का वज़न कितना है? (2.5 किलो से कम तो नहीं?)",
+      "q_mr": "बाळाचे वजन किती आहे? (२.५ किलोपेक्षा कमी तर नाही?)",
+      "q_bn": "বাচ্চার ওজন কত? (২.৫ কেজির কম নয় তো?)",
+      "q_en": "What is the baby's weight today? (Check if below 2.5 kg low birth weight)",
+      "cue_hi": "[VERIFY] 2.5 किलो से कम वज़न → कंगारू मदर केयर (KMC) व ANM सूचना",
+      "cue_en": "[VERIFY] Weight < 2.5 kg → Kangaroo Mother Care (KMC) & ANM alert",
+      "say_example": "वज़न 2.3 किलो"
+    },
+    {
+      "id": "hbnc-temp",
+      "badge_hi": "तापमान / गर्माहट",
+      "badge_en": "Temperature / Warmth",
+      "q_hi": "बच्चे का बदन गरम (बुखार) या हाथ-पैर बहुत ठंडे तो नहीं हैं? तापमान कितना है?",
+      "q_mr": "बाळाचे अंग गरम किंवा खूप थंड तर नाही? तापमान किती आहे?",
+      "q_bn": "বাচ্চার গা গরম বা খুব ঠান্ডা নয় তো? তাপমাত্রা কত?",
+      "q_en": "Does the baby feel too hot (fever) or too cold? What is the temperature?",
+      "cue_hi": "[VERIFY] ≥ 38°C (100.4°F) बुखार या ठंडा पड़ना → तुरंत ANM को बताएँ",
+      "cue_en": "[VERIFY] Fever ≥ 38°C or hypothermia → alert ANM immediately",
+      "say_example": "तापमान 38.5 डिग्री"
+    },
+    {
+      "id": "hbnc-breath",
+      "badge_hi": "साँस व पसली चलना",
+      "badge_en": "Breathing / Chest Indrawing",
+      "q_hi": "क्या बच्चे की साँस तेज़ चल रही है या सीने की पसली अंदर धँस रही है?",
+      "q_mr": "बाळाचा श्वास वेगाने चालला आहे का किंवा बरगड्या आत ओढल्या जातात का?",
+      "q_bn": "বাচ্চার শ্বাস কি দ্রুত চলছে বা বুকের পাঁজর দেবে যাচ্ছে?",
+      "q_en": "Is the baby breathing fast or having chest indrawing (pasli chal rahi)?",
+      "cue_hi": "[VERIFY] पसली चलना / तेज़ साँस नवजात निमोनिया का बड़ा संकेत है",
+      "cue_en": "[VERIFY] Chest indrawing / fast breathing → urgent ANM referral",
+      "say_example": "पसली चल रही है"
+    },
+    {
+      "id": "hbnc-cord",
+      "badge_hi": "नाभि (नाल) जाँच",
+      "badge_en": "Umbilical Cord",
+      "q_hi": "क्या बच्चे की नाभि सूखी और साफ़ है, या लालिमा / मवाद / बदबू आ रही है?",
+      "q_mr": "बाळाची नाळ कोरडी व स्वच्छ आहे का, की लालसरपणा / पू आहे?",
+      "q_bn": "বাচ্চার নাভি কি শুকনো ও পরিষ্কার, নাকি লালচে বা পুঁজ আছে?",
+      "q_en": "Is the umbilical cord dry and clean, or red / swollen / leaking pus?",
+      "cue_hi": "[VERIFY] नाभि पर कुछ न लगाएँ; लालिमा/मवाद दिखे तो तुरंत ANM को बताएँ",
+      "cue_en": "[VERIFY] Keep cord dry; redness/pus triggers immediate ANM alert",
+      "say_example": "नाभि सूखी है / नाभि में मवाद है"
+    },
+    {
+      "id": "hbnc-jaundice",
+      "badge_hi": "पीलिया जाँच",
+      "badge_en": "Jaundice Check",
+      "q_hi": "क्या बच्चे की आँखें, हथेली या तलवे पीले (पीलिया) पड़ रहे हैं?",
+      "q_mr": "बाळाचे डोळे, तळहात किंवा तळपाय पिवळे (कावीळ) दिसत आहेत का?",
+      "q_bn": "বাচ্চার চোখ, হাতের তালু বা পায়ের তলা কি হলুদ (জন্ডিস) দেখাচ্ছে?",
+      "q_en": "Are the baby's eyes, palms, or soles looking yellow (jaundice)?",
+      "cue_hi": "[VERIFY] हथेली/तलवे पीले दिखना ख़तरे का संकेत — ANM को बताएँ",
+      "cue_en": "[VERIFY] Yellow palms/soles is a newborn danger sign — alert ANM",
+      "say_example": "बच्चा पीला पड़ रहा है"
+    },
+    {
+      "id": "hbnc-vax",
+      "badge_hi": "जन्म के टीके (BCG / OPV)",
+      "badge_en": "Birth Vaccines",
+      "q_hi": "क्या जन्म के टीके — BCG, पोलियो की बूँद (OPV) और हेपेटाइटिस B लग गए?",
+      "q_mr": "जन्माच्या लसी — BCG, पोलिओ (OPV) व हेपॅटायटिस B दिल्या का?",
+      "q_bn": "জন্মের টিকা — BCG, পোলিও (OPV) ও হেপাটাইটিস B দেওয়া হয়েছে?",
+      "q_en": "Were birth vaccines given — BCG, Oral Polio (OPV), and Hepatitis B?",
+      "cue_hi": "HBNC के 6 दौरे (दिन 3, 7, 14, 21, 28, 42) पूरे करने पर प्रोत्साहन राशि",
+      "cue_en": "6 HBNC visits (days 3, 7, 14, 21, 28, 42) track ASHA incentive",
+      "say_example": "BCG और पोलियो की बूँद पिलाई"
+    }
+  ],
+  "HBYC": [
+    {
+      "id": "hbyc-growth",
+      "badge_hi": "उम्र, वज़न व बाँह माप (MUAC)",
+      "badge_en": "Age, Weight & MUAC",
+      "q_hi": "बच्चे की उम्र कितने महीने है? वज़न और बाँह की माप (MUAC टेप) कितनी है?",
+      "q_mr": "बाळाचे वय किती महिने आहे? वजन व दंडाचे माप (MUAC) किती आहे?",
+      "q_bn": "শিশুর বয়স কত মাস? ওজন ও বাহুর মাপ (MUAC) কত?",
+      "q_en": "How many months old is the child? What is the weight & MUAC arm measurement?",
+      "cue_hi": "[VERIFY] MUAC < 11.5 cm (लाल पट्टी) → गंभीर कुपोषण (SAM), ANM/NRC सूचना",
+      "cue_en": "[VERIFY] MUAC < 11.5 cm (red zone) → SAM alert to ANM/NRC",
+      "say_example": "9 महीने का बच्चा, वज़न 8 किलो, MUAC 12.2"
+    },
+    {
+      "id": "hbyc-feed",
+      "badge_hi": "ऊपरी आहार (6 माह+)",
+      "badge_en": "Complementary Feeding",
+      "q_hi": "6 महीने के बाद माँ के दूध के साथ गाढ़ा ऊपरी आहार (दलिया, खिचड़ी, दाल) रोज़ मिल रहा है?",
+      "q_mr": "६ महिन्यांनंतर आईच्या दुधासोबत वरण-भात / खिचडी रोज देता का?",
+      "q_bn": "৬ মাসের পর মায়ের দুধের সাথে খিচুড়ি/ডাল কি রোজ খাওয়ানো হচ্ছে?",
+      "q_en": "After 6 months, is the child getting thick complementary foods daily with breastmilk?",
+      "cue_hi": "HBYC में पोषण सलाह हर 3 महीने (3, 6, 9, 12, 15 माह) पर दर्ज होती है",
+      "cue_en": "Nutrition counseling recorded at HBYC months 3, 6, 9, 12, 15",
+      "say_example": "ऊपरी आहार की सलाह दी"
+    },
+    {
+      "id": "hbyc-vax",
+      "badge_hi": "टीकाकरण व विटामिन A",
+      "badge_en": "Vaccines & Vitamin A",
+      "q_hi": "पेंटावेलेंट, रोटावायरस, पोलियो, खसरा (MR) का टीका और विटामिन A की खुराक मिल गई?",
+      "q_mr": "पेंटा, पोलिओ, गोवर (MR) लस व व्हिटॅमिन A ची मात्रा दिली का?",
+      "q_bn": "পেন্টাভ্যালেন্ট, পোলিও, হাম (MR) টিকা ও ভিটামিন A দেওয়া হয়েছে?",
+      "q_en": "Are Pentavalent, Rotavirus, Polio, Measles (MR), and Vitamin A up to date?",
+      "cue_hi": "9 महीने पर खसरा (MR-1) व विटामिन A की पहली खुराक अनिवार्य",
+      "cue_en": "Measles (MR-1) & Vitamin A due at 9 months",
+      "say_example": "पेंटा और खसरा का टीका लगा, विटामिन A दिया"
+    },
+    {
+      "id": "hbyc-ors",
+      "badge_hi": "दस्त / ORS व ज़िंक",
+      "badge_en": "Diarrhea · ORS & Zinc",
+      "q_hi": "क्या दस्त (डायरिया) या बुखार है? घर पर ORS पैकेट और ज़िंक की गोली दी?",
+      "q_mr": "जुलाब किंवा ताप आहे का? ORS पॅकेट व झिंक गोळी दिली का?",
+      "q_bn": "ডায়রিয়া বা জ্বর আছে কি? ORS ও জিংক বড়ি দেওয়া হয়েছে?",
+      "q_en": "Any diarrhea or fever? Were ORS packets & Zinc tablets provided?",
+      "cue_hi": "HBYC में ORS पैकेट व ज़िंक वितरण और हाथ धोने की सलाह ज़रूरी",
+      "cue_en": "ORS & Zinc distribution + handwashing counseling core to HBYC",
+      "say_example": "ORS और ज़िंक दिया"
+    },
+    {
+      "id": "hbyc-deworm",
+      "badge_hi": "कृमि नाशक (12 माह+)",
+      "badge_en": "Deworming (12m+)",
+      "q_hi": "1 साल से बड़े बच्चे को पेट के कीड़े की दवा (एल्बेंडाजोल) दी गई?",
+      "q_mr": "१ वर्षावरील बाळाला जंताची गोळी (अल्बेंडाझोल) दिली का?",
+      "q_bn": "১ বছরের বেশি শিশুকে কৃমির ওষুধ (অ্যালবেন্ডাজল) দেওয়া হয়েছে?",
+      "q_en": "For children ≥ 12 months, was deworming (Albendazole) given?",
+      "cue_hi": "HBYC के 5 दौरे (3, 6, 9, 12, 15 माह) पूरे करने पर प्रोत्साहन राशि",
+      "cue_en": "5 HBYC visits (3, 6, 9, 12, 15 mo) track ASHA incentive",
+      "say_example": "एल्बेंडाजोल दिया"
+    }
+  ]
+}

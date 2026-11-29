@@ -18,13 +18,29 @@ interface TempRule {
   type: 'temperature';
   temperature_c_gte: number;
 }
+interface HbRule {
+  id: string;
+  type: 'hb_low';
+  hemoglobin_lt: number;
+}
+interface LbwRule {
+  id: string;
+  type: 'lbw';
+  visit_types: string[];
+  weight_lt: number;
+}
+interface MuacRule {
+  id: string;
+  type: 'muac_low';
+  muac_lt: number;
+}
 interface KeywordRule {
   id: string;
   type: 'keyword';
   terms: string[];
   negation_inside?: boolean;
 }
-type Rule = BpRule | TempRule | KeywordRule;
+type Rule = BpRule | TempRule | HbRule | LbwRule | MuacRule | KeywordRule;
 
 interface CompiledKeyword {
   id: string;
@@ -79,12 +95,49 @@ export function evaluateDanger(fields: VisitFields, canonical: string): DangerRe
         flags.push(rule.id);
         terms.push(`${fields.temperature_c} °C`);
       }
+    } else if (rule.type === 'hb_low') {
+      if (fields.hemoglobin_gdl != null && fields.hemoglobin_gdl < rule.hemoglobin_lt) {
+        flags.push(rule.id);
+        terms.push(`Hb ${fields.hemoglobin_gdl} g/dL`);
+      }
+    } else if (rule.type === 'lbw') {
+      if (
+        fields.visit_type &&
+        rule.visit_types.includes(fields.visit_type) &&
+        fields.weight_kg != null &&
+        fields.weight_kg < rule.weight_lt
+      ) {
+        flags.push(rule.id);
+        terms.push(`${fields.weight_kg} kg (< 2.5 kg)`);
+      }
+    } else if (rule.type === 'muac_low') {
+      if (fields.muac_cm != null && fields.muac_cm < rule.muac_lt) {
+        flags.push(rule.id);
+        terms.push(`MUAC ${fields.muac_cm} cm`);
+      }
     }
   }
+
+  // Structured clinical danger checks (set by voice or 1-tap Confirm quick-checks)
+  if (fields.fetal_movement === 'reduced') {
+    flags.push('DR-FMOVE');
+    terms.push('reduced fetal movement');
+  }
+  if (fields.cord_status === 'infected') {
+    flags.push('DR-CORD');
+    terms.push('infected umbilical cord');
+  }
+  if (fields.breastfeeding_ok === false && !flags.includes('DR-NOFEED')) {
+    flags.push('DR-NOFEED');
+    terms.push('not feeding');
+  }
+
   const text = ` ${canonical} `;
   for (const rule of compiled) {
     // A measured normal temperature overrides the bare word "bukhar".
     if (rule.id === 'DR-FEVER' && (flags.includes('DR-TEMP') || (fields.temperature_c != null && fields.temperature_c < 37.5))) continue;
+    // Explicit breastfeeding_ok = true overrides keyword DR-NOFEED; already-added DR-NOFEED skips duplicate
+    if (rule.id === 'DR-NOFEED' && (fields.breastfeeding_ok === true || flags.includes('DR-NOFEED'))) continue;
     for (const { term, re } of rule.patterns) {
       const m = re.exec(text);
       if (!m) continue;

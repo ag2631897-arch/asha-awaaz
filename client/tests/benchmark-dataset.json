@@ -418,5 +418,41 @@
     "category": "codemix-multi-script-south-hindi",
     "transcript": "Lakshmi akka garbhini 5 maas BP 122 by 78 ironchi goli di next visit repu",
     "expected": { "patient_name": "Lakshmi", "visit_type": "ANC", "pregnancy_month": 5, "bp_systolic": 122, "bp_diastolic": 78, "medicines_given": ["iron"], "next_visit_date": "2026-11-28", "danger_flags": [] }
+  },
+  {
+    "id": "B71",
+    "category": "mohfw-anc-hb-ifa-td-fmove-danger",
+    "transcript": "Seema didi 7th mahina BP 126 by 82 Hb 6.5 30 iron ki goli di TD 1 tika laga bachche ki harkat kam hai agli visit kal",
+    "expected": { "patient_name": "Seema", "visit_type": "ANC", "pregnancy_month": 7, "bp_systolic": 126, "bp_diastolic": 82, "hemoglobin_gdl": 6.5, "ifa_tablets_count": 30, "medicines_given": ["iron"], "vaccines_given": ["td_1"], "fetal_movement": "reduced", "next_visit_date": "2026-11-28", "danger_flags": ["DR-HB", "DR-FMOVE"] }
+  },
+  {
+    "id": "B72",
+    "category": "mohfw-anc-normal-hb-td2-fmove-ok",
+    "transcript": "संगीता बेन छठा महीना बीपी 118 बाय 76 हीमोग्लोबिन 11.2 60 लाल गोली और कैल्शियम दी टीडी 2 टीका लगवाया बच्चे की हरकत ठीक है अगली विज़िट 15 तारीख",
+    "expected": { "patient_name": "संगीता", "visit_type": "ANC", "pregnancy_month": 6, "bp_systolic": 118, "bp_diastolic": 76, "hemoglobin_gdl": 11.2, "ifa_tablets_count": 60, "medicines_given": ["iron", "calcium"], "vaccines_given": ["td_2"], "fetal_movement": "normal", "next_visit_date": "2026-12-15", "danger_flags": [] }
+  },
+  {
+    "id": "B73",
+    "category": "mohfw-hbnc-lbw-cord-jaundice-vax",
+    "transcript": "Rani ben navjaat bachcha din 3 vajan 2.2 kilo naabhi mein mavaad hai aankhen peeli hain BCG aur polio ki boond pilai agli visit kal",
+    "expected": { "patient_name": "Rani", "visit_type": "HBNC", "hbnc_day": 3, "weight_kg": 2.2, "cord_status": "infected", "vaccines_given": ["bcg", "opv"], "next_visit_date": "2026-11-28", "danger_flags": ["DR-LBW", "DR-CORD", "DR-JAUNDICE"] }
+  },
+  {
+    "id": "B74",
+    "category": "mohfw-hbnc-healthy-cord-breastfeeding",
+    "transcript": "कविता दीदी नवजात बच्चा दिन 7 वज़न 3.2 किलो दूध ठीक पी रहा है नाभि सूखी है अगली विज़िट 7 दिन बाद",
+    "expected": { "patient_name": "कविता", "visit_type": "HBNC", "hbnc_day": 7, "weight_kg": 3.2, "breastfeeding_ok": true, "cord_status": "clean", "next_visit_date": "2026-12-04", "danger_flags": [] }
+  },
+  {
+    "id": "B75",
+    "category": "mohfw-hbyc-muac-sam-vaccines",
+    "transcript": "Rina ji 9 mahine ka bachcha vajan 6.2 kilo MUAC 11.1 cm penta aur khasra ka tika laga vitamin A diya agli visit kal",
+    "expected": { "patient_name": "Rina", "visit_type": "HBYC", "child_age_months": 9, "weight_kg": 6.2, "muac_cm": 11.1, "medicines_given": ["vitamin_a"], "vaccines_given": ["penta", "mr"], "next_visit_date": "2026-11-28", "danger_flags": ["DR-MUAC"] }
+  },
+  {
+    "id": "B76",
+    "category": "mohfw-hbnc-negated-jaundice",
+    "transcript": "Geeta ben navjaat bachcha din 14 vajan 3.4 kilo piliya nahin hai naabhi saaf hai agli visit 7 din baad",
+    "expected": { "patient_name": "Geeta", "visit_type": "HBNC", "hbnc_day": 14, "weight_kg": 3.4, "cord_status": "clean", "next_visit_date": "2026-12-04", "danger_flags": [] }
   }
 ]

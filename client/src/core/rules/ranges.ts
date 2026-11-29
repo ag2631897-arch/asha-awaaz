@@ -9,6 +9,9 @@ export const RANGES = {
   child_age_months: [0, 60],
   temperature_c: [34, 43],
   weight_kg: [0.5, 150],
+  hemoglobin_gdl: [3, 20],
+  ifa_tablets_count: [1, 180],
+  muac_cm: [6, 25],
 } as const;
 
 export function inRange(key: keyof typeof RANGES, v: number | null | undefined): boolean {
@@ -19,7 +22,11 @@ export function inRange(key: keyof typeof RANGES, v: number | null | undefined):
 
 /** Returns a copy with invalid values cleared, and the logical fields that were invalid. */
 export function validateRanges(input: VisitFields): { fields: VisitFields; invalid: FieldKey[] } {
-  const f: VisitFields = { ...input, medicines_given: [...input.medicines_given] };
+  const f: VisitFields = {
+    ...input,
+    medicines_given: [...input.medicines_given],
+    vaccines_given: [...(input.vaccines_given ?? [])],
+  };
   const invalid: FieldKey[] = [];
 
   const bpMentioned = f.bp_systolic != null || f.bp_diastolic != null;
@@ -53,6 +60,21 @@ export function validateRanges(input: VisitFields): { fields: VisitFields; inval
   if (f.weight_kg != null && !inRange('weight_kg', f.weight_kg)) {
     f.weight_kg = null;
     invalid.push('weight_kg');
+  }
+  if (f.hemoglobin_gdl != null && !inRange('hemoglobin_gdl', f.hemoglobin_gdl)) {
+    f.hemoglobin_gdl = null;
+    invalid.push('hemoglobin_gdl');
+  }
+  if (
+    f.ifa_tablets_count != null &&
+    !(Number.isInteger(f.ifa_tablets_count) && inRange('ifa_tablets_count', f.ifa_tablets_count))
+  ) {
+    f.ifa_tablets_count = null;
+    invalid.push('ifa_tablets_count');
+  }
+  if (f.muac_cm != null && !inRange('muac_cm', f.muac_cm)) {
+    f.muac_cm = null;
+    invalid.push('muac_cm');
   }
   return { fields: f, invalid };
 }

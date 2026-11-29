@@ -39,7 +39,9 @@ for (const c of cases) {
         ? [...res.danger_flags].sort()
         : key === 'medicines_given'
           ? [...res.fields.medicines_given].sort()
-          : (res.fields as unknown as Record<string, unknown>)[key];
+          : key === 'vaccines_given'
+            ? [...(res.fields.vaccines_given ?? [])].sort()
+            : (res.fields as unknown as Record<string, unknown>)[key];
 
     const expectedNorm = Array.isArray(exp) ? [...exp].sort() : exp;
     const match = JSON.stringify(actual) === JSON.stringify(expectedNorm);

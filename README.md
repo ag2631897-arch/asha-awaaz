@@ -38,7 +38,8 @@ To enable optional LLM assistance alongside the rule-based parser, copy `.env.ex
 ## Core features implemented
 
 - **Voice-first home screen (`आज की विज़िट`)**: 120 px microphone button (`hi-IN` Web Speech API with live interim transcript & 8 s silence timeout), today's visits, due/overdue visits, and spoken due reminders.
-- **Sample-phrase mode (evaluator-friendly)**: 14 tap-to-run utterances grouped by filter pills (**Core**, **Regional & Code-Mix**, **Safety & Errors**, **All**) run through the exact same parser, rules, read-back, and confirmation flow when no microphone or Hindi STT is available.
+- **Sample-phrase mode (evaluator-friendly)**: 16 tap-to-run utterances grouped by filter pills (**Core & MCP**, **Regional & Code-Mix**, **Safety & Errors**, **All**) run through the exact same parser, rules, read-back, and confirmation flow when no microphone or Hindi STT is available.
+- **Guided ASHA Home-Visit Questions & MoHFW MCP Card Clinical Fields**: Built-in 18-question MoHFW guide for **ANC (6)**, **HBNC (7)**, and **HBYC (5)** (readable aloud via TTS in 4 languages), plus voice & 1-tap structured capture for **Hemoglobin (`Hb`, severe anemia `< 7 g/dL`)**, **IFA tablet count**, **Vaccines (`TD-1/2/Booster`, `BCG`, `OPV`, `Hep-B`, `Penta`, `Rota`, `MR`)**, **Fetal Movement**, **Breastfeeding**, **Umbilical Cord status**, **Low Birth Weight (`< 2.5 kg`)**, **Newborn Jaundice**, and **Arm MUAC (`< 11.5 cm` SAM)** — all exported to Register, App Form, RCH/ANMOL CSV & e-Kavach JSON.
 - **Script-aware Hinglish & Devanagari parser**: table-driven Hindi numbers (`0–99`, `sau`, `hazaar`, fractions `dedh sau = 150`, `dhai sau = 250`, `sava sau = 125`, `paune do sau = 175`, ordinals `सातवाँ = 7`), relative dates (`15 tarikh`, `kal`, `parso`, `7 din baad`, `agle hafte`), honorific stripping for storage (kept for read-back), and a strict **never-guess** rule.
 - **Validation & non-diagnostic danger prompts**: clinical range checks (out-of-range values like `BP 900` are cleared and asked again) and configurable `danger-rules.json` prompts (`"सावधान: ... तुरंत ANM को बताएँ"`), respecting negations (`"bukhar nahin hai"`).
 - **Whole-number spoken read-back & hands-free voice confirmation**: reads names and whole numbers aloud (`"एक सौ पचास बाई पचानवे"`, never digit-by-digit), auto-listens after `"सही है?"` (toggleable in Settings), accepts `"हाँ"` to save, `"नहीं"` to discard, or one-field corrections like `"नहीं, 140"` / `"BP 140 tha"` (re-reading only the changed field), plus a keyboard voice-reply box for testing without a mic.
@@ -76,19 +77,19 @@ Full documentation & printable pitch deck live in [`docs/`](./docs/):
 
 ## Testing & parser benchmark
 
-Run all 34 client unit tests, 5 server tests, and the 70-utterance Pan-India & code-mix benchmark:
+Run all 41 client unit tests, 5 server tests, and the 76-utterance Pan-India, MoHFW MCP & code-mix benchmark:
 
 ```bash
 cd client && npm test && npm run benchmark
 cd ../server && npm test
 ```
 
-### Measured parser benchmark (70 labelled Pan-India & Wild Code-Mix utterances)
+### Measured parser benchmark (76 labelled Pan-India, MoHFW MCP & Code-Mix utterances)
 
 | Run | Field-level accuracy | Exact-record match | Danger-rule accuracy | Mean parse latency |
 |---|---|---|---|---|
 | Initial baseline (32 Hindi/Hinglish utterances, before fixes) | 208 / 219 (95.0%) | 24 / 32 (75.0%) | 9 / 10 (90.0%) | 0.19 ms |
-| Pan-India + rural idioms + wild cross-language code-mix & phonetic recovery (70 utterances) | **478 / 478 (100.0%)** | **70 / 70 (100.0%)** | **31 / 31 (100.0%)** | **0.24 ms** |
+| Pan-India + MoHFW MCP clinical + rural idioms + wild code-mix (76 utterances) | **534 / 534 (100.0%)** | **76 / 76 (100.0%)** | **34 / 34 (100.0%)** | **< 1 ms** |
 
 *(Note: this CLI benchmark measures text-to-fields extraction; use the built-in **Settings → Live Human Audio & WER Benchmark** panel to record real human audio trials and export real spoken WER % & confirmation times.)*
 

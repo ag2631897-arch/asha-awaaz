@@ -17,12 +17,18 @@ import { compareWithPreviousBp, findMatchingPatients, matchPatientDisambiguation
 import type { SessionEvent, SessionState } from '../core/session';
 import {
   ALL_MEDICINES,
+  ALL_VACCINES,
   COPY,
   FIELD_LABELS,
   MISSING_QUESTIONS,
+  formatBreastfeeding,
+  formatCordStatus,
+  formatFetalMovement,
   formatMedicines,
   formatShortDate,
+  formatVaccines,
   medicineLabel,
+  vaccineLabel,
   visitTypeLabel,
 } from '../app/i18n';
 import {
@@ -318,6 +324,12 @@ function MissingFieldView({
       dispatch({ type: 'PATCH_FIELD', field, patch: { temperature_c: Number(padVal) }, today });
     } else if (field === 'weight_kg' && padVal) {
       dispatch({ type: 'PATCH_FIELD', field, patch: { weight_kg: Number(padVal) }, today });
+    } else if (field === 'hemoglobin_gdl' && padVal) {
+      dispatch({ type: 'PATCH_FIELD', field, patch: { hemoglobin_gdl: Number(padVal) }, today });
+    } else if (field === 'ifa_tablets_count' && padVal) {
+      dispatch({ type: 'PATCH_FIELD', field, patch: { ifa_tablets_count: Number(padVal) }, today });
+    } else if (field === 'muac_cm' && padVal) {
+      dispatch({ type: 'PATCH_FIELD', field, patch: { muac_cm: Number(padVal) }, today });
     }
   };
 
@@ -415,12 +427,17 @@ function MissingFieldView({
           </div>
         )}
 
-        {['pregnancy_month', 'child_age_months', 'bp', 'temperature_c', 'weight_kg'].includes(field) && (
+        {['pregnancy_month', 'child_age_months', 'bp', 'temperature_c', 'weight_kg', 'hemoglobin_gdl', 'ifa_tablets_count', 'muac_cm'].includes(field) && (
           <div className="space-y-3">
             <div className="min-h-[52px] px-4 py-2 rounded-xl bg-surface border border-line text-[24px] font-bold text-center">
               {padVal || (field === 'bp' ? '120/80' : '—')}
             </div>
-            <NumberPad value={padVal} onChange={setPadVal} allowSlash={field === 'bp'} allowDot={field === 'temperature_c' || field === 'weight_kg'} />
+            <NumberPad
+              value={padVal}
+              onChange={setPadVal}
+              allowSlash={field === 'bp'}
+              allowDot={['temperature_c', 'weight_kg', 'hemoglobin_gdl', 'muac_cm'].includes(field)}
+            />
             <BigButton className="w-full" onClick={submitManual} disabled={!padVal}>
               {c.done}
             </BigButton>
@@ -656,6 +673,7 @@ function ConfirmCardView({
   const f = draft.fields;
   const [editValue, setEditValue] = useState('');
   const [editMeds, setEditMeds] = useState<string[]>([]);
+  const [editVax, setEditVax] = useState<string[]>([]);
   const [simReply, setSimReply] = useState('');
 
   const matches = findMatchingPatients(f.patient_name, patients);
@@ -663,6 +681,17 @@ function ConfirmCardView({
     (selectedPatientId ? matches.find((p) => p.id === selectedPatientId) : null) ??
     (matches.length === 1 ? matches[0] : null);
   const bpTrend = linkedPatient ? compareWithPreviousBp(linkedPatient, allVisits, f.bp_systolic, f.bp_diastolic) : null;
+
+  const toggleVaccineQuick = (code: string) => {
+    const cur = f.vaccines_given ?? [];
+    const next = cur.includes(code) ? cur.filter((x) => x !== code) : [...cur, code];
+    dispatch({ type: 'PATCH_FIELD', field: 'vaccines_given', patch: { vaccines_given: next }, today });
+  };
+  const toggleMedQuick = (code: string) => {
+    const cur = f.medicines_given;
+    const next = cur.includes(code) ? cur.filter((x) => x !== code) : [...cur, code];
+    dispatch({ type: 'PATCH_FIELD', field: 'medicines_given', patch: { medicines_given: next }, today });
+  };
 
   const openEditor = (field: FieldKey) => {
     dispatch({ type: 'FOCUS_FIELD', field });
@@ -673,8 +702,12 @@ function ConfirmCardView({
     else if (field === 'child_age_months') setEditValue(f.child_age_months != null ? String(f.child_age_months) : '');
     else if (field === 'temperature_c') setEditValue(f.temperature_c != null ? String(f.temperature_c) : '');
     else if (field === 'weight_kg') setEditValue(f.weight_kg != null ? String(f.weight_kg) : '');
+    else if (field === 'hemoglobin_gdl') setEditValue(f.hemoglobin_gdl != null ? String(f.hemoglobin_gdl) : '');
+    else if (field === 'ifa_tablets_count') setEditValue(f.ifa_tablets_count != null ? String(f.ifa_tablets_count) : '');
+    else if (field === 'muac_cm') setEditValue(f.muac_cm != null ? String(f.muac_cm) : '');
     else if (field === 'next_visit_date') setEditValue(f.next_visit_date ?? today);
     else if (field === 'medicines_given') setEditMeds([...f.medicines_given]);
+    else if (field === 'vaccines_given') setEditVax([...(f.vaccines_given ?? [])]);
     else if (field === 'advice') setEditValue(f.advice ?? '');
     else setEditValue('');
   };
@@ -690,8 +723,12 @@ function ConfirmCardView({
     else if (field === 'child_age_months' && editValue) patch = { child_age_months: Number(editValue) };
     else if (field === 'temperature_c' && editValue) patch = { temperature_c: Number(editValue) };
     else if (field === 'weight_kg' && editValue) patch = { weight_kg: Number(editValue) };
+    else if (field === 'hemoglobin_gdl' && editValue) patch = { hemoglobin_gdl: Number(editValue) };
+    else if (field === 'ifa_tablets_count' && editValue) patch = { ifa_tablets_count: Number(editValue) };
+    else if (field === 'muac_cm' && editValue) patch = { muac_cm: Number(editValue) };
     else if (field === 'next_visit_date' && editValue) patch = { next_visit_date: editValue };
     else if (field === 'medicines_given') patch = { medicines_given: editMeds };
+    else if (field === 'vaccines_given') patch = { vaccines_given: editVax };
     else if (field === 'advice') patch = { advice: editValue.trim() || null };
     if (patch) dispatch({ type: 'PATCH_FIELD', field, patch, today });
     else dispatch({ type: 'FOCUS_FIELD', field: null });
@@ -717,10 +754,25 @@ function ConfirmCardView({
       value: f.bp_systolic != null && f.bp_diastolic != null ? `${f.bp_systolic} / ${f.bp_diastolic}` : null,
     });
   }
+  if (f.hemoglobin_gdl != null || draft.field_status.hemoglobin_gdl) {
+    rows.push({ key: 'hemoglobin_gdl', value: f.hemoglobin_gdl != null ? `${f.hemoglobin_gdl} g/dL` : null });
+  }
   if (f.temperature_c != null) rows.push({ key: 'temperature_c', value: `${f.temperature_c} °C` });
   if (f.weight_kg != null) rows.push({ key: 'weight_kg', value: `${f.weight_kg} kg` });
+  if (f.muac_cm != null || draft.field_status.muac_cm) {
+    rows.push({ key: 'muac_cm', value: f.muac_cm != null ? `${f.muac_cm} cm` : null });
+  }
+  if (f.fetal_movement) rows.push({ key: 'fetal_movement', value: formatFetalMovement(f.fetal_movement, lang) });
+  if (f.breastfeeding_ok != null) rows.push({ key: 'breastfeeding_ok', value: formatBreastfeeding(f.breastfeeding_ok, lang) });
+  if (f.cord_status) rows.push({ key: 'cord_status', value: formatCordStatus(f.cord_status, lang) });
   if (f.medicines_given.length > 0) {
     rows.push({ key: 'medicines_given', value: formatMedicines(f.medicines_given, lang) });
+  }
+  if (f.ifa_tablets_count != null) {
+    rows.push({ key: 'ifa_tablets_count', value: `${f.ifa_tablets_count}` });
+  }
+  if ((f.vaccines_given?.length ?? 0) > 0) {
+    rows.push({ key: 'vaccines_given', value: formatVaccines(f.vaccines_given, lang) });
   }
   if (f.advice) rows.push({ key: 'advice', value: f.advice });
   rows.push({
@@ -893,13 +945,159 @@ function ConfirmCardView({
         ))}
       </div>
 
+      {/* 1-Tap MoHFW Clinical Quick-Checks (fast tap to record key ASHA questions) */}
+      {(f.visit_type === 'ANC' || f.visit_type === 'HBNC' || f.visit_type === 'HBYC') && (
+        <div className="rounded-2xl bg-surface border border-line p-3 space-y-2">
+          <div className="text-[12px] font-bold text-muted uppercase">
+            📋{' '}
+            {lang === 'en'
+              ? `Quick ${f.visit_type} Clinical Checks (1-tap)`
+              : `त्वरित ${f.visit_type} जाँच (1-टैप में दर्ज करें)`}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {f.visit_type === 'ANC' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'fetal_movement', patch: { fetal_movement: 'normal' }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.fetal_movement === 'normal' ? 'bg-success text-white border-success' : 'bg-white text-ink border-line'
+                  }`}
+                >
+                  ✓ {lang === 'en' ? 'Movement OK' : 'हरकत ठीक'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'fetal_movement', patch: { fetal_movement: 'reduced' }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.fetal_movement === 'reduced' ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                  }`}
+                >
+                  ⚠ {lang === 'en' ? 'Movement low' : 'हरकत कम'}
+                </button>
+                {(['td_1', 'td_2'] as const).map((vx) => {
+                  const active = (f.vaccines_given ?? []).includes(vx);
+                  return (
+                    <button
+                      key={vx}
+                      type="button"
+                      onClick={() => toggleVaccineQuick(vx)}
+                      className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                        active ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-line'
+                      }`}
+                    >
+                      💉 {vaccineLabel(vx, lang)}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {f.visit_type === 'HBNC' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'breastfeeding_ok', patch: { breastfeeding_ok: true }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.breastfeeding_ok === true ? 'bg-success text-white border-success' : 'bg-white text-ink border-line'
+                  }`}
+                >
+                  ✓ {lang === 'en' ? 'Feeding OK' : 'दूध ठीक'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'breastfeeding_ok', patch: { breastfeeding_ok: false }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.breastfeeding_ok === false ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                  }`}
+                >
+                  ⚠ {lang === 'en' ? 'Not feeding' : 'दूध नहीं'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'cord_status', patch: { cord_status: 'clean' }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.cord_status === 'clean' ? 'bg-success text-white border-success' : 'bg-white text-ink border-line'
+                  }`}
+                >
+                  ✓ {lang === 'en' ? 'Cord dry/clean' : 'नाभि साफ़'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'cord_status', patch: { cord_status: 'infected' }, today })}
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.cord_status === 'infected' ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                  }`}
+                >
+                  ⚠ {lang === 'en' ? 'Cord pus/red' : 'नाभि मवाद'}
+                </button>
+                {(['bcg', 'opv'] as const).map((vx) => {
+                  const active = (f.vaccines_given ?? []).includes(vx);
+                  return (
+                    <button
+                      key={vx}
+                      type="button"
+                      onClick={() => toggleVaccineQuick(vx)}
+                      className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                        active ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-line'
+                      }`}
+                    >
+                      💉 {vaccineLabel(vx, lang)}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {f.visit_type === 'HBYC' && (
+              <>
+                {(['penta', 'mr', 'opv'] as const).map((vx) => {
+                  const active = (f.vaccines_given ?? []).includes(vx);
+                  return (
+                    <button
+                      key={vx}
+                      type="button"
+                      onClick={() => toggleVaccineQuick(vx)}
+                      className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                        active ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-line'
+                      }`}
+                    >
+                      💉 {vaccineLabel(vx, lang)}
+                    </button>
+                  );
+                })}
+                {(['ors', 'zinc'] as const).map((med) => {
+                  const active = f.medicines_given.includes(med);
+                  return (
+                    <button
+                      key={med}
+                      type="button"
+                      onClick={() => toggleMedQuick(med)}
+                      className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                        active ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-line'
+                      }`}
+                    >
+                      💊 {medicineLabel(med, lang)}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Quick + Add pills for optional fields not yet present */}
-      {(['medicines_given', 'weight_kg', 'temperature_c', 'advice'] as FieldKey[]).some(
+      {(['hemoglobin_gdl', 'ifa_tablets_count', 'vaccines_given', 'muac_cm', 'medicines_given', 'weight_kg', 'temperature_c', 'advice'] as FieldKey[]).some(
         (k) => !rows.some((r) => r.key === k),
       ) && (
         <div className="flex flex-wrap items-center justify-center gap-1.5">
           <span className="text-[13px] font-bold text-muted">{c.add_optional}</span>
-          {(['medicines_given', 'weight_kg', 'temperature_c', 'advice'] as FieldKey[])
+          {(
+            (f.visit_type === 'ANC'
+              ? ['hemoglobin_gdl', 'ifa_tablets_count', 'vaccines_given', 'weight_kg', 'medicines_given', 'advice']
+              : f.visit_type === 'HBYC'
+                ? ['muac_cm', 'vaccines_given', 'medicines_given', 'weight_kg', 'temperature_c', 'advice']
+                : ['vaccines_given', 'weight_kg', 'temperature_c', 'medicines_given', 'advice']) as FieldKey[]
+          )
             .filter((k) => !rows.some((r) => r.key === k))
             .map((k) => (
               <button
@@ -981,6 +1179,77 @@ function ConfirmCardView({
                 {c.done}
               </BigButton>
             </div>
+          ) : state.focusedField === 'vaccines_given' ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                {ALL_VACCINES.map((vx) => {
+                  const active = editVax.includes(vx);
+                  return (
+                    <button
+                      key={vx}
+                      type="button"
+                      onClick={() =>
+                        setEditVax((prev) => (prev.includes(vx) ? prev.filter((x) => x !== vx) : [...prev, vx]))
+                      }
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl border-2 font-bold text-[14px] ${
+                        active ? 'bg-primary text-white border-primary' : 'bg-white text-ink border-line'
+                      }`}
+                    >
+                      {active ? '✓ ' : '+ '}
+                      {vaccineLabel(vx, lang)}
+                    </button>
+                  );
+                })}
+              </div>
+              <BigButton className="w-full" onClick={() => applyInlineEdit('vaccines_given')}>
+                {c.done}
+              </BigButton>
+            </div>
+          ) : state.focusedField === 'fetal_movement' ? (
+            <div className="grid grid-cols-2 gap-2">
+              <BigButton
+                variant="secondary"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'fetal_movement', patch: { fetal_movement: 'normal' }, today })}
+              >
+                ✓ {formatFetalMovement('normal', lang)}
+              </BigButton>
+              <BigButton
+                variant="danger"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'fetal_movement', patch: { fetal_movement: 'reduced' }, today })}
+              >
+                {formatFetalMovement('reduced', lang)}
+              </BigButton>
+            </div>
+          ) : state.focusedField === 'breastfeeding_ok' ? (
+            <div className="grid grid-cols-2 gap-2">
+              <BigButton
+                variant="secondary"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'breastfeeding_ok', patch: { breastfeeding_ok: true }, today })}
+              >
+                ✓ {formatBreastfeeding(true, lang)}
+              </BigButton>
+              <BigButton
+                variant="danger"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'breastfeeding_ok', patch: { breastfeeding_ok: false }, today })}
+              >
+                {formatBreastfeeding(false, lang)}
+              </BigButton>
+            </div>
+          ) : state.focusedField === 'cord_status' ? (
+            <div className="grid grid-cols-2 gap-2">
+              <BigButton
+                variant="secondary"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'cord_status', patch: { cord_status: 'clean' }, today })}
+              >
+                ✓ {formatCordStatus('clean', lang)}
+              </BigButton>
+              <BigButton
+                variant="danger"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'cord_status', patch: { cord_status: 'infected' }, today })}
+              >
+                {formatCordStatus('infected', lang)}
+              </BigButton>
+            </div>
           ) : state.focusedField === 'next_visit_date' ? (
             <div className="flex gap-2">
               <input
@@ -991,7 +1260,7 @@ function ConfirmCardView({
               />
               <BigButton onClick={() => applyInlineEdit('next_visit_date')}>{c.done}</BigButton>
             </div>
-          ) : ['bp', 'pregnancy_month', 'child_age_months', 'temperature_c', 'weight_kg'].includes(state.focusedField) ? (
+          ) : ['bp', 'pregnancy_month', 'child_age_months', 'temperature_c', 'weight_kg', 'hemoglobin_gdl', 'ifa_tablets_count', 'muac_cm'].includes(state.focusedField) ? (
             <div className="space-y-2">
               <div className="min-h-[48px] px-3 py-2 rounded-xl bg-white border border-line text-[22px] font-bold text-center">
                 {editValue || '—'}
@@ -1000,7 +1269,7 @@ function ConfirmCardView({
                 value={editValue}
                 onChange={setEditValue}
                 allowSlash={state.focusedField === 'bp'}
-                allowDot={state.focusedField === 'temperature_c' || state.focusedField === 'weight_kg'}
+                allowDot={['temperature_c', 'weight_kg', 'hemoglobin_gdl', 'muac_cm'].includes(state.focusedField)}
               />
               <BigButton className="w-full" onClick={() => applyInlineEdit(state.focusedField!)}>
                 {c.done}
