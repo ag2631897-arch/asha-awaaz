@@ -970,7 +970,7 @@ function ConfirmCardView({
                   type="button"
                   onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'fetal_movement', patch: { fetal_movement: 'reduced' }, today })}
                   className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
-                    f.fetal_movement === 'reduced' ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                    f.fetal_movement === 'reduced' ? 'bg-red-700 text-white border-red-700' : 'bg-white text-dangertext border-red-300'
                   }`}
                 >
                   ⚠ {lang === 'en' ? 'Movement low' : 'हरकत कम'}
@@ -1007,7 +1007,7 @@ function ConfirmCardView({
                   type="button"
                   onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'breastfeeding_ok', patch: { breastfeeding_ok: false }, today })}
                   className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
-                    f.breastfeeding_ok === false ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                    f.breastfeeding_ok === false ? 'bg-red-700 text-white border-red-700' : 'bg-white text-dangertext border-red-300'
                   }`}
                 >
                   ⚠ {lang === 'en' ? 'Not feeding' : 'दूध नहीं'}
@@ -1025,7 +1025,7 @@ function ConfirmCardView({
                   type="button"
                   onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'cord_status', patch: { cord_status: 'infected' }, today })}
                   className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
-                    f.cord_status === 'infected' ? 'bg-danger text-white border-danger' : 'bg-white text-dangertext border-red-300'
+                    f.cord_status === 'infected' ? 'bg-red-700 text-white border-red-700' : 'bg-white text-dangertext border-red-300'
                   }`}
                 >
                   ⚠ {lang === 'en' ? 'Cord pus/red' : 'नाभि मवाद'}
