@@ -65,6 +65,8 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   let stopped = false;
   let recorder: MediaRecorder | null = null;
   let stream: MediaStream | null = null;
+  let vadCtx: AudioContext | null = null;
+  let vadTimer: ReturnType<typeof setInterval> | null = null;
   const chunks: BlobPart[] = [];
   let maxTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -73,8 +75,26 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       clearTimeout(maxTimer);
       maxTimer = null;
     }
+    if (vadTimer) {
+      clearInterval(vadTimer);
+      vadTimer = null;
+    }
+    vadCtx?.close().catch(() => {});
+    vadCtx = null;
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
+  };
+
+  const stopRecording = () => {
+    if (stopped || aborted) return;
+    stopped = true;
+    if (recorder && recorder.state === 'recording') {
+      try {
+        recorder.stop();
+      } catch {
+        cleanup();
+      }
+    }
   };
 
   navigator.mediaDevices
@@ -119,14 +139,63 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       };
 
       recorder.start(250);
-      opts.onActivity?.('sound');
+      opts.onActivity?.('audio');
+
+      // Lightweight RMS silence detector on the SAME MediaStream (zero mic conflict):
+      // auto-submits hands-free once the worker finishes speaking and pauses.
+      try {
+        const Ctx =
+          window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Ctx) {
+          vadCtx = new Ctx();
+          vadCtx.resume().catch(() => {});
+          const src = vadCtx.createMediaStreamSource(s);
+          const analyser = vadCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const buf = new Uint8Array(analyser.frequencyBinCount);
+          const startedAt = Date.now();
+          let heardVoice = false;
+          let lastVoiceAt = 0;
+          const initialMs = opts.silenceMs ?? 8000;
+          const trailingMs = opts.continuous ? (opts.trailingSilenceMs ?? 2400) : 1400;
+
+          vadTimer = setInterval(() => {
+            if (stopped || aborted) return;
+            analyser.getByteTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i++) {
+              const v = (buf[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / buf.length);
+            const now = Date.now();
+            if (rms > 0.018) {
+              heardVoice = true;
+              lastVoiceAt = now;
+              opts.onActivity?.('sound');
+            } else {
+              opts.onActivity?.('audio');
+              if (heardVoice && now - lastVoiceAt >= trailingMs) {
+                stopRecording();
+              } else if (!heardVoice && now - startedAt >= initialMs) {
+                aborted = true;
+                cleanup();
+                opts.onError('mic_silent');
+              }
+            }
+          }, 120);
+        } else {
+          opts.onActivity?.('sound');
+        }
+      } catch {
+        opts.onActivity?.('sound');
+      }
+
       // Guard max clip length (25 s for visit note, 8 s for short replies)
       const capMs = opts.continuous ? 25000 : 8000;
       maxTimer = setTimeout(() => {
-        if (!stopped && recorder && recorder.state === 'recording') {
-          stopped = true;
-          recorder.stop();
-        }
+        stopRecording();
       }, capMs);
     })
     .catch(() => {
@@ -137,10 +206,10 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   return {
     stop: () => {
       if (stopped || aborted) return;
-      stopped = true;
       if (recorder && recorder.state === 'recording') {
-        recorder.stop();
+        stopRecording();
       } else {
+        stopped = true;
         cleanup();
         opts.onSilence();
       }
@@ -162,12 +231,11 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
 /**
  * Start speech capture via the active SpeechAdapter.
  * - 'server-stt' (when configured): MediaRecorder → POST /api/transcribe (all browsers, DPDP-ready)
- * - 'auto': prefers server-stt if configured on server, else Web Speech API
+ * - 'auto': prefers server-stt when configured on server, else browser Web Speech API
  * - 'web-speech': browser Web Speech API
  */
 export function startSpeechAdapter(opts: SpeechAdapterOptions): RecognitionHandle {
-  const useServer =
-    opts.sttConfigured && (opts.mode === 'server-stt' || (opts.mode === 'auto' && !isSpeechRecognitionSupported()));
+  const useServer = opts.sttConfigured && (opts.mode === 'server-stt' || opts.mode === 'auto');
   if (useServer) {
     return startMediaRecorderStt(opts);
   }

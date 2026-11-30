@@ -64,6 +64,10 @@ export async function transcribeWithProvider(
     if (cfg.model) form.append('model', cfg.model);
     const iso = BCP47_TO_ISO[languageCode] || 'hi';
     form.append('language', iso);
+    form.append(
+      'prompt',
+      'ASHA health visit note: Sunita ben, Kavita didi, saatvaan mahina, BP 150 by 95, Hb 9.5, iron calcium goli, TD 1, BCG, OPV, navjaat bachcha, MUAC, agli visit.',
+    );
   }
 
   const res = await fetchFn(endpoint, {
