@@ -392,7 +392,7 @@ export function App() {
     };
   }, [session.phase, session.draft, session.lastChangedField, readbackText, lang]);
 
-  // Effect 4b: Hands-free auto-listen right after "Sahi hai?" read-back finishes
+  // Effect 4b: Hands-free auto-listen right after "Sahi hai?" read-back OR "What should I change?" prompt
   useEffect(() => {
     if (session.phase !== 'awaiting_answer') return;
     if (session.focusedField) {
@@ -400,12 +400,38 @@ export function App() {
       setIsListeningSub(false);
       return;
     }
+    let cancelled = false;
+    let t: ReturnType<typeof setTimeout> | null = null;
+
+    if (session.notice === 'ask_correction') {
+      subRecRef.current?.abort();
+      setIsListeningSub(false);
+      setIsSpeaking(true);
+      speak(COPY[lang].ask_correction_spoken, lang, 0.92).finally(() => {
+        if (cancelled) return;
+        setIsSpeaking(false);
+        if (handsFree && autoVoiceRef.current && micSupported && isOnline) {
+          t = setTimeout(() => {
+            if (!cancelled) startSubListenNow('confirm', true);
+          }, 250);
+        }
+      });
+      return () => {
+        cancelled = true;
+        if (t) clearTimeout(t);
+        cancelSpeech();
+      };
+    }
+
     if (!handsFree || !autoVoiceRef.current || !micSupported || !isOnline) return;
-    const t = setTimeout(() => {
-      startSubListenNow('confirm', true);
+    t = setTimeout(() => {
+      if (!cancelled) startSubListenNow('confirm', true);
     }, 250);
-    return () => clearTimeout(t);
-  }, [session.phase, session.focusedField, handsFree, micSupported, isOnline, startSubListenNow]);
+    return () => {
+      cancelled = true;
+      if (t) clearTimeout(t);
+    };
+  }, [session.phase, session.notice, session.focusedField, lang, handsFree, micSupported, isOnline, startSubListenNow]);
 
   // Effect 5: Optional server LLM extraction
   useEffect(() => {

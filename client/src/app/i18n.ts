@@ -53,6 +53,9 @@ export interface Copy {
   no_hindi_voice_note: string;
   answer_unclear: string;
   confirm_unclear: string;
+  ask_correction_banner: string;
+  ask_correction_spoken: string;
+  discard_redo: string;
   danger_general: string;
   danger_bp: string;
   not_medical_advice: string;
@@ -195,6 +198,9 @@ const HI_COPY: Copy = {
     no_hindi_voice_note: 'इस ब्राउज़र में हिंदी आवाज़ नहीं है — ऊपर लिखा पढ़कर जाँच करें।',
     answer_unclear: 'समझ नहीं आया। कृपया फिर बोलिए या नीचे चुनें।',
     confirm_unclear: 'समझ नहीं आया — "हाँ", "नहीं", या "नहीं, 140" बोलिए।',
+    ask_correction_banner: 'क्या बदलना है? बोलिए (जैसे: "BP 140", "140", "8वाँ महीना", "20 तारीख") या ऊपर किसी भी खाने पर दबाएँ।',
+    ask_correction_spoken: 'ठीक है, क्या बदलना है? बोलिए, या ऊपर किसी खाने पर दबाएँ।',
+    discard_redo: 'रद्द करें व फिर से बोलें',
     danger_general: 'सावधान: ख़तरे का संकेत। तुरंत ANM को बताएँ।',
     danger_bp: 'सावधान: BP ज़्यादा है। तुरंत ANM को बताएँ।',
     not_medical_advice: 'यह डॉक्टर की सलाह या निदान नहीं है — केवल ANM को बताने के लिए संकेत है।',
@@ -327,6 +333,9 @@ const EN_COPY: Copy = {
     no_hindi_voice_note: 'No Hindi voice found in this browser — review the summary above.',
     answer_unclear: "Didn't catch that. Please repeat or pick below.",
     confirm_unclear: 'Not understood — say "haan", "nahin", or "nahin, 140".',
+    ask_correction_banner: 'What should I change? Speak the fix (e.g. "BP 140", "140", "8th month", "20 tarikh") or tap any field above.',
+    ask_correction_spoken: 'Okay, what should I change? Speak the correction or tap any field.',
+    discard_redo: 'Discard & record again',
     danger_general: 'Warning: possible danger sign. Tell the ANM immediately.',
     danger_bp: 'Warning: BP is high. Tell the ANM immediately.',
     not_medical_advice: 'Not medical advice or diagnosis — prompt to contact the ANM only.',

@@ -785,7 +785,7 @@ function ConfirmCardView({
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={() => dispatch({ type: 'CONFIRM_NO' })}
+          onClick={() => dispatch({ type: 'CANCEL' })}
           className="min-h-[48px] px-3 rounded-xl text-primary font-bold inline-flex items-center gap-1"
         >
           <BackIcon className="w-5 h-5" /> {c.back}
@@ -1292,6 +1292,23 @@ function ConfirmCardView({
       {/* Confirmation prompt + big Yes / No buttons */}
       <div className="rounded-2xl bg-surface border border-line p-4 space-y-3 text-center">
         <p className="text-[22px] font-bold text-ink">{c.confirm_q}</p>
+
+        {state.notice === 'ask_correction' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-xl bg-teal-50 text-ink border-2 border-primary p-3 space-y-2 text-left"
+          >
+            <p className="text-[15px] font-bold text-primary">✏️ {c.ask_correction_banner}</p>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'CANCEL' })}
+              className="min-h-[40px] px-3 rounded-lg bg-white border border-line text-[13px] font-bold text-dangertext hover:bg-dangerbg"
+            >
+              🗑️ {c.discard_redo}
+            </button>
+          </div>
+        )}
 
         {state.notice === 'confirm_unclear' && (
           <p className="text-[15px] font-semibold text-warntext bg-warnbg px-3 py-1.5 rounded-xl border border-amber-400">

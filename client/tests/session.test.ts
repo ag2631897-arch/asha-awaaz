@@ -151,17 +151,30 @@ describe('Voice session state machine (TRD §5, TC-03..TC-07, TC-12)', () => {
     expect(s.draft?.danger_flags).toEqual([]); // BP normalized -> danger cleared!
   });
 
-  it('saying "nahin" discards draft and returns to idle', () => {
-    const s = run([
+  it('saying bare "nahin" asks what to change first, accepts follow-up fix, and discards on second "nahin"', () => {
+    let s = run([
       {
         type: 'SAMPLE_PHRASE',
-        transcript: 'Sunita ben, saatvaan mahina, BP 120 by 80, agli visit 15 tarikh',
+        transcript: 'Sunita ben, saatvaan mahina, BP 150 by 95, agli visit 15 tarikh',
         confidence: 0.9,
         today: TODAY,
       },
       { type: 'READBACK_DONE' },
-      { type: 'CONFIRM_VOICE_RESPONSE', transcript: 'nahin', today: TODAY },
+      { type: 'CONFIRM_VOICE_RESPONSE', transcript: 'no', today: TODAY },
     ]);
+    // 1st "no" stays on confirm card and prompts what to change
+    expect(s.phase).toBe('awaiting_answer');
+    expect(s.notice).toBe('ask_correction');
+    expect(s.draft?.fields.patient_name).toBe('Sunita');
+
+    // Speaking the fix right after ("140") patches BP cleanly
+    const fixed = sessionReducer(s, { type: 'CONFIRM_VOICE_RESPONSE', transcript: '140', today: TODAY });
+    expect(fixed.phase).toBe('confirming');
+    expect(fixed.draft?.fields.bp_systolic).toBe(140);
+    expect(fixed.draft?.fields.bp_diastolic).toBe(95);
+
+    // Saying "nahin" a 2nd time while in ask_correction discards cleanly
+    s = sessionReducer(s, { type: 'CONFIRM_VOICE_RESPONSE', transcript: 'nahin', today: TODAY });
     expect(s.phase).toBe('idle');
     expect(s.draft).toBeNull();
   });

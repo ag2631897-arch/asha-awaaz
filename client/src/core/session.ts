@@ -44,6 +44,7 @@ export type SessionNotice =
   | 'quiet_spot'
   | 'answer_unclear'
   | 'confirm_unclear'
+  | 'ask_correction'
   | 'mic_denied'
   | 'unsupported'
   | 'network_error'
@@ -437,7 +438,16 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
         };
       }
       if (res.kind === 'no') {
-        return initialSessionState();
+        // First "no" / "nahin" asks what to change instead of throwing away the whole visit!
+        // A second "no" while already in ask_correction discards cleanly.
+        if (state.notice === 'ask_correction') {
+          return initialSessionState();
+        }
+        return {
+          ...state,
+          phase: 'awaiting_answer',
+          notice: 'ask_correction',
+        };
       }
       if (res.kind === 'correction') {
         const updatedFields: VisitFields = { ...state.draft.fields, ...res.patch };
@@ -467,7 +477,14 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
       };
 
     case 'CONFIRM_NO':
-      return initialSessionState();
+      if (state.notice === 'ask_correction') {
+        return initialSessionState();
+      }
+      return {
+        ...state,
+        phase: 'awaiting_answer',
+        notice: 'ask_correction',
+      };
 
     case 'LLM_MERGED': {
       if (!state.draft) return state;
