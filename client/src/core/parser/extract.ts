@@ -488,6 +488,15 @@ export function parseTranscript(
     fields.visit_type = 'HBNC';
   } else if (cardMonth && !hasChildKw && !hasTeekaKw && cardMonth.val >= 1 && cardMonth.val <= 9) {
     fields.visit_type = 'ANC';
+  } else if (
+    fields.bp_systolic != null &&
+    !hasChildKw &&
+    !hasHbncKw &&
+    !hasHbycKw &&
+    !hasOtherKw &&
+    (tokens.some((t, i) => !used.has(i) && (t.t === 'mahina' || t.t === 'iron' || t.t === 'calcium' || t.t === 'folic_acid')))
+  ) {
+    fields.visit_type = 'ANC';
   } else if (hasOtherKw) {
     fields.visit_type = 'OTHER';
   }

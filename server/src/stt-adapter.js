@@ -66,7 +66,7 @@ export async function transcribeWithProvider(
     form.append('language', iso);
     form.append(
       'prompt',
-      'ASHA health visit note: Sunita ben, Kavita didi, saatvaan mahina, BP 150 by 95, Hb 9.5, iron calcium goli, TD 1, BCG, OPV, navjaat bachcha, MUAC, agli visit.',
+      'आशा विज़िट: सुनीता बेन, आशा देवी, चौथा महीना, सातवाँ महीना, बीपी 118 बाय 76, 150 बाय 95, आयरन, कैल्शियम की गोली दी, अगली विज़िट 15 तारीख, हाँ, नहीं, 140।',
     );
   }
 
@@ -86,7 +86,7 @@ export async function transcribeWithProvider(
   const data = await res.json();
   const transcript = (data?.transcript ?? data?.text ?? '').trim();
   const confidence = typeof data?.confidence === 'number' ? data.confidence : 0.9;
-  if (!transcript) {
+  if (!transcript || /^[.\s,!?\-।…]+$/.test(transcript)) {
     const err = new Error('Empty transcript');
     err.code = 'STT_EMPTY';
     throw err;

@@ -385,6 +385,21 @@ function MissingFieldView({
           </div>
         )}
 
+        {field === 'pregnancy_month' && (
+          <div className="grid grid-cols-5 gap-2">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'pregnancy_month', patch: { pregnancy_month: m }, today })}
+                className="min-h-[56px] rounded-xl bg-surface hover:bg-teal-50 border-2 border-primary font-bold text-[20px]"
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+        )}
+
         {field === 'hbnc_day' && (
           <div className="grid grid-cols-4 gap-2">
             {HBNC_DAYS.map((d) => (
@@ -427,7 +442,7 @@ function MissingFieldView({
           </div>
         )}
 
-        {['pregnancy_month', 'child_age_months', 'bp', 'temperature_c', 'weight_kg', 'hemoglobin_gdl', 'ifa_tablets_count', 'muac_cm'].includes(field) && (
+        {['child_age_months', 'bp', 'temperature_c', 'weight_kg', 'hemoglobin_gdl', 'ifa_tablets_count', 'muac_cm'].includes(field) && (
           <div className="space-y-3">
             <div className="min-h-[52px] px-4 py-2 rounded-xl bg-surface border border-line text-[24px] font-bold text-center">
               {padVal || (field === 'bp' ? '120/80' : '—')}

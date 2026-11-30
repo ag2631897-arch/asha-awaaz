@@ -170,7 +170,7 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             }
             const rms = Math.sqrt(sum / buf.length);
             const now = Date.now();
-            if (rms > 0.018) {
+            if (rms > 0.008) {
               heardVoice = true;
               lastVoiceAt = now;
               opts.onActivity?.('sound');
@@ -179,9 +179,8 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
               if (heardVoice && now - lastVoiceAt >= trailingMs) {
                 stopRecording();
               } else if (!heardVoice && now - startedAt >= initialMs) {
-                aborted = true;
-                cleanup();
-                opts.onError('mic_silent');
+                // Always send the recorded audio to Whisper rather than silently discarding soft speech
+                stopRecording();
               }
             }
           }, 120);

@@ -41,6 +41,16 @@ describe('Hindi & Hinglish number parsing (FR-12, TC-02)', () => {
     expect(toEnglishWords(150)).toBe('one hundred fifty');
     expect(toEnglishWords(95)).toBe('ninety five');
   });
+
+  it('recognises Whisper Hindi & Roman phonetic variants of ordinals (chautha/चोथा/cahutha) without misclassifying chhota', () => {
+    for (const phrase of ['chautha mahina', 'cahutha mahina', 'chotha mahina', 'चौथा महीना', 'चोथा महीना', 'चौता महीना', 'चौथे महीने']) {
+      const toks = collapseNumbers(tokenize(phrase));
+      expect(toks[0]?.ord).toBe(4);
+    }
+    // "छोटा" (young child) must NEVER be confused with "छठा" (6th)
+    expect(collapseNumbers(tokenize('छोटा बच्चा'))[0]?.ord).toBeUndefined();
+    expect(collapseNumbers(tokenize('chhota bachcha'))[0]?.ord).toBeUndefined();
+  });
 });
 
 describe('Date resolution (FR-13)', () => {
