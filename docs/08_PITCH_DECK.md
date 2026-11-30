@@ -60,7 +60,7 @@ Tap one 120 px microphone button and speak naturally:
 - **Guided ASHA Questions & MoHFW MCP Clinical Coverage:** Built-in 18-question visit guide (ANC 6 · HBNC 7 · HBYC 5, readable aloud via TTS) plus voice & 1-tap capture for **Hemoglobin (Hb < 7 severe anemia)**, **IFA tablet count**, **Vaccines (TD-1/2/Booster, BCG, OPV, Hep-B, Penta, Rota, MR)**, **Fetal Movement**, **Breastfeeding**, **Umbilical Cord**, **LBW (< 2.5 kg)**, **Jaundice**, and **MUAC (< 11.5 cm SAM)** — synced to Register, App Form, RCH/ANMOL CSV & e-Kavach JSON.
 - **Parser Benchmark (76 labelled Pan-India, MoHFW MCP & Wild Code-Mix utterances):**
   - Initial baseline (32): 208/219 fields (95.0%), 24/32 exact records (75.0%), 9/10 danger rules (90.0%) — caught decimal regex splitting (`3.1 → 3`) and temperature label stealing preceding HBNC days.
-  - Current Pan-India + MCP + Code-Mix suite (76): **534/534 fields (100%)**, **76/76 exact records (100%)**, **34/34 danger rules (100%)**, **`< 1 ms`/utterance** (plus 41 client unit tests & 5 server tests).
+  - Current Pan-India + MCP + Code-Mix suite (76): **534/534 fields (100%)**, **76/76 exact records (100%)**, **34/34 danger rules (100%)**, **`< 1 ms`/utterance** (plus 42 client unit tests & 5 server tests).
   - *Honest caveat:* CLI benchmark covers text & simulated STT slips; built-in **Settings → Live Audio & WER Benchmark** tool lets volunteers record real audio trials and measure live WER % and `< 30 s` confirmation time.
 - **Built Voice-First with Wispr Flow:** We practiced what we preach — using **Wispr Flow** throughout development to dictate prompts, architecture specs, rural dialect/code-mix edge cases, and documentation hands-free, shipping a truly voice-first workflow from builder to frontline ASHA worker.
 
@@ -91,7 +91,23 @@ Tap one 120 px microphone button and speak naturally:
 
 ---
 
-## Slide 8 — Launch Plan & 8-Week Pilot Targets
+## Slide 8 — What It Rejects, Honest Limits & 3-Minute Demo Map
+### What ASHA Awaaz Actively Rejects (Never Saves Garbage)
+- **Out-of-range vitals:** `BP 900`, inverted BP (`80/120`), `Hb 45`, `Month 14`, `HBNC Day 5`, `Temp 50°C`, or `MUAC 40 cm` are cleared to yellow and re-asked aloud.
+- **Short / noisy speech:** `< 3` words (`"hello bp"`) or confidence `< 0.6` are rejected without saving; 2 consecutive failures calmly open a 64 px manual keypad fallback.
+- **Missing required fields:** Never guesses missing visit dates or pregnancy months — asks 1 targeted question aloud (`"अगली विज़िट कब है?"`).
+- **Negated symptoms & unconfirmed drafts:** `"bukhar nahin hai"` / `"piliya nahin hai"` raise **0 false alerts**; saying bare `"No"` asks `"What should I change?"` and listens for the correction instead of losing data.
+- **Medical diagnosis:** Never diagnoses or prescribes — red banners strictly prompt contacting the ANM (`[VERIFY]` thresholds).
+
+### Honest Prototype Limitations (v1 Boundaries)
+- Mock data only — no live government ABDM / RCH / ANMOL server credentials yet (`[VERIFY]` export schemas).
+- Default keyless Docker uses Chrome/Edge Web Speech (internet + vendor cloud); all-browser/DPDP speech uses our built-in `/api/transcribe` adapter (Sarvam / Whisper / on-prem IndicConformer).
+- 76/76 benchmark measures text-to-field extraction; real noisy rural WER must be measured with field speakers via our built-in **Live WER Bench**.
+- Offline-first IndexedDB + client-side **AES-256-GCM** encrypted sync export; live multi-device server sync belongs to the Phase 2 pilot.
+
+---
+
+## Slide 9 — Launch Plan & 8-Week Pilot Targets
 1. **Weeks 1–2 (Co-design & Verify):** Partner with one block health office or public-health NGO; validate **[VERIFY]** clinical thresholds and state register layout with ANMs; swap in DPDP-compliant Indic STT.
 2. **Weeks 3–4 (Train the Trainer):** Train ~50 ASHAs through their existing ANM / block facilitators (1-hour hands-on session using Hindi voice read-back).
 3. **Weeks 5–8 (Measured District Pilot):** Run alongside existing paper registers across ~50 ASHAs (reaching several thousand families); expand only after measured results hit targets.

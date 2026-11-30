@@ -104,7 +104,7 @@
     </div>
     <div class="footer">
       <span>Honesty note: Hackathon prototype with mock data only. Pilot metrics are targets, not field results.</span>
-      <span>1 / 8</span>
+      <span>1 / 9</span>
     </div>
   </section>
 
@@ -134,7 +134,7 @@
         </div>
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>2 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>2 / 9</span></div>
   </section>
 
   <!-- SLIDE 3: SOLUTION -->
@@ -167,7 +167,7 @@
         <strong>Non-diagnostic safety prompt:</strong> Configurable rules catch rural idioms &amp; vitals (ANC BP ≥ 140/90, <em>पसली चल रही</em> chest indrawing, <em>हाथ-पाँव सूजन</em>, <em>लाल पानी</em>, baby not feeding; negation-aware) and alert <em>“तुरंत ANM को बताएँ”</em> — never a diagnosis.
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>3 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>3 / 9</span></div>
   </section>
 
   <!-- SLIDE 4: WHO IT IS FOR & HOW MANY -->
@@ -201,7 +201,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>4 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>4 / 9</span></div>
   </section>
 
   <!-- SLIDE 5: ARCHITECTURE & BENCHMARK -->
@@ -215,7 +215,7 @@
           <ul style="font-size:15px;margin:4px 0;">
             <li style="margin-bottom:6px;"><strong>Code-split Voice-First Client (React 18 + TS + Dexie + SW):</strong> Pure-function voice state machine, 4-language UI (<code>hi</code>/<code>mr</code>/<code>bn</code>/<code>en</code>), Pan-India code-mix &amp; phonetic parser, longitudinal Patient Cards (BP trends + voice disambiguation), ANM Roster, HBNC/HBYC tracker, Web Crypto <strong>AES-256-GCM</strong> sync, and RCH/e-Kavach exports.</li>
             <li style="margin-bottom:6px;"><strong>Server (Node 20 + Express):</strong> Serves static SPA + <code>GET /api/health</code> + optional DPDP <code>POST /api/transcribe</code> (Sarvam / Whisper / IndicConformer) + optional Zod-validated <code>POST /api/extract</code> (returns <code>501</code> keyless; never logs audio or transcripts).</li>
-            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 41 client tests, 5 server tests, 0 secrets, clean-clone Docker &amp; live mobile browser pass.</li>
+            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 42 client tests, 5 server tests, 0 secrets, clean-clone Docker &amp; live mobile browser pass.</li>
           </ul>
         </div>
         <div class="card accent" style="padding:14px 18px;">
@@ -237,7 +237,7 @@
         <strong>🎙️ Built Voice-First with Wispr Flow:</strong> We practiced what we preach — using <strong>Wispr Flow</strong> throughout development to dictate prompts, product specs, rural dialect/code-mix test cases, and engineering iterations hands-free, turning natural spoken thoughts into a shipped voice-first product for Bharat.
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>5 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>5 / 9</span></div>
   </section>
 
   <!-- SLIDE 6: DEPENDENCIES & RESILIENCE -->
@@ -285,7 +285,7 @@
         <strong>Variable operating cost in default configuration: ₹0 per ASHA per month.</strong> Static/container hosting scales to thousands of workers on minimal compute because parsing and storage run on the worker's device.
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>6 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>6 / 9</span></div>
   </section>
 
   <!-- SLIDE 7: SAFETY, PRIVACY & HONESTY -->
@@ -313,13 +313,52 @@
         </div>
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>7 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>7 / 9</span></div>
   </section>
 
-  <!-- SLIDE 8: LAUNCH PLAN -->
+  <!-- SLIDE 8: WHAT IT REJECTS, GUARDRAILS & LIVE DEMO MAP -->
   <section class="slide">
     <div>
-      <span class="tag">7. Launch Plan &amp; Pilot Targets</span>
+      <span class="tag">7. Guardrails · What It Rejects &amp; Live Demo</span>
+      <h2>What ASHA Awaaz refuses to accept — and our &lt; 3 min live demo</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card danger" style="padding:14px 18px;">
+          <h3>What It Actively Rejects (Never Saves Garbage)</h3>
+          <ul style="font-size:14.5px;margin:4px 0;">
+            <li style="margin-bottom:5px;"><strong>Out-of-range vitals:</strong> <code>BP 900</code>, inverted BP (<code>80/120</code>), <code>Hb 45</code>, <code>Month 14</code>, <code>HBNC Day 5</code>, <code>Temp 50°C</code>, or <code>MUAC 40 cm</code> are cleared to yellow &amp; re-asked aloud.</li>
+            <li style="margin-bottom:5px;"><strong>Short / noisy speech:</strong> &lt; 3 words (<code>"hello bp"</code>) or confidence &lt; 0.6 rejected without saving; 2 failures calmly open a 64 px manual keypad fallback.</li>
+            <li style="margin-bottom:5px;"><strong>Missing required data:</strong> Missing next-visit date or month is never guessed — triggers 1 targeted spoken question (<em>“अगली विज़िट कब है?”</em>).</li>
+            <li style="margin-bottom:5px;"><strong>Negated symptoms &amp; unconfirmed drafts:</strong> <em>“bukhar nahin hai”</em> / <em>“piliya nahin hai”</em> raise <strong>0 false alerts</strong>; saying <em>“No”</em> asks <em>“What should I change?”</em> instead of losing data.</li>
+            <li style="margin-bottom:0;"><strong>Medical diagnosis:</strong> Refuses to diagnose or prescribe — red alerts strictly prompt contacting the ANM (<code>[VERIFY]</code> MoHFW thresholds).</li>
+          </ul>
+        </div>
+        <div class="card warn" style="padding:14px 18px;">
+          <h3>Honest Prototype Limitations (v1 Boundaries)</h3>
+          <ul style="font-size:14.5px;margin:4px 0;">
+            <li style="margin-bottom:5px;"><strong>Mock data only:</strong> No live ABDM / RCH / ANMOL government API credentials; state exports carry explicit <code>[VERIFY]</code> schema notices.</li>
+            <li style="margin-bottom:5px;"><strong>Keyless vs DPDP STT:</strong> Keyless Docker uses Chrome/Edge Web Speech (internet + vendor cloud). All-browser/DPDP speech uses our <code>/api/transcribe</code> adapter (Sarvam / Whisper / on-prem IndicConformer).</li>
+            <li style="margin-bottom:5px;"><strong>Text vs rural audio benchmark:</strong> 76/76 (534/534 fields) measures extraction accuracy; real rural noisy-home WER must be measured with field speakers via our built-in <strong>Live WER Bench</strong>.</li>
+            <li style="margin-bottom:0;"><strong>Local-first sync:</strong> Visits persist offline in IndexedDB with client-side <strong>AES-256-GCM</strong> encrypted bundle export; real multi-device server sync comes in Phase 2 pilot.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card accent" style="padding:10px 16px;font-size:14px;">
+        <strong>🎬 3-Minute Live Demo Flow:</strong>
+        <code>0:00</code> Double-entry hook ·
+        <code>0:15</code> Live mic ANC + High BP + 2-Sunita voice pick + <em>“No → 140”</em> fix + Save ·
+        <code>1:05</code> Missing-date follow-up (<em>“Asha devi, chautha mahina…”</em>) ·
+        <code>1:35</code> Live rejections (<code>BP 900</code> + <code>"hello bp"</code> noise) ·
+        <code>1:55</code> 18-Q MoHFW Guide, Hb 6.5 anemia &amp; Code-Mix (<code>S-15</code>/<code>S-13</code>) ·
+        <code>2:15</code> 3 Outputs, Supervisor Incentives &amp; Honest Limits.
+      </div>
+    </div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>8 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 9: LAUNCH PLAN -->
+  <section class="slide">
+    <div>
+      <span class="tag">8. Launch Plan &amp; Pilot Targets</span>
       <h2>One block, 50 ASHAs, 8 weeks — expand only on measured results</h2>
       <div class="grid-3" style="margin-bottom:20px;">
         <div class="card">
@@ -343,7 +382,7 @@
         <div class="card accent"><div class="kpi">≥ 70%</div><div class="kpi-label">Pilot ASHAs active weekly in Wk 8</div></div>
       </div>
     </div>
-    <div class="footer"><span>ASHA Awaaz · Team Neural Knights · Built Voice-First with Wispr Flow · Speak once. Confirm by voice. Done.</span><span>8 / 8</span></div>
+    <div class="footer"><span>ASHA Awaaz · Team Neural Knights · Built Voice-First with Wispr Flow · Speak once. Confirm by voice. Done.</span><span>9 / 9</span></div>
   </section>
 </body>
 </html>
