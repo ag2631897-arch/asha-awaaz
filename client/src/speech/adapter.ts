@@ -67,6 +67,7 @@ export interface AdaptiveVadOptions {
 export interface AdaptiveVadSnapshot {
   isForegroundSpeech: boolean;
   heardVoice: boolean;
+  speechTicks: number;
   shouldStop: boolean;
   stopReason: 'trailing_silence' | 'initial_timeout' | 'max_speech' | null;
   level: number;
@@ -78,7 +79,8 @@ export interface AdaptiveVadSnapshot {
  * Adaptive noise-floor + relative-peak Voice Activity Detector.
  * Calibrates to ambient room noise (fans, background chatter) so near-mic ASHA speech is
  * captured reliably and recording auto-stops cleanly once she finishes—even when people
- * keep talking in the background.
+ * keep talking in the background. Requires >= 2 consecutive speech ticks (~200 ms) so
+ * single mouse clicks or taps never trigger phantom speech.
  */
 export function createAdaptiveVad(opts: AdaptiveVadOptions) {
   const startedAt = opts.startedAt ?? Date.now();
@@ -95,31 +97,38 @@ export function createAdaptiveVad(opts: AdaptiveVadOptions) {
   let speechStartedAt = 0;
   let lastVoiceAt = 0;
   let activeStreak = 0;
+  let speechTicks = 0;
+  let earlyLoudStreak = 0;
 
   return {
     update(rms: number, now = Date.now()): AdaptiveVadSnapshot {
       const clampedRms = Number.isFinite(rms) && rms > 0 ? rms : 0;
 
-      // Initial ambient calibration (~450 ms); exit early if speaker begins immediately
+      // Initial ambient calibration (~450 ms); exit early only on sustained (>= 2 ticks) loud voice,
+      // ignoring single-tick mouse-click transients right after tapping the mic button.
       if (calibrating && !heardVoice) {
         if (now - startedAt < calibrationMs) {
-          const earlySpeechJump =
-            calSamples.length >= 1 && clampedRms > Math.max(0.035, Math.min(...calSamples) * 2.5);
-          if (earlySpeechJump) {
-            noiseFloor = Math.max(0.002, Math.min(0.14, Math.min(...calSamples)));
-            calibrating = false;
-          } else if (calSamples.length === 0 && clampedRms > 0.085) {
-            // Very first sample is already strong close-mic speech; keep modest baseline
-            noiseFloor = 0.008;
+          const minCal = calSamples.length > 0 ? Math.min(...calSamples) : 0.008;
+          const isEarlyLoud = clampedRms > Math.max(0.04, minCal * 2.5);
+          if (isEarlyLoud) {
+            earlyLoudStreak++;
+          } else {
+            earlyLoudStreak = 0;
+          }
+          if (earlyLoudStreak >= 2) {
+            noiseFloor = Math.max(0.002, Math.min(0.14, minCal));
             calibrating = false;
           } else {
-            calSamples.push(clampedRms);
-            const sorted = [...calSamples].sort((a, b) => a - b);
-            const lowerMedian = sorted[Math.floor(sorted.length * 0.4)] ?? clampedRms;
-            noiseFloor = Math.max(0.002, Math.min(0.14, lowerMedian));
+            if (!isEarlyLoud) calSamples.push(clampedRms);
+            if (calSamples.length > 0) {
+              const sorted = [...calSamples].sort((a, b) => a - b);
+              const lowerMedian = sorted[Math.floor(sorted.length * 0.4)] ?? clampedRms;
+              noiseFloor = Math.max(0.002, Math.min(0.14, lowerMedian));
+            }
             return {
               isForegroundSpeech: false,
               heardVoice: false,
+              speechTicks: 0,
               shouldStop: false,
               stopReason: null,
               level: 0.04,
@@ -133,17 +142,20 @@ export function createAdaptiveVad(opts: AdaptiveVadOptions) {
       }
 
       const noisyRoom = noiseFloor >= 0.016;
-      const startThresh = Math.max(0.014, noiseFloor * 1.9 + 0.008);
-      const keepThresh = Math.max(0.011, noiseFloor * 1.55 + 0.006, peakSpeechRms * 0.36);
+      const startThresh = Math.max(0.012, noiseFloor * 2.0 + 0.008);
+      const keepThresh = Math.max(0.01, noiseFloor * 1.55 + 0.006, peakSpeechRms * 0.36);
 
       if (!heardVoice) {
         if (clampedRms >= startThresh) {
           activeStreak++;
-          const neededTicks = noisyRoom ? 2 : 1;
+          // Require >= 2 consecutive ticks (~200 ms) even in quiet rooms so a single mouse click
+          // or background bump never triggers phantom speech or uploads silence to Whisper.
+          const neededTicks = 2;
           if (activeStreak >= neededTicks) {
             heardVoice = true;
             speechStartedAt = now;
             lastVoiceAt = now;
+            speechTicks += activeStreak;
             peakSpeechRms = Math.max(peakSpeechRms, clampedRms);
           }
         } else {
@@ -159,6 +171,7 @@ export function createAdaptiveVad(opts: AdaptiveVadOptions) {
           const inPause = now - lastVoiceAt > 350;
           if (!inPause || !noisyRoom || activeStreak >= 2) {
             lastVoiceAt = now;
+            speechTicks++;
             if (clampedRms > peakSpeechRms) {
               peakSpeechRms = peakSpeechRms * 0.4 + clampedRms * 0.6;
             } else {
@@ -196,6 +209,7 @@ export function createAdaptiveVad(opts: AdaptiveVadOptions) {
       return {
         isForegroundSpeech: heardVoice && now - lastVoiceAt <= 250,
         heardVoice,
+        speechTicks,
         shouldStop,
         stopReason,
         level,
@@ -243,6 +257,9 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   let firstVoiceAt = 0;
   let lastSpeechAt = 0;
   let lastNoisyFlag = false;
+  let vadActive = false;
+  let heardForegroundVoice = false;
+  let skipUploadAsSilence = false;
 
   const cleanup = () => {
     if (maxTimer) {
@@ -260,6 +277,27 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
     opts.onLevel?.(0);
+  };
+
+  const stopAsSilence = () => {
+    if (stopped || aborted) return;
+    stopped = true;
+    skipUploadAsSilence = true;
+    interimAbort?.abort();
+    interimAbort = null;
+    if (recorder && recorder.state === 'recording') {
+      try {
+        recorder.stop();
+      } catch {
+        cleanup();
+        opts.onActivity?.('ended');
+        opts.onSilence();
+      }
+    } else {
+      cleanup();
+      opts.onActivity?.('ended');
+      opts.onSilence();
+    }
   };
 
   const stopRecording = () => {
@@ -300,9 +338,15 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       recorder.onstop = async () => {
         cleanup();
         if (aborted) return;
+        if (skipUploadAsSilence) {
+          opts.onActivity?.('ended');
+          opts.onSilence();
+          return;
+        }
         const finalMime = recorder?.mimeType || mime || 'audio/webm';
         const blob = new Blob(chunks, { type: finalMime });
         if (blob.size < 400) {
+          opts.onActivity?.('ended');
           opts.onSilence();
           return;
         }
@@ -428,6 +472,7 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             maxSpeechMs: opts.continuous ? 14000 : 5500,
           });
 
+          vadActive = true;
           vadTimer = setInterval(() => {
             if (stopped || aborted) return;
             analyser.getByteTimeDomainData(buf);
@@ -446,6 +491,8 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
               opts.onNoisyEnvironment?.(snap.noisyRoom);
             }
 
+            if (snap.heardVoice) heardForegroundVoice = true;
+
             if (snap.isForegroundSpeech) {
               if (!firstVoiceAt) firstVoiceAt = now;
               lastSpeechAt = now;
@@ -459,7 +506,13 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             }
 
             if (snap.shouldStop) {
-              stopRecording();
+              // CRITICAL: Never send pure silence to Whisper on initial_timeout — prevents
+              // silence hallucinations when the worker taps mic and says nothing!
+              if (snap.stopReason === 'initial_timeout' && !snap.heardVoice) {
+                stopAsSilence();
+              } else {
+                stopRecording();
+              }
             }
           }, 100);
         } else {
@@ -476,10 +529,14 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
         opts.onActivity?.('sound');
       }
 
-      // Guard hard max clip length (16 s for visit note, 6.5 s for short replies)
-      const capMs = opts.continuous ? 16000 : 6500;
+      // Guard hard max clip length (16 s for visit note, 8 s for short replies — always > initialSilenceMs)
+      const capMs = opts.continuous ? 16000 : 8000;
       maxTimer = setTimeout(() => {
-        stopRecording();
+        if (vadActive && !heardForegroundVoice) {
+          stopAsSilence();
+        } else {
+          stopRecording();
+        }
       }, capMs);
     })
     .catch(() => {
@@ -491,7 +548,11 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
     stop: () => {
       if (stopped || aborted) return;
       if (recorder && recorder.state === 'recording') {
-        stopRecording();
+        if (vadActive && !heardForegroundVoice) {
+          stopAsSilence();
+        } else {
+          stopRecording();
+        }
       } else {
         stopped = true;
         cleanup();

@@ -93,11 +93,18 @@ test('POST /api/transcribe returns 501 STT_KEY_NOT_SET when keyless, and 200 wit
     wired.server.close();
   }
 
-  // Silence / hallucination returns 200 empty instead of 502 error
-  const emptyMockFetch = async () => ({
-    ok: true,
-    json: async () => ({ text: 'Thank you.' }),
-  });
+  // Silence / hallucination / high no_speech_prob returns 200 empty instead of phantom patient/visit
+  let capturedForm = null;
+  const emptyMockFetch = async (_url, init) => {
+    capturedForm = init.body;
+    return {
+      ok: true,
+      json: async () => ({
+        text: 'सुनीता बेन ANC',
+        segments: [{ text: 'सुनीता बेन ANC', no_speech_prob: 0.91, avg_logprob: -1.1 }],
+      }),
+    };
+  };
   const emptySrv = await startServer({
     env: { ...env, STT_PROVIDER: 'whisper' },
     fetchFn: emptyMockFetch,
@@ -116,8 +123,43 @@ test('POST /api/transcribe returns 501 STT_KEY_NOT_SET when keyless, and 200 wit
     const body = await res.json();
     assert.equal(body.empty, true);
     assert.equal(body.transcript, '');
+    // Whisper request must NOT inject patient names via prompt and must request verbose_json
+    assert.equal(capturedForm.get('prompt'), null);
+    assert.equal(capturedForm.get('response_format'), 'verbose_json');
   } finally {
     emptySrv.server.close();
+  }
+
+  // Real speech segment is kept while trailing silent hallucination segment is stripped
+  const mixedMockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      text: 'सुनीता बेन सातवाँ महीना धन्यवाद',
+      segments: [
+        { text: 'सुनीता बेन सातवाँ महीना', no_speech_prob: 0.06, avg_logprob: -0.22 },
+        { text: 'धन्यवाद', no_speech_prob: 0.89, avg_logprob: -0.95 },
+      ],
+    }),
+  });
+  const mixedSrv = await startServer({
+    env: { ...env, STT_PROVIDER: 'whisper' },
+    fetchFn: mixedMockFetch,
+  });
+  try {
+    const res = await fetch(`${mixedSrv.base}/api/transcribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        audio_base64: Buffer.from('fake-webm-audio-bytes-for-testing-1234567890').toString('base64'),
+        mime_type: 'audio/webm',
+        language_code: 'hi-IN',
+      }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.transcript, 'सुनीता बेन सातवाँ महीना');
+  } finally {
+    mixedSrv.server.close();
   }
 });
 

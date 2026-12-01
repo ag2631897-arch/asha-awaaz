@@ -25,6 +25,72 @@ const BCP47_TO_ISO = {
   'en-IN': 'en',
 };
 
+const SILENCE_HALLUCINATION_RE =
+  /^(thanks?\s+for\s+watching|thank\s+you(\s+very\s+much)?|please\s+subscribe|subscribe(\s+to\s+my\s+channel)?|subtitles\s+by|amara\.org|mbc\s*뉴스|you|bye|goodbye|okay|ok|धन्यवाद(\s+दोस्तों)?|शुक्रिया|नमस्कार|चैनल\s+को\s+सब्सक्राइब(\s+करें)?|सब्सक्राइब\s+करें|लाइक\s+करें|देखने\s+के\s+लिए\s+धन्यवाद|अगली\s+वीडियो\s+में\s+मिलते\s+हैं)[.!।,?\s]*$/i;
+
+/**
+ * Inspect Whisper / Indic STT response (including `verbose_json` segment metadata)
+ * and strip silence-hallucinated segments so pure silence or fan noise never becomes
+ * phantom patient names or visit types.
+ */
+export function extractCleanTranscript(data) {
+  let transcript = (data?.transcript ?? data?.text ?? '').trim();
+  let confidence = typeof data?.confidence === 'number' ? data.confidence : 0.9;
+
+  if (Array.isArray(data?.segments) && data.segments.length > 0) {
+    const kept = [];
+    let logprobSum = 0;
+    let logprobCount = 0;
+
+    for (const seg of data.segments) {
+      const segText = String(seg?.text ?? '').trim();
+      if (!segText) continue;
+      const noSpeech = typeof seg?.no_speech_prob === 'number' ? seg.no_speech_prob : 0;
+      const avgLogprob = typeof seg?.avg_logprob === 'number' ? seg.avg_logprob : -0.2;
+      const compRatio = typeof seg?.compression_ratio === 'number' ? seg.compression_ratio : 1;
+
+      // Reject segments Whisper itself flags as non-speech / low-probability hallucination
+      if (noSpeech >= 0.72) continue;
+      if (noSpeech >= 0.52 && avgLogprob <= -0.95) continue;
+      if (avgLogprob <= -1.35) continue;
+      if (compRatio >= 2.6 && noSpeech >= 0.4) continue;
+      if (SILENCE_HALLUCINATION_RE.test(segText)) continue;
+
+      kept.push(segText);
+      if (typeof seg?.avg_logprob === 'number') {
+        logprobSum += avgLogprob;
+        logprobCount++;
+      }
+    }
+
+    transcript = kept.join(' ').trim();
+    if (logprobCount > 0) {
+      confidence = Math.max(0.1, Math.min(0.99, Math.round(Math.exp(logprobSum / logprobCount) * 100) / 100));
+    }
+  }
+
+  // Reject empty, pure punctuation, known silence phrases, or single-word repetition artifacts
+  // (e.g. Groq Whisper returning "झाल झाल" on pure digital silence), while preserving valid
+  // doubled confirmations like "हाँ हाँ" / "नहीं नहीं" / "yes yes".
+  const words = transcript.replace(/[.,!?।…]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const VALID_DOUBLED = new Set(['हाँ', 'हां', 'नहीं', 'नही', 'जी', 'सही', 'ठीक', 'होय', 'नाही', 'হ্যাঁ', 'না', 'yes', 'no', 'haan', 'nahin', 'nahi', 'sahi', 'theek']);
+  const isRepeatedArtifact =
+    words.length >= 2 &&
+    words.every((w) => w.toLowerCase() === words[0].toLowerCase()) &&
+    !VALID_DOUBLED.has(words[0].toLowerCase());
+
+  if (
+    !transcript ||
+    /^[.\s,!?\-।…]+$/.test(transcript) ||
+    SILENCE_HALLUCINATION_RE.test(transcript) ||
+    isRepeatedArtifact
+  ) {
+    return { transcript: '', confidence: 0, empty: true };
+  }
+
+  return { transcript, confidence, empty: false };
+}
+
 /**
  * Forward in-memory audio buffer to the configured Indic/Whisper STT provider.
  * Audio stays strictly in RAM and is discarded once the request returns.
@@ -56,7 +122,7 @@ export async function transcribeWithProvider(
     form.append('model', cfg.model || 'saarika:v2');
     form.append('language_code', languageCode || 'hi-IN');
   } else {
-    // OpenAI Whisper / self-hosted Faster-Whisper / AI4Bharat IndicConformer gateway
+    // OpenAI Whisper / Groq Whisper / self-hosted Faster-Whisper / AI4Bharat IndicConformer
     if (!endpoint.endsWith('/transcriptions') && !endpoint.endsWith('/transcribe')) {
       endpoint = `${endpoint}/audio/transcriptions`;
     }
@@ -64,10 +130,11 @@ export async function transcribeWithProvider(
     if (cfg.model) form.append('model', cfg.model);
     const iso = BCP47_TO_ISO[languageCode] || 'hi';
     form.append('language', iso);
-    form.append(
-      'prompt',
-      'ASHA ANC HBNC HBYC Other visit अन्य विज़िट BP Hb IFA TD BCG OPV MUAC सुनीता आशा कविता बेन दीदी पहला दूसरा तीसरा चौथा पाँचवाँ छठा सातवाँ आठवाँ नवाँ दसवाँ महीना 10th month premature समय से पहले तारीख आयरन कैल्शियम गोली टीका हरकत दूध नाभि हाँ नहीं।',
-    );
+    // CRITICAL: Do NOT pass patient names or visit types in Whisper `prompt` — on silent/quiet
+    // clips Whisper hallucinates words straight out of its own prompt! Use deterministic decoding
+    // (`temperature=0`) + `verbose_json` so we can filter segments via `no_speech_prob`.
+    form.append('temperature', '0');
+    form.append('response_format', 'verbose_json');
   }
 
   const res = await fetchFn(endpoint, {
@@ -85,21 +152,16 @@ export async function transcribeWithProvider(
   }
 
   const data = await res.json();
-  const transcript = (data?.transcript ?? data?.text ?? '').trim();
-  const confidence = typeof data?.confidence === 'number' ? data.confidence : 0.9;
-  const isSilenceHallucination =
-    /^(thanks?\s+for\s+watching|thank\s+you(\s+very\s+much)?|please\s+subscribe|subscribe|subtitles\s+by|amara\.org|धन्यवाद(\s+दोस्तों)?|चैनल\s+को\s+सब्सक्राइब|देखने\s+के\s+लिए\s+धन्यवाद)[.!।,\s]*$/i.test(
-      transcript,
-    );
-  if (!transcript || /^[.\s,!?\-।…]+$/.test(transcript) || isSilenceHallucination) {
+  const cleaned = extractCleanTranscript(data);
+  if (cleaned.empty) {
     const err = new Error('Empty transcript');
     err.code = 'STT_EMPTY';
     throw err;
   }
 
   return {
-    transcript,
-    confidence,
+    transcript: cleaned.transcript,
+    confidence: cleaned.confidence,
     provider: cfg.provider,
     residency: cfg.residency,
   };

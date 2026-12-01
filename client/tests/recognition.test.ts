@@ -140,11 +140,11 @@ describe('Adaptive noise-floor VAD (noisy-room end-of-speech)', () => {
       expect(s.heardVoice).toBe(false);
       expect(s.noisyRoom).toBe(false);
     }
-    // ASHA speaks for 2 seconds
+    // ASHA speaks for 2 seconds (requires >= 2 consecutive ticks = 200ms to confirm real voice)
     let peakLevel = 0;
     for (let t = 500; t <= 2500; t += 100) {
       const s = vad.update(0.065, t);
-      expect(s.heardVoice).toBe(true);
+      if (t >= 600) expect(s.heardVoice).toBe(true);
       expect(s.shouldStop).toBe(false);
       peakLevel = Math.max(peakLevel, s.level);
     }
@@ -268,5 +268,27 @@ describe('Adaptive noise-floor VAD (noisy-room end-of-speech)', () => {
       vi.useRealTimers();
       delete (globalThis as unknown as { window?: unknown }).window;
     }
+  });
+
+  it('ignores single-tick mouse clicks and stops with initial_timeout + heardVoice=false on silence', () => {
+    const vad = createAdaptiveVad({
+      continuous: true,
+      startedAt: 0,
+      initialSilenceMs: 4000,
+      calibrationMs: 400,
+    });
+    // Mouse click spike at t=100ms, another single bump at t=1500ms, otherwise dead silence
+    let stopSnap: ReturnType<typeof vad.update> | null = null;
+    for (let t = 100; t <= 4200; t += 100) {
+      const rms = t === 100 || t === 1500 ? 0.08 : 0.003;
+      const s = vad.update(rms, t);
+      if (s.shouldStop) {
+        stopSnap = s;
+        break;
+      }
+    }
+    expect(stopSnap?.stopReason).toBe('initial_timeout');
+    expect(stopSnap?.heardVoice).toBe(false);
+    expect(stopSnap?.speechTicks).toBe(0);
   });
 });
