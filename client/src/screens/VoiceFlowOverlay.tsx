@@ -54,6 +54,8 @@ export function VoiceFlowOverlay({
   listenSeconds = 0,
   isSpeaking,
   isListeningSub,
+  isTranscribingSub = false,
+  subMicHint = null,
   hasHindiVoice,
   micSupported,
   isOnline,
@@ -78,6 +80,8 @@ export function VoiceFlowOverlay({
   listenSeconds?: number;
   isSpeaking: boolean;
   isListeningSub: boolean;
+  isTranscribingSub?: boolean;
+  subMicHint?: string | null;
   hasHindiVoice: boolean;
   micSupported: boolean;
   isOnline: boolean;
@@ -237,6 +241,8 @@ export function VoiceFlowOverlay({
         state={state}
         field={state.activeQuestion}
         isListeningSub={isListeningSub}
+        isTranscribingSub={isTranscribingSub}
+        subMicHint={subMicHint}
         micSupported={micSupported}
         isOnline={isOnline}
         showDebug={showDebug}
@@ -255,6 +261,8 @@ export function VoiceFlowOverlay({
         readbackText={readbackText}
         isSpeaking={isSpeaking}
         isListeningSub={isListeningSub}
+        isTranscribingSub={isTranscribingSub}
+        subMicHint={subMicHint}
         hasHindiVoice={hasHindiVoice}
         micSupported={micSupported}
         isOnline={isOnline}
@@ -328,6 +336,8 @@ function MissingFieldView({
   state,
   field,
   isListeningSub,
+  isTranscribingSub,
+  subMicHint,
   micSupported,
   isOnline,
   showDebug,
@@ -339,6 +349,8 @@ function MissingFieldView({
   state: SessionState;
   field: FieldKey;
   isListeningSub: boolean;
+  isTranscribingSub: boolean;
+  subMicHint: string | null;
   micSupported: boolean;
   isOnline: boolean;
   showDebug: boolean;
@@ -408,11 +420,21 @@ function MissingFieldView({
           size={104}
         />
 
-        {isListeningSub && (
+        {isTranscribingSub ? (
+          <p className="text-[14px] font-bold text-warntext bg-warnbg px-3.5 py-1.5 rounded-full border border-amber-400 animate-pulse">
+            {c.mic_transcribing}
+          </p>
+        ) : isListeningSub ? (
           <p className="text-[14px] font-bold text-primary bg-teal-50 px-3.5 py-1.5 rounded-full border border-primary/40">
             {lang === 'en'
               ? '🟢 Listening… speak now (tap red button when done)'
               : '🟢 सुन रहे हैं… अब बोलिए (बोलकर लाल बटन दबाएँ)'}
+          </p>
+        ) : null}
+
+        {subMicHint && !isListeningSub && (
+          <p role="status" className="text-[14px] font-bold text-warntext bg-warnbg px-3 py-1.5 rounded-xl border border-amber-400">
+            {subMicHint}
           </p>
         )}
 
@@ -728,6 +750,8 @@ function ConfirmCardView({
   readbackText,
   isSpeaking,
   isListeningSub,
+  isTranscribingSub,
+  subMicHint,
   hasHindiVoice,
   micSupported,
   isOnline,
@@ -746,6 +770,8 @@ function ConfirmCardView({
   readbackText: string;
   isSpeaking: boolean;
   isListeningSub: boolean;
+  isTranscribingSub: boolean;
+  subMicHint: string | null;
   hasHindiVoice: boolean;
   micSupported: boolean;
   isOnline: boolean;
@@ -770,7 +796,9 @@ function ConfirmCardView({
   const linkedPatient =
     (selectedPatientId ? matches.find((p) => p.id === selectedPatientId) : null) ??
     (matches.length === 1 ? matches[0] : null);
-  const bpTrend = linkedPatient ? compareWithPreviousBp(linkedPatient, allVisits, f.bp_systolic, f.bp_diastolic) : null;
+  const bpTrend = linkedPatient
+    ? compareWithPreviousBp(linkedPatient, allVisits, f.bp_systolic, f.bp_diastolic, patients)
+    : null;
 
   const toggleVaccineQuick = (code: string) => {
     const cur = f.vaccines_given ?? [];
@@ -1535,7 +1563,7 @@ function ConfirmCardView({
 
         <button
           type="button"
-          disabled={!micSupported || !isOnline}
+          disabled={!micSupported || !isOnline || isTranscribingSub}
           onClick={onStartSubListen}
           className={`w-full min-h-[56px] px-4 py-2 rounded-xl border-2 font-bold text-[16px] inline-flex items-center justify-center gap-2 disabled:opacity-50 ${
             isListeningSub
@@ -1544,8 +1572,14 @@ function ConfirmCardView({
           }`}
         >
           <MicIcon className="w-5 h-5" />
-          {isListeningSub ? c.listening_confirm : c.speak_one_change}
+          {isTranscribingSub ? c.mic_transcribing : isListeningSub ? c.listening_confirm : c.speak_one_change}
         </button>
+
+        {subMicHint && !isListeningSub && (
+          <p role="status" className="text-[14px] font-semibold text-warntext bg-warnbg px-3 py-1.5 rounded-xl border border-amber-400">
+            {subMicHint}
+          </p>
+        )}
 
         {/* Keyboard voice-reply tester (for evaluators testing "nahin, 140", "Suresh", or "haan" without a mic) */}
         <form

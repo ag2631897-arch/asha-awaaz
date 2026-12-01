@@ -9,14 +9,18 @@ import {
   ALL_VACCINES,
   COPY,
   FIELD_LABELS,
+  dangerChipText,
   formatBreastfeeding,
   formatCordStatus,
   formatDangerTags,
   formatFetalMovement,
   formatMedicines,
   formatShortDate,
+  formatSpecialPregnancy,
+  formatStageShort,
   formatVaccines,
   medicineLabel,
+  nextLabelText,
   vaccineLabel,
   visitTypeLabel,
   visitTypeShort,
@@ -62,13 +66,16 @@ export function RecordsScreen({
   onExportCsv: (subset: VisitRecord[]) => void;
   onExportRchCsv: (subset: VisitRecord[]) => void;
   onExportEkavachJson: (subset: VisitRecord[]) => void;
-  onExportEncryptedBundle: () => Promise<void>;
+  onExportEncryptedBundle: (passphrase: string) => Promise<{ verified: boolean; count: number }>;
   onSyncPending: () => void;
 }) {
   const c = COPY[lang];
   const [filter, setFilter] = useState<Filter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [view, setView] = useState<ViewMode>(initialView);
-  const [encToast, setEncToast] = useState(false);
+  const [showEncBox, setShowEncBox] = useState(false);
+  const [encPassphrase, setEncPassphrase] = useState('');
+  const [encToast, setEncToast] = useState<string | null>(null);
   useEffect(() => {
     setView(initialView);
   }, [initialView, selectedId]);
@@ -86,25 +93,47 @@ export function RecordsScreen({
   const [editFmove, setEditFmove] = useState<'normal' | 'reduced' | ''>('');
   const [editBf, setEditBf] = useState<'yes' | 'no' | ''>('');
   const [editCord, setEditCord] = useState<'clean' | 'infected' | ''>('');
+  const [editSpecialPreg, setEditSpecialPreg] = useState<'premature' | 'post_term' | ''>('');
   const [editNext, setEditNext] = useState('');
   const [editAdvice, setEditAdvice] = useState('');
   const pendingCount = records.filter((r) => r.sync_status === 'pending').length;
 
+  const qNorm = searchQuery.trim().toLowerCase();
+  const patientById = new Map(patients.map((p) => [p.id, p]));
+
   const filtered = records.filter((r) => {
-    if (filter === 'today') return isCreatedToday(r, today);
-    if (filter === 'due') return isOverdue(r, today) || isDueToday(r, today);
-    if (filter === 'danger') return r.danger_flags.length > 0;
+    if (filter === 'today' && !isCreatedToday(r, today)) return false;
+    if (filter === 'due' && !(isOverdue(r, today) || isDueToday(r, today))) return false;
+    if (filter === 'danger' && r.danger_flags.length === 0) return false;
+    if (qNorm) {
+      const linked = r.patient_id ? patientById.get(r.patient_id) : undefined;
+      const hay = [
+        r.patient_name ?? '',
+        r.visit_type ?? '',
+        r.worker_id ?? '',
+        r.transcript ?? '',
+        linked?.husband_or_guardian ?? '',
+        linked?.hamlet ?? '',
+        linked?.rch_id ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!hay.includes(qNorm)) return false;
+    }
     return true;
   });
 
+  const filteredPatients = qNorm
+    ? patients.filter((p) =>
+        `${p.name} ${p.husband_or_guardian} ${p.hamlet} ${p.rch_id ?? ''} ${p.active_program}`
+          .toLowerCase()
+          .includes(qNorm),
+      )
+    : patients;
+
   const selected = selectedId ? records.find((r) => r.id === selectedId) ?? null : null;
 
-  const stageText = (r: VisitRecord): string => {
-    if (r.pregnancy_month != null) return lang === 'hi' ? `${r.pregnancy_month}वाँ माह` : `Mo ${r.pregnancy_month}`;
-    if (r.hbnc_day != null) return lang === 'hi' ? `दिन ${r.hbnc_day}` : `Day ${r.hbnc_day}`;
-    if (r.child_age_months != null) return lang === 'hi' ? `${r.child_age_months} माह` : `${r.child_age_months}m`;
-    return '—';
-  };
+  const stageText = (r: VisitRecord): string => formatStageShort(r, lang) || '—';
 
   // Single-record detail / App-form view
   if (selected) {
@@ -131,6 +160,7 @@ export function RecordsScreen({
       setEditFmove(selected.fetal_movement ?? '');
       setEditBf(selected.breastfeeding_ok == null ? '' : selected.breastfeeding_ok ? 'yes' : 'no');
       setEditCord(selected.cord_status ?? '');
+      setEditSpecialPreg(selected.special_pregnancy ?? '');
       setEditNext(selected.next_visit_date ?? '');
       setEditAdvice(selected.advice ?? '');
       setEditing(true);
@@ -152,6 +182,7 @@ export function RecordsScreen({
         fetal_movement: editFmove || null,
         breastfeeding_ok: editBf === '' ? null : editBf === 'yes',
         cord_status: editCord || null,
+        special_pregnancy: editSpecialPreg || null,
         next_visit_date: editNext || null,
         advice: editAdvice.trim() || null,
       };
@@ -226,6 +257,12 @@ export function RecordsScreen({
               ) : null}
               {selected.visit_type === 'ANC' || selected.fetal_movement ? (
                 <FormBox label={FIELD_LABELS[lang].fetal_movement} value={formatFetalMovement(selected.fetal_movement, lang)} />
+              ) : null}
+              {selected.special_pregnancy ? (
+                <FormBox
+                  label={FIELD_LABELS[lang].special_pregnancy}
+                  value={formatSpecialPregnancy(selected.special_pregnancy, lang)}
+                />
               ) : null}
               {selected.visit_type === 'HBNC' || selected.breastfeeding_ok != null ? (
                 <FormBox label={FIELD_LABELS[lang].breastfeeding_ok} value={formatBreastfeeding(selected.breastfeeding_ok, lang)} />
@@ -434,6 +471,20 @@ export function RecordsScreen({
                     </select>
                   </div>
                 </div>
+                {(selected.visit_type === 'ANC' || selected.visit_type === 'HBNC' || selected.special_pregnancy) && (
+                  <div>
+                    <label className="text-[13px] font-bold text-muted">{FIELD_LABELS[lang].special_pregnancy}</label>
+                    <select
+                      value={editSpecialPreg}
+                      onChange={(e) => setEditSpecialPreg(e.target.value as 'premature' | 'post_term' | '')}
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-line text-[15px] bg-white"
+                    >
+                      <option value="">—</option>
+                      <option value="premature">{formatSpecialPregnancy('premature', lang)}</option>
+                      <option value="post_term">{formatSpecialPregnancy('post_term', lang)}</option>
+                    </select>
+                  </div>
+                )}
                 <div>
                   <label className="text-[14px] font-bold text-muted">{FIELD_LABELS[lang].next_visit_date}</label>
                   <input
@@ -480,6 +531,12 @@ export function RecordsScreen({
                 )}
                 {selected.fetal_movement && (
                   <DetailPair label={FIELD_LABELS[lang].fetal_movement} value={formatFetalMovement(selected.fetal_movement, lang)} />
+                )}
+                {selected.special_pregnancy && (
+                  <DetailPair
+                    label={FIELD_LABELS[lang].special_pregnancy}
+                    value={formatSpecialPregnancy(selected.special_pregnancy, lang)}
+                  />
                 )}
                 {selected.breastfeeding_ok != null && (
                   <DetailPair label={FIELD_LABELS[lang].breastfeeding_ok} value={formatBreastfeeding(selected.breastfeeding_ok, lang)} />
@@ -586,20 +643,84 @@ export function RecordsScreen({
           </button>
           <button
             type="button"
-            onClick={async () => {
-              await onExportEncryptedBundle();
-              setEncToast(true);
-              setTimeout(() => setEncToast(false), 3000);
-            }}
+            onClick={() => setShowEncBox((v) => !v)}
             className="min-h-[42px] px-3 rounded-xl bg-teal-900 text-white font-bold text-[13px]"
           >
-            🔒 AES-256-GCM Sync
+            🔒 AES-256-GCM Sync {showEncBox ? '▲' : '▼'}
           </button>
         </div>
-        {encToast && (
-          <div className="text-[13px] font-bold text-success">
-            ✓ {lang === 'en' ? 'Encrypted AES-256-GCM (PBKDF2-SHA256) sync bundle downloaded.' : 'AES-256-GCM एन्क्रिप्टेड सिंक फ़ाइल डाउनलोड हो गई।'}
-          </div>
+        {showEncBox && (
+          <form
+            className="flex flex-wrap gap-2 pt-1"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const pass = encPassphrase.trim();
+              if (pass.length < 4) return;
+              const res = await onExportEncryptedBundle(pass);
+              setEncToast(
+                res.verified
+                  ? lang === 'en'
+                    ? `Encrypted & round-trip decrypted OK (${res.count} visits · AES-256-GCM + PBKDF2-SHA256).`
+                    : `AES-256-GCM एन्क्रिप्ट व डिक्रिप्ट सत्यापित (${res.count} विज़िट) — फ़ाइल डाउनलोड हो गई।`
+                  : lang === 'en'
+                    ? 'Encrypted sync bundle downloaded.'
+                    : 'एन्क्रिप्टेड सिंक फ़ाइल डाउनलोड हो गई।',
+              );
+              setEncPassphrase('');
+              setShowEncBox(false);
+              setTimeout(() => setEncToast(null), 4500);
+            }}
+          >
+            <input
+              type="password"
+              value={encPassphrase}
+              onChange={(e) => setEncPassphrase(e.target.value)}
+              minLength={4}
+              required
+              placeholder={
+                lang === 'en'
+                  ? 'Enter sync passphrase (min 4 chars)...'
+                  : 'एन्क्रिप्शन पासवर्ड लिखें (कम से कम 4 अक्षर)...'
+              }
+              className="flex-1 min-w-[200px] min-h-[44px] px-3 rounded-xl bg-white border border-line text-[14px]"
+            />
+            <button
+              type="submit"
+              disabled={encPassphrase.trim().length < 4}
+              className="min-h-[44px] px-3.5 rounded-xl bg-teal-900 text-white font-bold text-[13px] disabled:opacity-45"
+            >
+              {lang === 'en' ? 'Encrypt, Verify & Download' : 'एन्क्रिप्ट व डाउनलोड'}
+            </button>
+          </form>
+        )}
+        {encToast && <div className="text-[13px] font-bold text-success">✓ {encToast}</div>}
+      </div>
+
+      {/* Live Search Bar across visits & village patients */}
+      <div className="no-print flex gap-2">
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={
+            lang === 'en'
+              ? '🔍 Search patient name, husband, hamlet, or RCH ID...'
+              : lang === 'mr'
+                ? '🔍 रुग्णाचे नाव, पती, वस्ती किंवा RCH ID शोधा...'
+                : lang === 'bn'
+                  ? '🔍 রোগীর নাম, স্বামী, পাড়া বা RCH ID খুঁজুন...'
+                  : '🔍 मरीज़ का नाम, पति, टोला या RCH ID खोजें...'
+          }
+          className="flex-1 min-h-[46px] px-3.5 rounded-xl bg-white border border-line text-[15px]"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="min-h-[46px] px-3 rounded-xl bg-surface border border-line font-bold text-[14px] text-muted"
+          >
+            ✕
+          </button>
         )}
       </div>
 
@@ -645,8 +766,11 @@ export function RecordsScreen({
       {view === 'patients' ? (
         /* Longitudinal Patient Cards (MCP Timeline + BP Trend) */
         <div className="space-y-3">
-          {patients.map((p) => {
-            const { visits, latestBpTrend } = getPatientHistory(p, records);
+          {filteredPatients.length === 0 ? (
+            <div className="rounded-2xl bg-surface border border-line p-6 text-center text-muted">{c.none_found}</div>
+          ) : (
+            filteredPatients.map((p) => {
+              const { visits, latestBpTrend } = getPatientHistory(p, records, patients);
             return (
               <div key={p.id} className="rounded-2xl bg-white border-2 border-line p-4 space-y-2.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -708,7 +832,8 @@ export function RecordsScreen({
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       ) : view === 'register' ? (
         /* S8a: Printable Register table */
@@ -751,6 +876,7 @@ export function RecordsScreen({
                         r.muac_cm != null ? `MUAC ${r.muac_cm}` : null,
                         (r.vaccines_given?.length ?? 0) > 0 ? formatVaccines(r.vaccines_given, lang) : null,
                         r.fetal_movement ? `${FIELD_LABELS[lang].fetal_movement}: ${formatFetalMovement(r.fetal_movement, lang)}` : null,
+                        r.special_pregnancy ? formatSpecialPregnancy(r.special_pregnancy, lang) : null,
                         r.cord_status ? `${FIELD_LABELS[lang].cord_status}: ${formatCordStatus(r.cord_status, lang)}` : null,
                       ]
                         .filter(Boolean)
@@ -791,7 +917,7 @@ export function RecordsScreen({
                     </span>
                     {r.danger_flags.length > 0 && (
                       <StatusBadge tone="danger">
-                        <AlertIcon className="w-3.5 h-3.5" /> {lang === 'hi' ? 'ख़तरा' : 'Danger'}
+                        <AlertIcon className="w-3.5 h-3.5" /> {dangerChipText(lang)}
                       </StatusBadge>
                     )}
                   </div>
@@ -801,7 +927,7 @@ export function RecordsScreen({
                     )}
                     {r.next_visit_date && (
                       <span>
-                        {lang === 'hi' ? 'अगली:' : 'Next:'} {formatShortDate(r.next_visit_date, lang)}
+                        {nextLabelText(lang)} {formatShortDate(r.next_visit_date, lang)}
                       </span>
                     )}
                     {dueBadge && <StatusBadge tone="danger">{dueBadge}</StatusBadge>}

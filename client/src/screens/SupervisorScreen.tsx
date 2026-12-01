@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Lang, PatientProfile, VisitRecord, VisitType } from '../core/types';
-import { COPY, formatDangerTags, formatShortDate, visitTypeLabel, visitTypeShort } from '../app/i18n';
+import { COPY, formatDangerTags, formatShortDate, formatStageShort, visitTypeLabel, visitTypeShort } from '../app/i18n';
 import { computeDashboard, overdueDays } from '../core/schedule';
 import { BigButton, StatusBadge } from '../components/Common';
 import { AlertIcon, DownloadIcon } from '../components/Icons';
@@ -307,16 +307,20 @@ export function SupervisorScreen({
                   <div>
                     <div className="font-bold text-[18px]">
                       {r.patient_name ?? '—'} ({visitTypeShort(r.visit_type, lang)}
-                      {r.hbnc_day != null ? `, ${lang === 'hi' ? `दिन ${r.hbnc_day}` : `Day ${r.hbnc_day}`}` : ''}
-                      {r.pregnancy_month != null ? `, ${lang === 'hi' ? `माह ${r.pregnancy_month}` : `Mo ${r.pregnancy_month}`}` : ''}
-                      {r.child_age_months != null ? `, ${lang === 'hi' ? `${r.child_age_months} माह` : `${r.child_age_months}m`}` : ''})
+                      {formatStageShort(r, lang) ? `, ${formatStageShort(r, lang)}` : ''})
                     </div>
                     <div className="text-[14px] text-warntext">
                       {r.worker_id} · {formatShortDate(r.next_visit_date, lang)}
                     </div>
                   </div>
                   <StatusBadge tone="danger">
-                    {lang === 'hi' ? `${days} दिन देर` : `${days}d late`}
+                    {lang === 'hi'
+                      ? `${days} दिन देर`
+                      : lang === 'mr'
+                        ? `${days} दिवस उशीर`
+                        : lang === 'bn'
+                          ? `${days} দিন দেরি`
+                          : `${days}d late`}
                   </StatusBadge>
                 </button>
               );

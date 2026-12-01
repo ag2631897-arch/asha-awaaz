@@ -1179,10 +1179,15 @@ export function mergeWithLlm(
     ...emptyFields(),
     ...llmRaw,
     medicines_given: Array.isArray(llmRaw.medicines_given) ? llmRaw.medicines_given : [],
+    vaccines_given: Array.isArray(llmRaw.vaccines_given) ? llmRaw.vaccines_given : [],
   };
   const { fields: llm } = validateRanges(candidate);
 
-  const merged: VisitFields = { ...ruleResult.fields, medicines_given: [...ruleResult.fields.medicines_given] };
+  const merged: VisitFields = {
+    ...ruleResult.fields,
+    medicines_given: [...ruleResult.fields.medicines_given],
+    vaccines_given: [...(ruleResult.fields.vaccines_given ?? [])],
+  };
   const uncertain: FieldKey[] = [];
   let usedLlm = false;
 
@@ -1202,10 +1207,17 @@ export function mergeWithLlm(
   mergeScalar('patient_name', 'patient_name');
   mergeScalar('visit_type', 'visit_type');
   mergeScalar('pregnancy_month', 'pregnancy_month');
+  mergeScalar('special_pregnancy', 'special_pregnancy');
   mergeScalar('hbnc_day', 'hbnc_day');
   mergeScalar('child_age_months', 'child_age_months');
+  mergeScalar('hemoglobin_gdl', 'hemoglobin_gdl');
+  mergeScalar('ifa_tablets_count', 'ifa_tablets_count');
   mergeScalar('temperature_c', 'temperature_c');
   mergeScalar('weight_kg', 'weight_kg');
+  mergeScalar('muac_cm', 'muac_cm');
+  mergeScalar('fetal_movement', 'fetal_movement');
+  mergeScalar('breastfeeding_ok', 'breastfeeding_ok');
+  mergeScalar('cord_status', 'cord_status');
   mergeScalar('advice', 'advice');
   mergeScalar('next_visit_date', 'next_visit_date');
 
@@ -1221,9 +1233,13 @@ export function mergeWithLlm(
     }
   }
 
-  // Medicines union
+  // Medicines & vaccines fill when empty
   if (llm.medicines_given.length > 0 && merged.medicines_given.length === 0) {
     merged.medicines_given = llm.medicines_given;
+    usedLlm = true;
+  }
+  if ((llm.vaccines_given?.length ?? 0) > 0 && (merged.vaccines_given?.length ?? 0) === 0) {
+    merged.vaccines_given = llm.vaccines_given;
     usedLlm = true;
   }
 

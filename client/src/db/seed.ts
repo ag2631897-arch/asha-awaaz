@@ -120,7 +120,9 @@ export function buildSeedPatients(today: string): PatientProfile[] {
 }
 
 export function buildSeedRecords(today: string): VisitRecord[] {
-  const mkIso = (dateStr: string, time: string) => `${dateStr}T${time}:00.000Z`;
+  // Midday local-safe ISO strings (no Z drift across UTC-11..UTC+12) so seeded visits
+  // always land on the exact intended calendar day in India (IST) and judge timezones.
+  const mkIso = (dateStr: string, time: string) => `${dateStr}T${time}:00`;
   const yest = addDays(today, -1);
   const twoAgo = addDays(today, -2);
   const fiveAgo = addDays(today, -5);

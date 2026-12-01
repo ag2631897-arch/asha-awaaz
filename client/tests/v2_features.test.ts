@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildReadbackText, classifyConfirmResponse, parseTranscript } from '../src/core/parser/extract';
+import { buildReadbackText, classifyConfirmResponse, mergeWithLlm, parseTranscript } from '../src/core/parser/extract';
 import {
   compareWithPreviousBp,
   findMatchingPatients,
   getPatientHistory,
   matchPatientDisambiguationByVoice,
 } from '../src/core/patients';
+import { formatDueBadge, isCreatedToday, isoToLocalDate } from '../src/core/schedule';
 import { computeWer } from '../src/core/wer';
 import { buildSeedPatients, buildSeedRecords } from '../src/db/seed';
 import {
@@ -203,5 +204,48 @@ describe('WER calculator, State RCH/e-Kavach exports & AES-256-GCM encryption', 
 
     const corr = classifyConfirmResponse('नहीं, Hb 9.5 था', anc.fields, TODAY);
     expect(corr).toMatchObject({ kind: 'correction', patch: { hemoglobin_gdl: 9.5 } });
+  });
+
+  it('merges extended MoHFW fields from LLM, exports Special_Pregnancy, and guards duplicate unlinked history + local dates', () => {
+    // 1. mergeWithLlm merges newer MoHFW clinical fields & recomputes danger flags
+    const base = parseTranscript('Meena ben 7th mahina BP 120 by 80 agli visit kal', TODAY);
+    const merged = mergeWithLlm(
+      base,
+      {
+        hemoglobin_gdl: 6.4,
+        ifa_tablets_count: 30,
+        vaccines_given: ['td_1'],
+        fetal_movement: 'reduced',
+        special_pregnancy: 'premature',
+      },
+      'Meena ben 7th mahina BP 120 by 80 agli visit kal',
+    );
+    expect(merged.fields.hemoglobin_gdl).toBe(6.4);
+    expect(merged.fields.ifa_tablets_count).toBe(30);
+    expect(merged.fields.vaccines_given).toEqual(['td_1']);
+    expect(merged.fields.special_pregnancy).toBe('premature');
+    expect(merged.danger_flags).toEqual(expect.arrayContaining(['DR-HB', 'DR-FMOVE', 'DR-PRETERM']));
+
+    // 2. RCH CSV & e-Kavach JSON include Special_Pregnancy
+    const patients = buildSeedPatients(TODAY);
+    const visits = buildSeedRecords(TODAY);
+    visits[0].special_pregnancy = 'post_term';
+    expect(recordsToRchAnmolCsv(visits, patients)).toContain('Special_Pregnancy');
+    expect(recordsToRchAnmolCsv(visits, patients)).toContain('post_term');
+    expect(JSON.parse(recordsToEkavachJson(visits, patients)).visits[0].encounter.special_pregnancy).toBe('post_term');
+
+    // 3. Duplicate-name unlinked visit does NOT leak into both Sunitas
+    const sunita2 = patients.find((p) => p.id === 'pat-sunita-2')!;
+    const unlinkedSunita = { ...visits[0], id: 'unlinked-sunita', patient_id: null };
+    const hist2 = getPatientHistory(sunita2, [...visits, unlinkedSunita], patients);
+    expect(hist2.visits.some((v) => v.id === 'unlinked-sunita')).toBe(false);
+
+    // 4. Local calendar date check matches local time & Marathi/Bengali overdue labels work
+    const localMidday = new Date(2026, 10, 27, 0, 30, 0); // 00:30 local time
+    expect(isoToLocalDate(localMidday.toISOString())).toBe('2026-11-27');
+    expect(isCreatedToday({ ...visits[0], created_at: localMidday.toISOString() }, '2026-11-27')).toBe(true);
+    const overdueRec = { ...visits[0], next_visit_date: '2026-11-25' };
+    expect(formatDueBadge(overdueRec, TODAY, 'mr')).toBe('2 दिवस उशीर');
+    expect(formatDueBadge(overdueRec, TODAY, 'bn')).toBe('2 দিন দেরি');
   });
 });

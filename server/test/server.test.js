@@ -197,6 +197,11 @@ test('POST /api/extract validates body (422) and accepts valid mocked LLM respon
               pregnancy_month: 7,
               bp_systolic: 150,
               bp_diastolic: 95,
+              hemoglobin_gdl: 6.8,
+              ifa_tablets_count: 30,
+              vaccines_given: ['td_1'],
+              fetal_movement: 'reduced',
+              special_pregnancy: 'premature',
               medicines_given: ['iron'],
               next_visit_date: '2026-12-15',
             }),
@@ -225,6 +230,9 @@ test('POST /api/extract validates body (422) and accepts valid mocked LLM respon
     assert.equal(body.source, 'llm');
     assert.equal(body.fields.patient_name, 'Sunita');
     assert.equal(body.fields.bp_systolic, 150);
+    assert.equal(body.fields.hemoglobin_gdl, 6.8);
+    assert.equal(body.fields.special_pregnancy, 'premature');
+    assert.deepEqual(body.fields.vaccines_given, ['td_1']);
   } finally {
     server.close();
   }

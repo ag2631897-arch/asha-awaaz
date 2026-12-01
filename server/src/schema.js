@@ -21,12 +21,20 @@ export const LlmFieldsSchema = z.object({
     .optional()
     .default(null),
   pregnancy_month: z.number().int().min(1).max(10).nullable().optional().default(null),
+  special_pregnancy: z.enum(['premature', 'post_term']).nullable().optional().default(null),
   child_age_months: z.number().int().min(0).max(60).nullable().optional().default(null),
   bp_systolic: z.number().min(60).max(260).nullable().optional().default(null),
   bp_diastolic: z.number().min(30).max(160).nullable().optional().default(null),
+  hemoglobin_gdl: z.number().min(3).max(20).nullable().optional().default(null),
+  ifa_tablets_count: z.number().int().min(1).max(180).nullable().optional().default(null),
   temperature_c: z.number().min(34).max(43).nullable().optional().default(null),
   weight_kg: z.number().min(0.5).max(150).nullable().optional().default(null),
+  muac_cm: z.number().min(6).max(25).nullable().optional().default(null),
   medicines_given: z.array(z.string().trim().min(1).max(40)).max(10).optional().default([]),
+  vaccines_given: z.array(z.string().trim().min(1).max(32)).max(10).optional().default([]),
+  fetal_movement: z.enum(['normal', 'reduced']).nullable().optional().default(null),
+  breastfeeding_ok: z.boolean().nullable().optional().default(null),
+  cord_status: z.enum(['clean', 'infected']).nullable().optional().default(null),
   advice: z.string().trim().max(240).nullable().optional().default(null),
   next_visit_date: z
     .string()

@@ -253,6 +253,7 @@ export function recordsToCsv(records: VisitRecord[]): string {
     'patient_name',
     'visit_type',
     'pregnancy_month',
+    'special_pregnancy',
     'hbnc_day',
     'child_age_months',
     'bp_systolic',

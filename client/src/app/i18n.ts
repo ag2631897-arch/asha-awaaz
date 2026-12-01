@@ -771,6 +771,45 @@ export function visitTypeShort(vt: VisitType | null, lang: Lang): string {
   return vt;
 }
 
+export function formatStageShort(
+  r: { pregnancy_month: number | null; hbnc_day: number | null; child_age_months: number | null },
+  lang: Lang,
+): string {
+  if (r.pregnancy_month != null) {
+    if (lang === 'hi') return `${r.pregnancy_month}वाँ माह`;
+    if (lang === 'mr') return `${r.pregnancy_month}वा महिना`;
+    if (lang === 'bn') return `${r.pregnancy_month} মাস`;
+    return `Mo ${r.pregnancy_month}`;
+  }
+  if (r.hbnc_day != null) {
+    if (lang === 'hi') return `दिन ${r.hbnc_day}`;
+    if (lang === 'mr') return `दिवस ${r.hbnc_day}`;
+    if (lang === 'bn') return `দিন ${r.hbnc_day}`;
+    return `Day ${r.hbnc_day}`;
+  }
+  if (r.child_age_months != null) {
+    if (lang === 'hi') return `${r.child_age_months} माह`;
+    if (lang === 'mr') return `${r.child_age_months} महिने`;
+    if (lang === 'bn') return `${r.child_age_months} মাস`;
+    return `${r.child_age_months}m`;
+  }
+  return '';
+}
+
+export function dangerChipText(lang: Lang): string {
+  if (lang === 'hi') return 'ख़तरा';
+  if (lang === 'mr') return 'धोका';
+  if (lang === 'bn') return 'বিপদ';
+  return 'Danger';
+}
+
+export function nextLabelText(lang: Lang): string {
+  if (lang === 'hi') return 'अगली:';
+  if (lang === 'mr') return 'पुढची:';
+  if (lang === 'bn') return 'পরের:';
+  return 'Next:';
+}
+
 const MED_LABELS: Record<Lang, Record<string, string>> = {
   hi: {
     iron: 'आयरन की गोली',

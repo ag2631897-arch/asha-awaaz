@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Lang, VisitRecord } from '../core/types';
-import { COPY, formatShortDate, visitTypeShort } from '../app/i18n';
+import { COPY, dangerChipText, formatShortDate, formatStageShort, nextLabelText, visitTypeShort } from '../app/i18n';
 import { formatDueBadge, isCreatedToday, isDueToday, isOverdue } from '../core/schedule';
 import { MicButton, StatusBadge } from '../components/Common';
 import { AlertIcon, CheckIcon, SpeakerIcon } from '../components/Icons';
@@ -91,12 +91,7 @@ export function HomeScreen({
     .filter((r) => isOverdue(r, today) || isDueToday(r, today))
     .slice(0, 4);
 
-  const stageLabel = (r: VisitRecord): string => {
-    if (r.pregnancy_month != null) return lang === 'hi' ? `${r.pregnancy_month}वाँ माह` : `Mo ${r.pregnancy_month}`;
-    if (r.hbnc_day != null) return lang === 'hi' ? `दिन ${r.hbnc_day}` : `Day ${r.hbnc_day}`;
-    if (r.child_age_months != null) return lang === 'hi' ? `${r.child_age_months} माह` : `${r.child_age_months}m`;
-    return '';
-  };
+  const stageLabel = (r: VisitRecord): string => formatStageShort(r, lang);
 
   return (
     <div className="space-y-5 pb-6">
@@ -356,7 +351,7 @@ export function HomeScreen({
                   {r.danger_flags.length > 0 && (
                     <StatusBadge tone="danger">
                       <AlertIcon className="w-3.5 h-3.5" />
-                      {lang === 'hi' ? 'ख़तरा' : 'Danger'}
+                      {dangerChipText(lang)}
                     </StatusBadge>
                   )}
                 </div>
@@ -368,7 +363,7 @@ export function HomeScreen({
                   )}
                   {r.next_visit_date && (
                     <span>
-                      {lang === 'hi' ? 'अगली:' : 'Next:'} {formatShortDate(r.next_visit_date, lang)}
+                      {nextLabelText(lang)} {formatShortDate(r.next_visit_date, lang)}
                     </span>
                   )}
                   {r.sync_status === 'pending' && <StatusBadge tone="warn">{c.sync_pending}</StatusBadge>}
@@ -410,7 +405,14 @@ export function HomeScreen({
                       {r.patient_name ?? '—'} · {visitTypeShort(r.visit_type, lang)} {stageLabel(r)}
                     </div>
                     <div className="text-[14px] text-warntext">
-                      {lang === 'hi' ? 'तय तारीख़:' : 'Due:'} {formatShortDate(r.next_visit_date, lang)}
+                      {lang === 'hi'
+                        ? 'तय तारीख़:'
+                        : lang === 'mr'
+                          ? 'नियोजित तारीख:'
+                          : lang === 'bn'
+                            ? 'নির্ধারিত তারিখ:'
+                            : 'Due:'}{' '}
+                      {formatShortDate(r.next_visit_date, lang)}
                     </div>
                   </div>
                   {dueText && <StatusBadge tone="danger">{dueText}</StatusBadge>}

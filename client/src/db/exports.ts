@@ -19,6 +19,7 @@ export function recordsToRchAnmolCsv(records: VisitRecord[], patients: PatientPr
     'Service_Category',
     'Visit_Date',
     'ANC_Month',
+    'Special_Pregnancy',
     'HBNC_Day',
     'HBYC_Age_Months',
     'BP_Systolic',
@@ -50,6 +51,7 @@ export function recordsToRchAnmolCsv(records: VisitRecord[], patients: PatientPr
       r.visit_type ?? '',
       r.created_at.slice(0, 10),
       r.pregnancy_month ?? '',
+      r.special_pregnancy ?? '',
       r.hbnc_day ?? '',
       r.child_age_months ?? '',
       r.bp_systolic ?? '',
@@ -103,6 +105,7 @@ export function recordsToEkavachJson(records: VisitRecord[], patients: PatientPr
           date: r.created_at.slice(0, 10),
           program: r.visit_type,
           anc_month: r.pregnancy_month,
+          special_pregnancy: r.special_pregnancy ?? null,
           hbnc_day: r.hbnc_day,
           hbyc_age_months: r.child_age_months,
           vitals: {

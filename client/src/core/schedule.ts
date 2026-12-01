@@ -64,15 +64,37 @@ export function isDueToday(record: VisitRecord, today: string): boolean {
   return record.next_visit_date === today;
 }
 
+/** Convert an ISO timestamp (UTC or local) into local calendar YYYY-MM-DD so IST 00:00–05:29 matches todayISO(). */
+export function isoToLocalDate(iso: string): string {
+  if (!iso) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export function isCreatedToday(record: VisitRecord, today: string): boolean {
-  return record.created_at.slice(0, 10) === today;
+  return isoToLocalDate(record.created_at) === today;
 }
 
 export function formatDueBadge(record: VisitRecord, today: string, lang: Lang): string | null {
   const diff = overdueDays(record, today);
   if (diff == null) return null;
-  if (diff > 0) return lang === 'hi' ? `${diff} दिन देर` : `${diff}d overdue`;
-  if (diff === 0) return lang === 'hi' ? 'आज बाकी' : 'Due today';
+  if (diff > 0) {
+    if (lang === 'hi') return `${diff} दिन देर`;
+    if (lang === 'mr') return `${diff} दिवस उशीर`;
+    if (lang === 'bn') return `${diff} দিন দেরি`;
+    return `${diff}d overdue`;
+  }
+  if (diff === 0) {
+    if (lang === 'hi') return 'आज बाकी';
+    if (lang === 'mr') return 'आज बाकी';
+    if (lang === 'bn') return 'আজ বাকি';
+    return 'Due today';
+  }
   return null;
 }
 

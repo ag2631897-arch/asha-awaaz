@@ -86,7 +86,7 @@ Full documentation & printable pitch deck live in [`docs/`](./docs/):
 
 ## Testing & parser benchmark
 
-Run all **48 client unit tests**, **5 server tests**, and the **76-utterance** Pan-India, MoHFW MCP & code-mix benchmark:
+Run all **50 client unit tests**, **5 server tests**, and the **76-utterance** Pan-India, MoHFW MCP & code-mix benchmark:
 
 ```bash
 cd client && npm test && npm run benchmark

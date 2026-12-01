@@ -79,10 +79,18 @@ export interface BpTrendInfo {
 export function getPatientHistory(
   patient: PatientProfile,
   allVisits: VisitRecord[],
+  allPatients?: PatientProfile[],
 ): { visits: VisitRecord[]; latestBpTrend: BpTrendInfo | null } {
   const key = canonicalNameKey(patient.name);
+  const hasDuplicateName = allPatients
+    ? allPatients.filter((p) => p.status === 'active' && canonicalNameKey(p.name) === key).length >= 2
+    : false;
   const visits = allVisits
-    .filter((v) => v.patient_id === patient.id || (!v.patient_id && canonicalNameKey(v.patient_name) === key))
+    .filter(
+      (v) =>
+        v.patient_id === patient.id ||
+        (!v.patient_id && !hasDuplicateName && canonicalNameKey(v.patient_name) === key),
+    )
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   const bpVisits = visits.filter((v) => v.bp_systolic != null && v.bp_diastolic != null);
@@ -108,9 +116,10 @@ export function compareWithPreviousBp(
   allVisits: VisitRecord[],
   draftSys: number | null,
   draftDia: number | null,
+  allPatients?: PatientProfile[],
 ): BpTrendInfo | null {
   if (draftSys == null || draftDia == null) return null;
-  const { visits } = getPatientHistory(patient, allVisits);
+  const { visits } = getPatientHistory(patient, allVisits, allPatients);
   const prev = visits.find((v) => v.bp_systolic != null && v.bp_diastolic != null);
   if (!prev) return null;
   const deltaSys = draftSys - prev.bp_systolic!;

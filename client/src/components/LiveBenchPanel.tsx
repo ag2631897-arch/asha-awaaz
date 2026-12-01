@@ -3,7 +3,7 @@
 // with regional accents / background noise, measuring real WER %, field accuracy, and
 // end-to-end time (< 30 s target), then exports results as JSON for your pitch deck.
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '../core/types';
 import { computeWer } from '../core/wer';
 import { parseTranscript } from '../core/parser/extract';
@@ -84,12 +84,21 @@ export function LiveBenchPanel({
   const [speaker, setSpeaker] = useState('Volunteer 1');
   const [envLabel, setEnvLabel] = useState('Room + fan noise');
   const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [interim, setInterim] = useState('');
   const [manualHyp, setManualHyp] = useState('');
   const [runs, setRuns] = useState<TrialRun[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const recRef = useRef<RecognitionHandle | null>(null);
   const t0Ref = useRef<number>(0);
+
+  // Release microphone cleanly if user leaves Settings mid-trial
+  useEffect(() => {
+    return () => {
+      recRef.current?.abort();
+      recRef.current = null;
+    };
+  }, []);
 
   const prompt = PROMPTS[idx];
 
@@ -118,13 +127,14 @@ export function LiveBenchPanel({
   };
 
   const toggleMic = () => {
+    if (transcribing) return;
     if (recording) {
       recRef.current?.stop();
-      setRecording(false);
       return;
     }
     setErr(null);
     setInterim('');
+    setTranscribing(false);
     setRecording(true);
     t0Ref.current = performance.now();
     recRef.current = startSpeechAdapter({
@@ -134,17 +144,31 @@ export function LiveBenchPanel({
       continuous: true,
       silenceMs: 8000,
       trailingSilenceMs: 2200,
+      onActivity: (a) => {
+        if (a === 'transcribing') setTranscribing(true);
+      },
       onInterim: setInterim,
       onFinal: (text) => {
         setRecording(false);
+        setTranscribing(false);
         recordOutcome(text, (performance.now() - t0Ref.current) / 1000);
       },
       onSilence: () => {
         setRecording(false);
+        setTranscribing(false);
         setErr(lang === 'hi' ? 'कुछ सुनाई नहीं दिया' : 'No speech detected');
       },
       onError: (code) => {
         setRecording(false);
+        setTranscribing(false);
+        if (code === 'stt_busy') {
+          setErr(
+            lang === 'hi'
+              ? 'सर्वर STT व्यस्त था — अब ब्राउज़र माइक चालू है, फिर दबाकर बोलिए'
+              : 'Server STT was busy — switched to keyless Browser Mic. Tap again to speak.',
+          );
+          return;
+        }
         if (code === 'mic_silent') {
           setErr(lang === 'hi' ? 'माइक से कोई आवाज़ नहीं आई — माइक म्यूट/गलत माइक चुना है?' : 'Mic picked up no sound — muted or wrong mic selected?');
           return;
@@ -228,10 +252,11 @@ export function LiveBenchPanel({
       <BigButton
         variant={recording ? 'danger' : 'primary'}
         className="w-full"
+        disabled={transcribing}
         onClick={toggleMic}
       >
         {recording ? <StopIcon className="w-5 h-5" /> : <MicIcon className="w-5 h-5" />}
-        {recording ? 'Stop & Score WER' : 'Speak Reference Aloud'}
+        {transcribing ? '⏳ Transcribing & scoring…' : recording ? 'Stop & Score WER' : 'Speak Reference Aloud'}
       </BigButton>
 
       {interim && <div className="text-[14px] text-primary font-semibold">Live: “{interim}”</div>}

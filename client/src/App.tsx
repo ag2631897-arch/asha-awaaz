@@ -23,7 +23,7 @@ import {
   updatePatient,
   updateVisit,
 } from './db/repo';
-import { encryptSyncBundle, recordsToEkavachJson, recordsToRchAnmolCsv } from './db/exports';
+import { decryptSyncBundle, encryptSyncBundle, recordsToEkavachJson, recordsToRchAnmolCsv } from './db/exports';
 import { type RecognitionActivity, type RecognitionHandle } from './speech/recognition';
 import {
   isAnySpeechInputSupported,
@@ -88,6 +88,8 @@ export function App() {
   });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListeningSub, setIsListeningSub] = useState(false);
+  const [isTranscribingSub, setIsTranscribingSub] = useState(false);
+  const [subMicHint, setSubMicHint] = useState<string | null>(null);
   const [audioLevel, setAudioLevel] = useState(0);
   const [micStatus, setMicStatus] = useState<'starting' | 'on' | 'hearing' | 'quiet' | 'transcribing'>('starting');
   const [noisyRoom, setNoisyRoom] = useState(false);
@@ -336,6 +338,8 @@ export function App() {
       subRecRef.current?.abort();
       cancelSpeech();
       setIsSpeaking(false);
+      setSubMicHint(null);
+      setIsTranscribingSub(false);
       playChime('start');
       setIsListeningSub(true);
       const handle = startSpeechAdapter({
@@ -344,8 +348,13 @@ export function App() {
         bcp47,
         continuous: false,
         silenceMs: 7000,
+        onActivity: (a) => {
+          if (a === 'transcribing') setIsTranscribingSub(true);
+        },
         onFinal: (transcript) => {
           setIsListeningSub(false);
+          setIsTranscribingSub(false);
+          setSubMicHint(null);
           playChime('stop');
           if (mode === 'missing') {
             dispatch({ type: 'MISSING_ANSWER', transcript, today: todayISO() });
@@ -371,9 +380,18 @@ export function App() {
             dispatch({ type: 'CONFIRM_VOICE_RESPONSE', transcript, today: todayISO() });
           }
         },
-        onSilence: () => setIsListeningSub(false),
+        onSilence: () => {
+          setIsListeningSub(false);
+          setIsTranscribingSub(false);
+          if (!isAuto) setSubMicHint(COPY[lang].silence);
+        },
         onError: (code) => {
           setIsListeningSub(false);
+          setIsTranscribingSub(false);
+          if (code === 'stt_busy') setSubMicHint(COPY[lang].stt_busy);
+          else if (code === 'mic_denied') setSubMicHint(COPY[lang].mic_denied);
+          else if (code === 'mic_silent') setSubMicHint(COPY[lang].mic_silent);
+          else if (!isAuto) setSubMicHint(COPY[lang].network_err);
           if (isAuto && (code === 'mic_denied' || code === 'unsupported')) {
             autoVoiceRef.current = false;
           }
@@ -553,12 +571,14 @@ export function App() {
   }, [session, lang, selectedPatientId, patients]);
 
   useEffect(() => {
+    setSubMicHint(null);
     if (session.phase !== 'asking_missing' && session.phase !== 'awaiting_answer' && session.phase !== 'confirming') {
       subRecRef.current?.abort();
       subRecRef.current = null;
       setIsListeningSub(false);
+      setIsTranscribingSub(false);
     }
-  }, [session.phase]);
+  }, [session.phase, session.activeQuestion]);
 
   const handleStopListening = useCallback(() => {
     recHandleRef.current?.stop();
@@ -638,14 +658,25 @@ export function App() {
     [patients],
   );
 
-  const handleExportEncryptedBundle = useCallback(async () => {
-    const bundle = await encryptSyncBundle(records, patients, 'asha-awaaz-demo-sync-key');
-    downloadFile(
-      JSON.stringify(bundle, null, 2),
-      `asha-awaaz-encrypted-sync-${todayISO()}.json`,
-      'application/json;charset=utf-8',
-    );
-  }, [records, patients]);
+  const handleExportEncryptedBundle = useCallback(
+    async (passphrase: string): Promise<{ verified: boolean; count: number }> => {
+      const bundle = await encryptSyncBundle(records, patients, passphrase);
+      let verified = false;
+      try {
+        const dec = await decryptSyncBundle(bundle, passphrase);
+        verified = dec.visits.length === records.length && dec.patients.length === patients.length;
+      } catch {
+        verified = false;
+      }
+      downloadFile(
+        JSON.stringify(bundle, null, 2),
+        `asha-awaaz-encrypted-sync-${todayISO()}.json`,
+        'application/json;charset=utf-8',
+      );
+      return { verified, count: records.length };
+    },
+    [records, patients],
+  );
 
   const handleDeleteRecord = useCallback(async (id: string) => {
     await deleteVisit(id);
@@ -780,6 +811,8 @@ export function App() {
             listenSeconds={listenSeconds}
             isSpeaking={isSpeaking}
             isListeningSub={isListeningSub}
+            isTranscribingSub={isTranscribingSub}
+            subMicHint={subMicHint}
             hasHindiVoice={voiceStatus.hasHindiVoice}
             micSupported={micSupported}
             isOnline={isOnline}
