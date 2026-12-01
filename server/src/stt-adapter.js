@@ -66,7 +66,7 @@ export async function transcribeWithProvider(
     form.append('language', iso);
     form.append(
       'prompt',
-      'आशा विज़िट: सुनीता बेन, आशा देवी, चौथा महीना, सातवाँ महीना, बीपी 118 बाय 76, 150 बाय 95, आयरन, कैल्शियम की गोली दी, अगली विज़िट 15 तारीख, हाँ, नहीं, 140।',
+      'ASHA ANC HBNC HBYC BP Hb IFA TD BCG OPV MUAC सुनीता आशा कविता बेन दीदी पहला दूसरा तीसरा चौथा पाँचवाँ छठा सातवाँ आठवाँ नवाँ महीना तारीख आयरन कैल्शियम गोली टीका हरकत दूध नाभि हाँ नहीं।',
     );
   }
 
@@ -80,13 +80,18 @@ export async function transcribeWithProvider(
   if (!res.ok) {
     const err = new Error(`STT HTTP ${res.status}`);
     err.code = 'STT_HTTP_ERROR';
+    err.status = res.status;
     throw err;
   }
 
   const data = await res.json();
   const transcript = (data?.transcript ?? data?.text ?? '').trim();
   const confidence = typeof data?.confidence === 'number' ? data.confidence : 0.9;
-  if (!transcript || /^[.\s,!?\-।…]+$/.test(transcript)) {
+  const isSilenceHallucination =
+    /^(thanks?\s+for\s+watching|thank\s+you(\s+very\s+much)?|please\s+subscribe|subscribe|subtitles\s+by|amara\.org|धन्यवाद(\s+दोस्तों)?|चैनल\s+को\s+सब्सक्राइब|देखने\s+के\s+लिए\s+धन्यवाद)[.!।,\s]*$/i.test(
+      transcript,
+    );
+  if (!transcript || /^[.\s,!?\-।…]+$/.test(transcript) || isSilenceHallucination) {
     const err = new Error('Empty transcript');
     err.code = 'STT_EMPTY';
     throw err;

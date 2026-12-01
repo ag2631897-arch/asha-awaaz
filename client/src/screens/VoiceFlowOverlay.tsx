@@ -49,6 +49,8 @@ export function VoiceFlowOverlay({
   readbackText,
   audioLevel,
   micStatus = 'on',
+  noisyRoom = false,
+  listenSeconds = 0,
   isSpeaking,
   isListeningSub,
   hasHindiVoice,
@@ -70,7 +72,9 @@ export function VoiceFlowOverlay({
   state: SessionState;
   readbackText: string;
   audioLevel: number;
-  micStatus?: 'starting' | 'on' | 'hearing' | 'quiet';
+  micStatus?: 'starting' | 'on' | 'hearing' | 'quiet' | 'transcribing';
+  noisyRoom?: boolean;
+  listenSeconds?: number;
   isSpeaking: boolean;
   isListeningSub: boolean;
   hasHindiVoice: boolean;
@@ -91,30 +95,43 @@ export function VoiceFlowOverlay({
 
   if (state.phase === 'listening') {
     const bars = [0.45, 0.8, 1, 0.75, 0.45];
+    const isTranscribing = micStatus === 'transcribing';
+    const timerLabel = `0:${String(Math.min(59, Math.max(0, listenSeconds))).padStart(2, '0')}`;
     return (
-      <div className="space-y-5 py-6 flex flex-col items-center text-center">
-        <MicButton state="listening" onClick={onStopListening} label={c.stop_listening} size={128} />
-        <h2 className="text-[24px] font-bold text-ink">{c.listening}</h2>
+      <div className="space-y-4 py-5 flex flex-col items-center text-center">
+        <MicButton
+          state={isTranscribing ? 'disabled' : 'listening'}
+          onClick={onStopListening}
+          label={c.stop_listening}
+          size={124}
+        />
+        <h2 className="text-[24px] font-bold text-ink">
+          {isTranscribing ? c.processing : c.listening}
+        </h2>
 
-        {/* Live mic level visualizer (5 bars, gracefully flat when meter unavailable) */}
-        <div aria-hidden="true" className="h-9 flex items-center justify-center gap-2">
+        {/* Live mic level visualizer (5 bars with explicit px heights driven by real RMS above noise floor) */}
+        <div aria-hidden="true" className="h-10 flex items-center justify-center gap-2">
           {bars.map((weight, idx) => {
-            const pct = Math.max(18, Math.min(100, Math.round((0.18 + audioLevel * weight * 0.95) * 100)));
+            const px = isTranscribing
+              ? 14
+              : Math.max(8, Math.min(40, Math.round(8 + audioLevel * weight * 32)));
             return (
               <span
                 key={idx}
-                className="w-2 rounded-full bg-primary transition-[height] duration-75"
-                style={{ height: `${pct}%` }}
+                className={`w-2.5 rounded-full transition-[height] duration-75 ${
+                  isTranscribing ? 'bg-amber-500 animate-pulse' : 'bg-primary'
+                }`}
+                style={{ height: `${px}px` }}
               />
             );
           })}
         </div>
 
-        {/* Live mic status: tells the worker whether the mic is actually picking up her voice */}
+        {/* Live mic status + elapsed timer */}
         <p
           role="status"
           className={`text-[15px] font-semibold rounded-full px-4 py-1.5 ${
-            micStatus === 'quiet'
+            micStatus === 'quiet' || isTranscribing
               ? 'bg-warnbg text-warntext border border-amber-400'
               : micStatus === 'hearing'
                 ? 'bg-teal-50 text-primary border border-primary/40'
@@ -123,25 +140,53 @@ export function VoiceFlowOverlay({
         >
           {micStatus === 'starting'
             ? c.mic_starting
-            : micStatus === 'hearing'
-              ? c.mic_hearing
-              : micStatus === 'quiet'
-                ? c.mic_quiet_warn
-                : c.mic_on}
+            : isTranscribing
+              ? c.mic_transcribing
+              : micStatus === 'hearing'
+                ? `${c.mic_hearing} · ${timerLabel}`
+                : micStatus === 'quiet'
+                  ? c.mic_quiet_warn
+                  : `${c.mic_on} · ${timerLabel}`}
         </p>
+
+        {noisyRoom && !isTranscribing && (
+          <p className="w-full rounded-xl bg-warnbg text-warntext border border-amber-400 px-3 py-2 text-[14px] font-bold">
+            {c.mic_noisy_warn}
+          </p>
+        )}
 
         <div
           aria-live="polite"
-          className="w-full min-h-[110px] rounded-2xl bg-surface border-2 border-primary p-4 text-left text-[21px] font-semibold text-ink"
+          className="w-full min-h-[110px] rounded-2xl bg-surface border-2 border-primary p-4 text-left text-[21px] font-semibold text-ink flex flex-col justify-between gap-2"
         >
-          {state.interimText || <span className="text-muted font-normal">…</span>}
+          {state.interimText ? (
+            <div>
+              <span>{state.interimText}</span>
+              {isTranscribing && (
+                <span className="ml-2 inline-block text-[14px] font-bold text-amber-700 animate-pulse">
+                  ⏳
+                </span>
+              )}
+            </div>
+          ) : isTranscribing ? (
+            <span className="text-primary font-semibold text-[18px] animate-pulse">{c.mic_transcribing}</span>
+          ) : micStatus === 'hearing' ? (
+            <span className="text-primary/80 font-medium text-[17px]">{c.speech_box_hearing}</span>
+          ) : (
+            <span className="text-muted font-normal text-[17px]">{c.speech_box_placeholder}</span>
+          )}
         </div>
 
         <p className="text-[14px] text-muted">{c.listening_pause_tip}</p>
         <p className="text-[13px] text-muted">{c.offline_note}</p>
 
         <div className="w-full flex gap-3">
-          <BigButton variant="secondary" className="flex-1" onClick={onStopListening}>
+          <BigButton
+            variant="primary"
+            className="flex-1"
+            onClick={onStopListening}
+            disabled={isTranscribing}
+          >
             {c.stop_listening}
           </BigButton>
           <BigButton variant="ghost" className="flex-1" onClick={() => dispatch({ type: 'CANCEL' })}>

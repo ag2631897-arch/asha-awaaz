@@ -55,6 +55,170 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+export interface AdaptiveVadOptions {
+  continuous: boolean;
+  initialSilenceMs?: number;
+  trailingSilenceMs?: number;
+  maxSpeechMs?: number;
+  calibrationMs?: number;
+  startedAt?: number;
+}
+
+export interface AdaptiveVadSnapshot {
+  isForegroundSpeech: boolean;
+  heardVoice: boolean;
+  shouldStop: boolean;
+  stopReason: 'trailing_silence' | 'initial_timeout' | 'max_speech' | null;
+  level: number;
+  noiseFloor: number;
+  noisyRoom: boolean;
+}
+
+/**
+ * Adaptive noise-floor + relative-peak Voice Activity Detector.
+ * Calibrates to ambient room noise (fans, background chatter) so near-mic ASHA speech is
+ * captured reliably and recording auto-stops cleanly once she finishes—even when people
+ * keep talking in the background.
+ */
+export function createAdaptiveVad(opts: AdaptiveVadOptions) {
+  const startedAt = opts.startedAt ?? Date.now();
+  const initialSilenceMs = opts.initialSilenceMs ?? (opts.continuous ? 8000 : 6500);
+  const trailingSilenceMs = opts.trailingSilenceMs ?? (opts.continuous ? 2000 : 1200);
+  const maxSpeechMs = opts.maxSpeechMs ?? (opts.continuous ? 14000 : 5500);
+  const calibrationMs = opts.calibrationMs ?? 450;
+
+  let calibrating = true;
+  const calSamples: number[] = [];
+  let noiseFloor = 0.008;
+  let peakSpeechRms = 0;
+  let heardVoice = false;
+  let speechStartedAt = 0;
+  let lastVoiceAt = 0;
+  let activeStreak = 0;
+
+  return {
+    update(rms: number, now = Date.now()): AdaptiveVadSnapshot {
+      const clampedRms = Number.isFinite(rms) && rms > 0 ? rms : 0;
+
+      // Initial ambient calibration (~450 ms); exit early if speaker begins immediately
+      if (calibrating && !heardVoice) {
+        if (now - startedAt < calibrationMs) {
+          const earlySpeechJump =
+            calSamples.length >= 1 && clampedRms > Math.max(0.035, Math.min(...calSamples) * 2.5);
+          if (earlySpeechJump) {
+            noiseFloor = Math.max(0.002, Math.min(0.14, Math.min(...calSamples)));
+            calibrating = false;
+          } else if (calSamples.length === 0 && clampedRms > 0.085) {
+            // Very first sample is already strong close-mic speech; keep modest baseline
+            noiseFloor = 0.008;
+            calibrating = false;
+          } else {
+            calSamples.push(clampedRms);
+            const sorted = [...calSamples].sort((a, b) => a - b);
+            const lowerMedian = sorted[Math.floor(sorted.length * 0.4)] ?? clampedRms;
+            noiseFloor = Math.max(0.002, Math.min(0.14, lowerMedian));
+            return {
+              isForegroundSpeech: false,
+              heardVoice: false,
+              shouldStop: false,
+              stopReason: null,
+              level: 0.04,
+              noiseFloor,
+              noisyRoom: noiseFloor >= 0.016,
+            };
+          }
+        } else {
+          calibrating = false;
+        }
+      }
+
+      const noisyRoom = noiseFloor >= 0.016;
+      const startThresh = Math.max(0.014, noiseFloor * 1.9 + 0.008);
+      const keepThresh = Math.max(0.011, noiseFloor * 1.55 + 0.006, peakSpeechRms * 0.36);
+
+      if (!heardVoice) {
+        if (clampedRms >= startThresh) {
+          activeStreak++;
+          const neededTicks = noisyRoom ? 2 : 1;
+          if (activeStreak >= neededTicks) {
+            heardVoice = true;
+            speechStartedAt = now;
+            lastVoiceAt = now;
+            peakSpeechRms = Math.max(peakSpeechRms, clampedRms);
+          }
+        } else {
+          activeStreak = 0;
+          const alpha = clampedRms < noiseFloor ? 0.18 : 0.08;
+          noiseFloor = Math.max(0.002, Math.min(0.14, noiseFloor * (1 - alpha) + clampedRms * alpha));
+        }
+      } else {
+        if (clampedRms >= keepThresh) {
+          activeStreak++;
+          // In noisy rooms, require 2 consecutive ticks (~200 ms) after a pause so brief
+          // background clatter/chatter spikes don't reset the trailing-silence timer.
+          const inPause = now - lastVoiceAt > 350;
+          if (!inPause || !noisyRoom || activeStreak >= 2) {
+            lastVoiceAt = now;
+            if (clampedRms > peakSpeechRms) {
+              peakSpeechRms = peakSpeechRms * 0.4 + clampedRms * 0.6;
+            } else {
+              peakSpeechRms = Math.max(clampedRms, peakSpeechRms * 0.994);
+            }
+          }
+        } else {
+          activeStreak = 0;
+          peakSpeechRms *= 0.996;
+          if (clampedRms < keepThresh * 0.85) {
+            const alpha = clampedRms < noiseFloor ? 0.12 : 0.05;
+            noiseFloor = Math.max(0.002, Math.min(0.14, noiseFloor * (1 - alpha) + clampedRms * alpha));
+          }
+        }
+      }
+
+      const effectiveTrailing = noisyRoom ? Math.min(trailingSilenceMs, 1700) : trailingSilenceMs;
+      let shouldStop = false;
+      let stopReason: AdaptiveVadSnapshot['stopReason'] = null;
+      if (heardVoice && now - lastVoiceAt >= effectiveTrailing) {
+        shouldStop = true;
+        stopReason = 'trailing_silence';
+      } else if (heardVoice && now - speechStartedAt >= maxSpeechMs) {
+        shouldStop = true;
+        stopReason = 'max_speech';
+      } else if (!heardVoice && now - startedAt >= initialSilenceMs) {
+        shouldStop = true;
+        stopReason = 'initial_timeout';
+      }
+
+      const aboveFloor = Math.max(0, clampedRms - noiseFloor * 1.05);
+      const denom = Math.max(0.05, (peakSpeechRms || startThresh * 2) - noiseFloor);
+      const level = Math.min(1, aboveFloor / denom);
+
+      return {
+        isForegroundSpeech: heardVoice && now - lastVoiceAt <= 250,
+        heardVoice,
+        shouldStop,
+        stopReason,
+        level,
+        noiseFloor,
+        noisyRoom: noiseFloor >= 0.016,
+      };
+    },
+  };
+}
+
+function requestMicStream(): Promise<MediaStream> {
+  return navigator.mediaDevices
+    .getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1,
+      },
+    })
+    .catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
+}
+
 function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   if (!isMediaRecorderSupported()) {
     opts.onError('unsupported');
@@ -69,6 +233,16 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   let vadTimer: ReturnType<typeof setInterval> | null = null;
   const chunks: BlobPart[] = [];
   let maxTimer: ReturnType<typeof setTimeout> | null = null;
+  let interimAbort: AbortController | null = null;
+  let interimInFlight = false;
+  let interimDisabled = false;
+  let interimCount = 0;
+  let lastInterimAt = 0;
+  let lastInterimChunks = 0;
+  let lastInterimTranscript = '';
+  let firstVoiceAt = 0;
+  let lastSpeechAt = 0;
+  let lastNoisyFlag = false;
 
   const cleanup = () => {
     if (maxTimer) {
@@ -79,15 +253,22 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       clearInterval(vadTimer);
       vadTimer = null;
     }
+    interimAbort?.abort();
+    interimAbort = null;
     vadCtx?.close().catch(() => {});
     vadCtx = null;
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
+    opts.onLevel?.(0);
   };
 
   const stopRecording = () => {
     if (stopped || aborted) return;
     stopped = true;
+    interimAbort?.abort();
+    interimAbort = null;
+    opts.onActivity?.('transcribing');
+    opts.onLevel?.(0);
     if (recorder && recorder.state === 'recording') {
       try {
         recorder.stop();
@@ -97,8 +278,7 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
     }
   };
 
-  navigator.mediaDevices
-    .getUserMedia({ audio: true })
+  requestMicStream()
     .then((s) => {
       if (aborted) {
         s.getTracks().forEach((t) => t.stop());
@@ -120,29 +300,102 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
       recorder.onstop = async () => {
         cleanup();
         if (aborted) return;
-        const finalMime = recorder?.mimeType || 'audio/webm';
+        const finalMime = recorder?.mimeType || mime || 'audio/webm';
         const blob = new Blob(chunks, { type: finalMime });
         if (blob.size < 400) {
           opts.onSilence();
           return;
         }
-        opts.onInterim?.('…');
+        opts.onActivity?.('transcribing');
         try {
           const b64 = await blobToBase64(blob);
           const res = await requestServerTranscribe(b64, finalMime, opts.bcp47);
           if (aborted) return;
-          if (res.ok) opts.onFinal(res.transcript, res.confidence);
-          else opts.onError('network_error');
+          if (res.ok) {
+            opts.onActivity?.('ended');
+            opts.onFinal(res.transcript, res.confidence);
+          } else if (lastInterimTranscript) {
+            opts.onActivity?.('ended');
+            opts.onFinal(lastInterimTranscript, 0.8);
+          } else if (res.error === 'EMPTY') {
+            opts.onActivity?.('ended');
+            opts.onSilence();
+          } else {
+            opts.onActivity?.('ended');
+            opts.onError('network_error');
+          }
         } catch {
-          if (!aborted) opts.onError('network_error');
+          if (aborted) return;
+          if (lastInterimTranscript) {
+            opts.onActivity?.('ended');
+            opts.onFinal(lastInterimTranscript, 0.8);
+          } else {
+            opts.onActivity?.('ended');
+            opts.onError('network_error');
+          }
         }
+      };
+
+      const maybeTriggerLiveCaption = (now: number) => {
+        if (
+          !opts.continuous ||
+          stopped ||
+          aborted ||
+          interimDisabled ||
+          interimInFlight ||
+          interimCount >= 4 ||
+          chunks.length < 5 ||
+          chunks.length <= lastInterimChunks
+        ) {
+          return;
+        }
+        const dueFirst = lastInterimAt === 0 && firstVoiceAt > 0 && now - firstVoiceAt >= 1500;
+        const dueNext = lastInterimAt > 0 && now - lastInterimAt >= 2600 && lastSpeechAt > lastInterimAt;
+        if (!dueFirst && !dueNext) return;
+
+        const snapMime = recorder?.mimeType || mime || 'audio/webm';
+        const snapBlob = new Blob(chunks.slice(), { type: snapMime });
+        if (snapBlob.size < 2800) return;
+
+        interimInFlight = true;
+        interimCount++;
+        lastInterimAt = now;
+        lastInterimChunks = chunks.length;
+        const ctrl = new AbortController();
+        interimAbort = ctrl;
+
+        blobToBase64(snapBlob)
+          .then((b64) => {
+            if (stopped || aborted || ctrl.signal.aborted) return null;
+            return requestServerTranscribe(b64, snapMime, opts.bcp47, {
+              signal: ctrl.signal,
+              timeoutMs: 5500,
+            });
+          })
+          .then((res) => {
+            if (!res || stopped || aborted) return;
+            if (res.ok && res.transcript.trim()) {
+              lastInterimTranscript = res.transcript.trim();
+              opts.onInterim?.(lastInterimTranscript);
+              opts.onActivity?.('speech');
+            } else if (!res.ok && res.error === 'RATE_LIMITED') {
+              interimDisabled = true;
+            }
+          })
+          .catch(() => {
+            // Silently ignore preview errors; final submit handles full clip
+          })
+          .finally(() => {
+            interimInFlight = false;
+            if (interimAbort === ctrl) interimAbort = null;
+          });
       };
 
       recorder.start(250);
       opts.onActivity?.('audio');
 
-      // Lightweight RMS silence detector on the SAME MediaStream (zero mic conflict):
-      // auto-submits hands-free once the worker finishes speaking and pauses.
+      // Adaptive noise-floor + relative-peak VAD on the SAME MediaStream (zero mic conflict):
+      // auto-submits hands-free once the worker finishes speaking, even in a noisy room.
       try {
         const Ctx =
           window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -154,11 +407,12 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
           analyser.fftSize = 256;
           src.connect(analyser);
           const buf = new Uint8Array(analyser.frequencyBinCount);
-          const startedAt = Date.now();
-          let heardVoice = false;
-          let lastVoiceAt = 0;
-          const initialMs = opts.silenceMs ?? 8000;
-          const trailingMs = opts.continuous ? (opts.trailingSilenceMs ?? 2400) : 1400;
+          const vad = createAdaptiveVad({
+            continuous: Boolean(opts.continuous),
+            initialSilenceMs: opts.silenceMs ?? (opts.continuous ? 8000 : 6500),
+            trailingSilenceMs: opts.continuous ? (opts.trailingSilenceMs ?? 2000) : 1200,
+            maxSpeechMs: opts.continuous ? 14000 : 5500,
+          });
 
           vadTimer = setInterval(() => {
             if (stopped || aborted) return;
@@ -170,29 +424,46 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             }
             const rms = Math.sqrt(sum / buf.length);
             const now = Date.now();
-            if (rms > 0.008) {
-              heardVoice = true;
-              lastVoiceAt = now;
-              opts.onActivity?.('sound');
+            const snap = vad.update(rms, now);
+
+            opts.onLevel?.(snap.level);
+            if (snap.noisyRoom !== lastNoisyFlag) {
+              lastNoisyFlag = snap.noisyRoom;
+              opts.onNoisyEnvironment?.(snap.noisyRoom);
+            }
+
+            if (snap.isForegroundSpeech) {
+              if (!firstVoiceAt) firstVoiceAt = now;
+              lastSpeechAt = now;
+              opts.onActivity?.(lastInterimTranscript ? 'speech' : 'sound');
             } else {
               opts.onActivity?.('audio');
-              if (heardVoice && now - lastVoiceAt >= trailingMs) {
-                stopRecording();
-              } else if (!heardVoice && now - startedAt >= initialMs) {
-                // Always send the recorded audio to Whisper rather than silently discarding soft speech
-                stopRecording();
-              }
             }
-          }, 120);
+
+            if (snap.heardVoice) {
+              maybeTriggerLiveCaption(now);
+            }
+
+            if (snap.shouldStop) {
+              stopRecording();
+            }
+          }, 100);
         } else {
           opts.onActivity?.('sound');
+          firstVoiceAt = Date.now();
+          vadTimer = setInterval(() => {
+            if (stopped || aborted) return;
+            const now = Date.now();
+            lastSpeechAt = now;
+            maybeTriggerLiveCaption(now);
+          }, 500);
         }
       } catch {
         opts.onActivity?.('sound');
       }
 
-      // Guard max clip length (25 s for visit note, 8 s for short replies)
-      const capMs = opts.continuous ? 25000 : 8000;
+      // Guard hard max clip length (16 s for visit note, 6.5 s for short replies)
+      const capMs = opts.continuous ? 16000 : 6500;
       maxTimer = setTimeout(() => {
         stopRecording();
       }, capMs);
@@ -215,6 +486,8 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
     },
     abort: () => {
       aborted = true;
+      interimAbort?.abort();
+      interimAbort = null;
       if (recorder && recorder.state === 'recording') {
         try {
           recorder.stop();

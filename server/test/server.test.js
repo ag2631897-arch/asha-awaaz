@@ -92,6 +92,33 @@ test('POST /api/transcribe returns 501 STT_KEY_NOT_SET when keyless, and 200 wit
   } finally {
     wired.server.close();
   }
+
+  // Silence / hallucination returns 200 empty instead of 502 error
+  const emptyMockFetch = async () => ({
+    ok: true,
+    json: async () => ({ text: 'Thank you.' }),
+  });
+  const emptySrv = await startServer({
+    env: { ...env, STT_PROVIDER: 'whisper' },
+    fetchFn: emptyMockFetch,
+  });
+  try {
+    const res = await fetch(`${emptySrv.base}/api/transcribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        audio_base64: Buffer.from('fake-webm-audio-bytes-for-testing-1234567890').toString('base64'),
+        mime_type: 'audio/webm',
+        language_code: 'hi-IN',
+      }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.empty, true);
+    assert.equal(body.transcript, '');
+  } finally {
+    emptySrv.server.close();
+  }
 });
 
 test('POST /api/extract returns 501 LLM_KEY_NOT_SET when keyless (TC-09)', async () => {

@@ -66,16 +66,23 @@ export async function requestLlmExtract(
 
 export type TranscribeResponse =
   | { ok: true; transcript: string; confidence: number; provider: string; residency: string }
-  | { ok: false; error: 'STT_KEY_NOT_SET' | 'OFFLINE' | 'FAILED' };
+  | { ok: false; error: 'STT_KEY_NOT_SET' | 'OFFLINE' | 'EMPTY' | 'RATE_LIMITED' | 'FAILED' };
 
 export async function requestServerTranscribe(
   audioBase64: string,
   mimeType: string,
   languageCode: 'hi-IN' | 'mr-IN' | 'bn-IN' | 'en-IN',
+  options?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<TranscribeResponse> {
+  const ctrl = new AbortController();
+  const timeoutMs = options?.timeoutMs ?? 16000;
+  const onParentAbort = () => ctrl.abort();
+  if (options?.signal) {
+    if (options.signal.aborted) return { ok: false, error: 'FAILED' };
+    options.signal.addEventListener('abort', onParentAbort, { once: true });
+  }
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 16000);
     const res = await fetch('/api/transcribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -86,24 +93,29 @@ export async function requestServerTranscribe(
       }),
       signal: ctrl.signal,
     });
-    clearTimeout(t);
     if (res.status === 501) return { ok: false, error: 'STT_KEY_NOT_SET' };
+    if (res.status === 429) return { ok: false, error: 'RATE_LIMITED' };
     if (!res.ok) return { ok: false, error: 'FAILED' };
     const data = (await res.json()) as {
       transcript?: string;
       confidence?: number;
+      empty?: boolean;
       provider?: string;
       residency?: string;
     };
-    if (!data.transcript) return { ok: false, error: 'FAILED' };
+    const transcript = (data.transcript ?? '').trim();
+    if (data.empty || !transcript) return { ok: false, error: 'EMPTY' };
     return {
       ok: true,
-      transcript: data.transcript,
+      transcript,
       confidence: typeof data.confidence === 'number' ? data.confidence : 0.9,
       provider: data.provider ?? 'server-stt',
       residency: data.residency ?? 'india',
     };
   } catch {
     return { ok: false, error: 'OFFLINE' };
+  } finally {
+    clearTimeout(t);
+    options?.signal?.removeEventListener('abort', onParentAbort);
   }
 }

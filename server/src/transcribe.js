@@ -5,7 +5,7 @@
 
 import { z } from 'zod';
 import { createRateLimiter } from './extract.js';
-import { isSttConfigured, transcribeWithProvider } from './stt-adapter.js';
+import { getSttConfig, isSttConfigured, transcribeWithProvider } from './stt-adapter.js';
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // 4 MB (~2 min webm audio)
 const ALLOWED_MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|x-m4a)(;.*)?$/i;
@@ -16,7 +16,7 @@ const TranscribeSchema = z.object({
   language_code: z.enum(['hi-IN', 'mr-IN', 'bn-IN', 'en-IN']).optional().default('hi-IN'),
 });
 
-export function createTranscribeHandler({ env = process.env, fetchFn = fetch, maxPerWindow = 20 } = {}) {
+export function createTranscribeHandler({ env = process.env, fetchFn = fetch, maxPerWindow = 60 } = {}) {
   const allow = createRateLimiter(maxPerWindow);
 
   return async function transcribeHandler(req, res) {
@@ -50,7 +50,20 @@ export function createTranscribeHandler({ env = process.env, fetchFn = fetch, ma
         fetchFn,
       );
       return res.status(200).json(result);
-    } catch {
+    } catch (err) {
+      if (err && err.code === 'STT_EMPTY') {
+        const cfg = getSttConfig(env);
+        return res.status(200).json({
+          transcript: '',
+          confidence: 0,
+          empty: true,
+          provider: cfg.provider,
+          residency: cfg.residency,
+        });
+      }
+      if (err && err.status === 429) {
+        return res.status(429).json({ error: 'RATE_LIMITED' });
+      }
       // Never log audio or transcript
       return res.status(502).json({ error: 'STT_PROVIDER_ERROR' });
     }

@@ -69,6 +69,10 @@ export interface Copy {
   mic_on: string;
   mic_hearing: string;
   mic_quiet_warn: string;
+  mic_transcribing: string;
+  mic_noisy_warn: string;
+  speech_box_placeholder: string;
+  speech_box_hearing: string;
   missing_placeholder: string;
   uncertain_badge: string;
   fallback_title: string;
@@ -164,7 +168,7 @@ const HI_COPY: Copy = {
     sample_phrases_btn: 'नमूना वाक्य आज़माएँ',
     speak_reminders: 'बाकी विज़िट सुनें',
     listening: 'बोलिए, हम सुन रहे हैं',
-    stop_listening: 'रुकें',
+    stop_listening: '✓ बोल दिया — रोकें',
     processing: 'समझ रहे हैं…',
     silence: 'कुछ सुनाई नहीं दिया। बोलिए।',
     low_conf: 'आवाज़ साफ़ नहीं आई, दोबारा बोलिए',
@@ -189,7 +193,7 @@ const HI_COPY: Copy = {
     incentive_title: 'HBNC / HBYC प्रोत्साहन प्रगति',
     incentive_note: 'NHM प्रोत्साहन 6 HBNC या 5 HBYC विज़िट पर आधारित हैं (डेमो ट्रैकिंग)।',
     add_optional: '+ जोड़ें:',
-    listening_pause_tip: 'बोलते समय थोड़ा रुक सकते हैं — 2.5 सेकंड बाद अपने-आप समझेगा',
+    listening_pause_tip: 'बोलने के ~2 सेकंड बाद अपने-आप रुकेगा — शोर में बोलकर तुरंत "बोल दिया — रोकें" दबाएँ',
     tap_to_correct: 'बदलने के लिए किसी भी पंक्ति पर दबाएँ',
     speak_one_change: 'एक चीज़ बदलने के लिए बोलिए (जैसे "नहीं, 140")',
     listening_confirm: '"हाँ", "नहीं" या सुधार बोलिए…',
@@ -214,6 +218,10 @@ const HI_COPY: Copy = {
   mic_on: '🎤 माइक चालू है — अब बोलिए',
   mic_hearing: '🟢 आवाज़ आ रही है…',
   mic_quiet_warn: '⚠️ माइक से आवाज़ नहीं आ रही — माइक म्यूट या गलत माइक चुना हो सकता है',
+  mic_transcribing: '⏳ आवाज़ समझ रहे हैं…',
+  mic_noisy_warn: '🔊 शोर ज़्यादा है — बोलने के बाद तुरंत नीचे "बोल दिया — रोकें" दबाएँ',
+  speech_box_placeholder: 'बोलना शुरू करें — बोलते ही शब्द यहाँ दिखेंगे…',
+  speech_box_hearing: '🎙️ आपकी आवाज़ सुन रहे हैं — शब्द यहाँ आ रहे हैं…',
     missing_placeholder: '— बताइए —',
     uncertain_badge: 'जाँचें',
     fallback_title: 'बटन से जानकारी भरें',
@@ -299,7 +307,7 @@ const EN_COPY: Copy = {
     sample_phrases_btn: 'Try sample phrases',
     speak_reminders: 'Hear due reminders',
     listening: 'Speak, we are listening',
-    stop_listening: 'Stop',
+    stop_listening: '✓ Done Speaking',
     processing: 'Understanding…',
     silence: "Didn't hear anything. Please speak.",
     low_conf: "Couldn't hear clearly, please repeat",
@@ -324,7 +332,7 @@ const EN_COPY: Copy = {
     incentive_title: 'HBNC / HBYC Incentive Progress',
     incentive_note: 'NHM incentives rely on completing 6 HBNC or 5 HBYC visits (demo tracker).',
     add_optional: '+ Add:',
-    listening_pause_tip: 'Brief pauses are OK — submits automatically after 2.5 s of silence',
+    listening_pause_tip: 'Auto-submits ~2 s after you finish — in a noisy room, tap "Done Speaking" right away',
     tap_to_correct: 'Tap any row to correct that field',
     speak_one_change: 'Speak to fix one field (e.g. "nahin, 140")',
     listening_confirm: 'Say "haan", "nahin", or a correction…',
@@ -349,6 +357,10 @@ const EN_COPY: Copy = {
   mic_on: '🎤 Mic is on — speak now',
   mic_hearing: '🟢 Hearing you…',
   mic_quiet_warn: '⚠️ No sound from the mic — it may be muted or the wrong mic is selected',
+  mic_transcribing: '⏳ Transcribing your voice…',
+  mic_noisy_warn: '🔊 Background noise detected — tap "Done Speaking" right after talking',
+  speech_box_placeholder: 'Start speaking — words will appear here as you speak…',
+  speech_box_hearing: '🎙️ Hearing your voice — live words coming in…',
     missing_placeholder: '— please tell —',
     uncertain_badge: 'Check',
     fallback_title: 'Enter details with large buttons',
@@ -435,8 +447,13 @@ const MR_COPY: Copy = {
   sample_phrases_btn: 'नमुना वाक्ये वापरा',
   speak_reminders: 'बाकी भेटी ऐका',
   listening: 'बोला, आम्ही ऐकत आहोत',
-  stop_listening: 'थांबा',
+  stop_listening: '✓ बोलून झाले — थांबा',
   processing: 'समजून घेत आहोत…',
+  listening_pause_tip: 'बोलल्यानंतर ~2 सेकंदांत आपोआप थांबेल — गोंगाटात बोलून लगेच "बोलून झाले" दाबा',
+  mic_transcribing: '⏳ आवाज समजून घेत आहोत…',
+  mic_noisy_warn: '🔊 गोंगाट जास्त आहे — बोलल्यानंतर लगेच "बोलून झाले" दाबा',
+  speech_box_placeholder: 'बोलायला सुरुवात करा — बोलताना शब्द येथे दिसतील…',
+  speech_box_hearing: '🎙️ तुमचा आवाज ऐकत आहोत — शब्द येथे येत आहेत…',
   silence: 'काही ऐकू आले नाही. पुन्हा बोला.',
   low_conf: 'आवाज स्पष्ट आला नाही, पुन्हा बोला',
   nothing_parsed: 'समजले नाही, पुन्हा बोला',
@@ -491,8 +508,13 @@ const BN_COPY: Copy = {
   sample_phrases_btn: 'নমুনা বাক্য ব্যবহার করুন',
   speak_reminders: 'বাকি ভিজিট শুনুন',
   listening: 'বলুন, আমরা শুনছি',
-  stop_listening: 'থামুন',
+  stop_listening: '✓ বলা শেষ — থামুন',
   processing: 'বোঝা হচ্ছে…',
+  listening_pause_tip: 'বলার ~২ সেকেন্ড পর আপনা-আপনি থামবে — কোলাহলে বলা শেষে "বলা শেষ" টিপুন',
+  mic_transcribing: '⏳ আপনার কথা বোঝা হচ্ছে…',
+  mic_noisy_warn: '🔊 আশেপাশে শব্দ বেশি — বলা শেষে নিচে "বলা শেষ" টিপুন',
+  speech_box_placeholder: 'কথা বলুন — বলার সাথে সাথে শব্দ এখানে দেখাবে…',
+  speech_box_hearing: '🎙️ আপনার কথা শোনা হচ্ছে — শব্দ এখানে আসছে…',
   silence: 'কিছু শোনা যায়নি। আবার বলুন।',
   low_conf: 'আওয়াজ পরিষ্কার নয়, আবার বলুন',
   nothing_parsed: 'বোঝা যায়নি, আবার বলুন',

@@ -89,7 +89,9 @@ export function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListeningSub, setIsListeningSub] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
-  const [micStatus, setMicStatus] = useState<'starting' | 'on' | 'hearing' | 'quiet'>('starting');
+  const [micStatus, setMicStatus] = useState<'starting' | 'on' | 'hearing' | 'quiet' | 'transcribing'>('starting');
+  const [noisyRoom, setNoisyRoom] = useState(false);
+  const [listenSeconds, setListenSeconds] = useState(0);
   const [syncToast, setSyncToast] = useState<string | null>(null);
 
   const [session, dispatch] = useReducer(sessionReducer, undefined, initialSessionState);
@@ -208,24 +210,41 @@ export function App() {
       recHandleRef.current?.abort();
       recHandleRef.current = null;
       setAudioLevel(0);
+      setNoisyRoom(false);
+      setListenSeconds(0);
       return;
     }
 
     cancelSpeech();
     playChime('start');
-    // Visual level is driven by the recogniser's own audio/sound/speech events.
-    // (A parallel getUserMedia meter stole the mic from SpeechRecognition on Android.)
+    // In Server STT mode, real Web Audio RMS feeds onLevel directly (zero mic conflict).
+    // In Web Speech mode, the engine's audio/sound/speech events drive a gentle visual pulse.
     let activity: RecognitionActivity = 'starting';
+    let hasRealLevel = false;
+    let heardAnyVoice = false;
     let quietSince = 0;
+    const listenStartedAt = Date.now();
     setMicStatus('starting');
+    setNoisyRoom(false);
+    setListenSeconds(0);
+
     const pulse = setInterval(() => {
-      if (activity === 'sound' || activity === 'speech') {
-        setAudioLevel(0.35 + Math.random() * 0.6);
-      } else if (activity === 'audio') {
-        setAudioLevel(0.03 + Math.random() * 0.05);
-        if (quietSince && Date.now() - quietSince > 4000) setMicStatus('quiet');
-      } else {
+      if (activity === 'transcribing') {
         setAudioLevel(0);
+        return;
+      }
+      setListenSeconds(Math.floor((Date.now() - listenStartedAt) / 1000));
+      if (!hasRealLevel) {
+        if (activity === 'sound' || activity === 'speech') {
+          setAudioLevel(0.35 + Math.random() * 0.6);
+        } else if (activity === 'audio') {
+          setAudioLevel(0.05 + Math.random() * 0.06);
+        } else {
+          setAudioLevel(0);
+        }
+      }
+      if (activity === 'audio' && !heardAnyVoice && quietSince && Date.now() - quietSince > 4500) {
+        setMicStatus('quiet');
       }
     }, 140);
     let meterStopped = false;
@@ -242,15 +261,24 @@ export function App() {
       bcp47,
       continuous: true,
       silenceMs: 8000,
-      trailingSilenceMs: 2500,
+      trailingSilenceMs: 2000,
+      onLevel: (lvl) => {
+        hasRealLevel = true;
+        if (activity !== 'transcribing') setAudioLevel(lvl);
+      },
+      onNoisyEnvironment: (noisy) => setNoisyRoom(noisy),
       onActivity: (a) => {
         activity = a;
-        if (a === 'audio') {
+        if (a === 'transcribing') {
+          setMicStatus('transcribing');
+          setAudioLevel(0);
+        } else if (a === 'audio') {
           if (!quietSince) quietSince = Date.now();
-          setMicStatus((prev) => (prev === 'hearing' || prev === 'quiet' ? prev : 'on'));
+          setMicStatus((prev) => (prev === 'transcribing' || prev === 'quiet' ? prev : 'on'));
         } else if (a === 'sound' || a === 'speech') {
           quietSince = 0;
-          setMicStatus('hearing');
+          heardAnyVoice = true;
+          setMicStatus((prev) => (prev === 'transcribing' ? prev : 'hearing'));
         }
       },
       onInterim: (text) => dispatch({ type: 'INTERIM_RESULT', text }),
@@ -741,6 +769,8 @@ export function App() {
             readbackText={readbackText}
             audioLevel={audioLevel}
             micStatus={micStatus}
+            noisyRoom={noisyRoom}
+            listenSeconds={listenSeconds}
             isSpeaking={isSpeaking}
             isListeningSub={isListeningSub}
             hasHindiVoice={voiceStatus.hasHindiVoice}

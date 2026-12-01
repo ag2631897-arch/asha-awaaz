@@ -64,7 +64,7 @@ export interface RecognitionHandle {
 export type RecognitionErrorCode = 'mic_denied' | 'unsupported' | 'network_error' | 'mic_silent';
 
 /** Live microphone/engine state for UI feedback. */
-export type RecognitionActivity = 'starting' | 'audio' | 'sound' | 'speech' | 'ended';
+export type RecognitionActivity = 'starting' | 'audio' | 'sound' | 'speech' | 'transcribing' | 'ended';
 
 export interface RecognitionCallbacks {
   lang?: string;
@@ -76,6 +76,10 @@ export interface RecognitionCallbacks {
   trailingSilenceMs?: number;
   onInterim?: (text: string) => void;
   onActivity?: (activity: RecognitionActivity) => void;
+  /** Real-time normalized voice level above ambient noise floor (0..1) when audio RMS is available. */
+  onLevel?: (level: number) => void;
+  /** Notifies UI when elevated background chatter/fan noise is detected. */
+  onNoisyEnvironment?: (noisy: boolean) => void;
   onFinal: (transcript: string, confidence: number | null) => void;
   onSilence: () => void;
   onError: (code: RecognitionErrorCode) => void;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createAdaptiveVad } from '../src/speech/adapter';
 import { mergeTranscriptChunks, startRecognition, type RecognitionErrorCode } from '../src/speech/recognition';
 
 /** Minimal fake of the browser SpeechRecognition engine. */
@@ -116,5 +117,119 @@ describe('Speech recognition reliability', () => {
     };
     handle.stop();
     expect(out.final).toBe('Sunita ben saatvaan mahina');
+  });
+});
+
+describe('Adaptive noise-floor VAD (noisy-room end-of-speech)', () => {
+  it('detects speech and auto-stops after trailing silence in a quiet room', () => {
+    const vad = createAdaptiveVad({
+      continuous: true,
+      startedAt: 0,
+      trailingSilenceMs: 2000,
+      calibrationMs: 400,
+    });
+    // Calibrate in quiet room
+    for (let t = 100; t <= 400; t += 100) {
+      const s = vad.update(0.003, t);
+      expect(s.heardVoice).toBe(false);
+      expect(s.noisyRoom).toBe(false);
+    }
+    // ASHA speaks for 2 seconds
+    let peakLevel = 0;
+    for (let t = 500; t <= 2500; t += 100) {
+      const s = vad.update(0.065, t);
+      expect(s.heardVoice).toBe(true);
+      expect(s.shouldStop).toBe(false);
+      peakLevel = Math.max(peakLevel, s.level);
+    }
+    expect(peakLevel).toBeGreaterThan(0.6);
+
+    // Silence resumes -> auto-stops cleanly at 2000 ms after last voice (t=4500)
+    let stoppedAt = 0;
+    let reason: string | null = null;
+    for (let t = 2600; t <= 5000; t += 100) {
+      const s = vad.update(0.003, t);
+      if (s.shouldStop) {
+        stoppedAt = t;
+        reason = s.stopReason;
+        break;
+      }
+    }
+    expect(reason).toBe('trailing_silence');
+    expect(stoppedAt).toBe(4500);
+  });
+
+  it('auto-stops cleanly in a noisy room even when background people keep talking', () => {
+    const vad = createAdaptiveVad({
+      continuous: true,
+      startedAt: 0,
+      trailingSilenceMs: 2000,
+      calibrationMs: 400,
+    });
+    // Calibrate with noisy background crowd chatter (~0.04 RMS, well above old 0.008 threshold!)
+    for (let t = 100; t <= 500; t += 100) {
+      const s = vad.update(0.04, t);
+      expect(s.heardVoice).toBe(false);
+    }
+    // Continued background chatter at 0.045–0.055 should not false-trigger
+    for (let t = 600; t <= 1000; t += 100) {
+      const s = vad.update(0.05, t);
+      expect(s.noisyRoom).toBe(true);
+      expect(s.heardVoice).toBe(false);
+    }
+    // Near-mic ASHA speaks clearly at 0.16 RMS for 2.5 seconds
+    for (let t = 1100; t <= 3500; t += 100) {
+      const s = vad.update(0.16, t);
+      if (t >= 1200) expect(s.heardVoice).toBe(true);
+      expect(s.shouldStop).toBe(false);
+    }
+    // ASHA stops, while people in the room KEEP talking at 0.04–0.055 + one brief 1-tick 0.08 clatter
+    let stoppedAt = 0;
+    let reason: string | null = null;
+    for (let t = 3600; t <= 6000; t += 100) {
+      const bg = t === 4200 ? 0.08 : t % 200 === 0 ? 0.052 : 0.04;
+      const s = vad.update(bg, t);
+      if (s.shouldStop) {
+        stoppedAt = t;
+        reason = s.stopReason;
+        break;
+      }
+    }
+    expect(reason).toBe('trailing_silence');
+    expect(stoppedAt).toBeLessThanOrEqual(5300);
+  });
+
+  it('auto-stops even when background chatter starts AFTER a quiet start, and enforces maxSpeechMs', () => {
+    // 1. Quiet start -> ASHA speaks at 0.14 -> background chatter begins at 0.035 when she stops
+    const vad1 = createAdaptiveVad({ continuous: true, startedAt: 0, trailingSilenceMs: 2000, calibrationMs: 400 });
+    for (let t = 100; t <= 400; t += 100) vad1.update(0.003, t);
+    for (let t = 500; t <= 2000; t += 100) vad1.update(0.14, t);
+    let stoppedReason: string | null = null;
+    for (let t = 2100; t <= 4500; t += 100) {
+      const s = vad1.update(0.035, t);
+      if (s.shouldStop) {
+        stoppedReason = s.stopReason;
+        break;
+      }
+    }
+    expect(stoppedReason).toBe('trailing_silence');
+
+    // 2. Extreme continuous crowd yelling equally loudly -> capped cleanly by maxSpeechMs
+    const vad2 = createAdaptiveVad({
+      continuous: false,
+      startedAt: 0,
+      maxSpeechMs: 5500,
+      calibrationMs: 400,
+    });
+    for (let t = 100; t <= 400; t += 100) vad2.update(0.02, t);
+    let capReason: string | null = null;
+    for (let t = 500; t <= 7000; t += 100) {
+      const s = vad2.update(0.18, t);
+      if (s.shouldStop) {
+        capReason = s.stopReason;
+        break;
+      }
+    }
+    expect(capReason).toBe('max_speech');
   });
 });
