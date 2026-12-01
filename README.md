@@ -5,11 +5,20 @@
 
 **Team:** Neural Knights — Aryan Gautam, Devesh Koshta
 **Event:** Scaler × Wispr Flow — Build for Bharat, Round 2 *(extension of Round 1 idea "ASHA Awaaz")*
-**Live Keyless HTTPS Demo (test voice on Chrome mobile/desktop):** https://asha-awaaz-production.up.railway.app
+**Live HTTPS Demo (test voice on mobile/desktop):** https://asha-awaaz-production.up.railway.app
 **GitHub Repository:** https://github.com/ag2631897-arch/asha-awaaz
-**Workflow:** Built **voice-first** using **Wispr Flow** for hands-free prompting, spec dictation, and dialect test-case drafting.
+**Pitch Deck & Demo Script PDFs:** [`ASHA_Awaaz_Pitch_Deck.pdf`](./docs/ASHA_Awaaz_Pitch_Deck.pdf) · [`ASHA_Awaaz_Demo_Script.pdf`](./docs/ASHA_Awaaz_Demo_Script.pdf)
+**Workflow:** Built **voice-first** with **Wispr Flow** (hands-free prompting, spec dictation & dialect test drafting), bringing Wispr Flow's frictionless spoken-dictation philosophy directly to India's rural frontline health workers.
 
 > **Demo & Safety Notice.** This is a hackathon prototype using **mock/fake data only**. Do not enter real patient information. Danger prompts are configurable rules reminding the worker to contact the ANM — they are **not** medical advice or a diagnosis. Items marked **[VERIFY]** in `docs/` must be validated against official MoHFW guidance before any real-world deployment.
+
+---
+
+## Visual preview (live app)
+
+| 1. Voice-First Home & Sample Drawer | 2. Confirm Card · High-BP Alert · 2-Sunita Disambiguation · BP Trend | 3. Supervisor Dashboard & HBNC/HBYC Incentive Tracker |
+| :---: | :---: | :---: |
+| ![ASHA Awaaz Home](./docs/screenshots/01-home-voice.png) | ![ASHA Awaaz Confirm Card](./docs/screenshots/02-confirm-danger-trend.png) | ![ASHA Awaaz Supervisor](./docs/screenshots/03-supervisor-incentives.png) |
 
 ---
 
@@ -37,17 +46,17 @@ To enable optional LLM assistance alongside the rule-based parser, copy `.env.ex
 
 ## Core features implemented
 
-- **Voice-first home screen (`आज की विज़िट`)**: 120 px microphone button (`hi-IN` Web Speech API with live interim transcript & 8 s silence timeout), today's visits, due/overdue visits, and spoken due reminders.
+- **Voice-first home screen (`आज की विज़िट`)**: 120 px microphone button with **live progressive captions**, real-time RMS audio bars, **adaptive noise-floor VAD** (auto-stops cleanly even in noisy rooms with background chatter + 1-tap `✓ Done Speaking`), today's visits, due/overdue visits, and spoken due reminders.
 - **Sample-phrase mode (evaluator-friendly)**: 16 tap-to-run utterances grouped by filter pills (**Core & MCP**, **Regional & Code-Mix**, **Safety & Errors**, **All**) run through the exact same parser, rules, read-back, and confirmation flow when no microphone or Hindi STT is available.
-- **Guided ASHA Home-Visit Questions & MoHFW MCP Card Clinical Fields**: Built-in 18-question MoHFW guide for **ANC (6)**, **HBNC (7)**, and **HBYC (5)** (readable aloud via TTS in 4 languages), plus voice & 1-tap structured capture for **Hemoglobin (`Hb`, severe anemia `< 7 g/dL`)**, **IFA tablet count**, **Vaccines (`TD-1/2/Booster`, `BCG`, `OPV`, `Hep-B`, `Penta`, `Rota`, `MR`)**, **Fetal Movement**, **Breastfeeding**, **Umbilical Cord status**, **Low Birth Weight (`< 2.5 kg`)**, **Newborn Jaundice**, and **Arm MUAC (`< 11.5 cm` SAM)** — all exported to Register, App Form, RCH/ANMOL CSV & e-Kavach JSON.
-- **Script-aware Hinglish & Devanagari parser**: table-driven Hindi numbers (`0–99`, `sau`, `hazaar`, fractions `dedh sau = 150`, `dhai sau = 250`, `sava sau = 125`, `paune do sau = 175`, ordinals `सातवाँ = 7`), relative dates (`15 tarikh`, `kal`, `parso`, `7 din baad`, `agle hafte`), honorific stripping for storage (kept for read-back), and a strict **never-guess** rule.
-- **Validation & non-diagnostic danger prompts**: clinical range checks (out-of-range values like `BP 900` are cleared and asked again) and configurable `danger-rules.json` prompts (`"सावधान: ... तुरंत ANM को बताएँ"`), respecting negations (`"bukhar nahin hai"`).
-- **Whole-number spoken read-back & hands-free voice confirmation**: reads names and whole numbers aloud (`"एक सौ पचास बाई पचानवे"`, never digit-by-digit), auto-listens after `"सही है?"` (toggleable in Settings), accepts `"हाँ"` to save, `"नहीं"` to discard, or one-field corrections like `"नहीं, 140"` / `"BP 140 tha"` (re-reading only the changed field), plus a keyboard voice-reply box for testing without a mic.
+- **Guided ASHA Home-Visit Questions & MoHFW MCP Card Clinical Fields**: Built-in 18-question MoHFW guide for **ANC (6)**, **HBNC (7)**, and **HBYC (5)** (readable aloud via TTS in 4 languages), plus voice & 1-tap structured capture for **Hemoglobin (`Hb`, severe anemia `< 7 g/dL`)**, **IFA tablet count**, **Vaccines (`TD-1/2/Booster`, `BCG`, `OPV`, `Hep-B`, `Penta`, `Rota`, `MR`)**, **Fetal Movement**, **Breastfeeding**, **Umbilical Cord status**, **Low Birth Weight (`< 2.5 kg`)**, **Newborn Jaundice**, **Arm MUAC (`< 11.5 cm` SAM)**, and **Special Pregnancy High-Risk Alerts (10th-month post-term `DR-POSTTERM` & premature/preterm labor or newborn `DR-PRETERM`)** — all exported to Register, App Form, RCH/ANMOL CSV & e-Kavach JSON.
+- **Script-aware Hinglish & Devanagari parser**: table-driven Hindi numbers (`0–99`, `sau`, `hazaar`, fractions `dedh sau = 150`, `dhai sau = 250`, `sava sau = 125`, `paune do sau = 175`, ordinals `पहला–दसवाँ`), relative dates (`15 tarikh`, `kal`, `parso`, `7 din baad`, `agle hafte`), full voice support for all 4 visit types including `"Other visit"` across Hindi/English/Marathi/Bengali & Whisper Devanagari spellings, honorific stripping for storage (kept for read-back), and a strict **never-guess** rule.
+- **Validation & non-diagnostic danger prompts**: clinical range checks (out-of-range values like `BP 900`, `Hb 45`, or `Month 15` are cleared and asked again) and configurable `danger-rules.json` prompts (`"सावधान: ... तुरंत ANM को बताएँ"`), respecting negations (`"bukhar nahin hai"`, `"premature nahin hai"`).
+- **Whole-number spoken read-back & hands-free voice confirmation**: reads names and whole numbers aloud (`"एक सौ पचास बाई पचानवे"`, never digit-by-digit), auto-listens after `"सही है?"` (toggleable in Settings), accepts `"हाँ"` to save, bare `"नहीं"` / `"No"` → asks *"What should I change?"* aloud and auto-listens for the fix (2nd `"No"` discards), or direct corrections like `"नहीं, 140"` / `"BP 140 tha"` (re-reading only the changed field), plus a keyboard voice-reply box for testing without a mic.
 - **Calm failure handling**: rejects transcripts with `< 3` words or confidence `< 0.6` without saving; after two consecutive failures suggests a quieter spot and opens large visit-type buttons + 64 px number pad (still confirming before save).
 - **Offline-first IndexedDB + Service Worker**: Dexie wrapper (with private-mode memory fallback), code-split PWA Service Worker for full offline reload, `"सिंक बाकी है"` (simulated v1 sync badge), edit/delete, and 9 seeded demo visits across 9 village beneficiaries.
 - **1 Voice → 3 Outputs**: Right after saving, 1-tap shortcuts open the newly captured record directly in the printable **Register table**, printable **App-form view**, or **Supervisor (ANM) dashboard** (+ **HBNC/HBYC Incentive Tracker** & UTF-8 CSV export).
 - **Pan-India Languages, Dialects & Wild Code-Mix Engine**: 4 full UI languages (`हिंदी`, `मराठी`, `বাংলা`, `English`), 8 Indic digit scripts, 10 Indian languages & 12+ rural dialects, rural health idioms (*पाँव भारी*, *पसली चल रही*, *हाथ-पाँव सूजन*, *लाल/सफ़ेद गोली*, *साढ़े तीन किलो*), and 3-stage code-mix recovery (glued suffix stripping, Indian phonetic skeleton, guarded fuzzy match for slips like *calshium*, *nabjaat*, *bajan*, *ironchi*).
-- **Browser-independent, DPDP-ready Indic STT adapter (`POST /api/transcribe`)**: Keyless Chrome Web Speech by default, plus a pluggable `MediaRecorder → POST /api/transcribe` adapter ready for Sarvam AI (India-hosted), Whisper, or on-prem AI4Bharat IndicConformer (works across Firefox, Safari, Brave & embedded browsers when `STT_*` env vars are set; returns `501 STT_KEY_NOT_SET` keyless).
+- **Browser-independent, DPDP-ready Indic STT adapter (`POST /api/transcribe`) with automatic 429 fallback**: Keyless Chrome Web Speech by default, plus a pluggable `MediaRecorder → POST /api/transcribe` adapter ready for Sarvam AI (India-hosted), Whisper, or on-prem AI4Bharat IndicConformer (works across Firefox, Safari, Brave & embedded browsers when `STT_*` env vars are set; returns `501 STT_KEY_NOT_SET` keyless). If server STT ever hits a `429` rate limit or provider outage in `Auto` mode, the client automatically routes to keyless Chrome/Edge Web Speech for 60 s and surfaces 1-tap Sample Phrases.
 - **Longitudinal Patient Cards, Hands-Free Voice Duplicate-Name Disambiguation & ANM Roster**: Seeded village roster with two women named *Sunita* (disambiguated by tap OR hands-free voice — e.g. `"रमेश वाली"`, `"पूर्वी टोला"`, `"दूसरी"` — on the Confirm card), automatic longitudinal BP upward-trend alerts (`134/86 → 150/95 ↗`), ANM roster admin (add/verify/close beneficiaries), and ASHA voice quick-add (`pending_anm`).
 - **State Schema Exports (`[VERIFY]`) & AES-256-GCM Encrypted Sync**: Standard CSV, **RCH / ANMOL CSV**, **e-Kavach JSON**, and real browser Web Crypto **AES-256-GCM (PBKDF2-SHA256)** encrypted sync bundles.
 - **In-App Live Human Audio & WER Benchmark Kit**: Record real speakers with accents/noise in Settings to measure live Word Error Rate (WER %) and end-to-end time (`< 30 s`), with JSON export.
@@ -77,7 +86,7 @@ Full documentation & printable pitch deck live in [`docs/`](./docs/):
 
 ## Testing & parser benchmark
 
-Run all 41 client unit tests, 5 server tests, and the 76-utterance Pan-India, MoHFW MCP & code-mix benchmark:
+Run all **48 client unit tests**, **5 server tests**, and the **76-utterance** Pan-India, MoHFW MCP & code-mix benchmark:
 
 ```bash
 cd client && npm test && npm run benchmark

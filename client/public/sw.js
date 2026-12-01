@@ -2,7 +2,7 @@
 // Caches the SPA shell and static assets so reloading works completely offline.
 // Never caches /api/* calls.
 
-const CACHE_NAME = 'asha-awaaz-shell-v15';
+const CACHE_NAME = 'asha-awaaz-shell-v16';
 const PRECACHE = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

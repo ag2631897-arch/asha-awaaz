@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createAdaptiveVad } from '../src/speech/adapter';
+import {
+  createAdaptiveVad,
+  isServerSttInCooldown,
+  markServerSttBusy,
+  resetServerSttCooldown,
+  startSpeechAdapter,
+} from '../src/speech/adapter';
 import { mergeTranscriptChunks, startRecognition, type RecognitionErrorCode } from '../src/speech/recognition';
 
 /** Minimal fake of the browser SpeechRecognition engine. */
@@ -231,5 +237,36 @@ describe('Adaptive noise-floor VAD (noisy-room end-of-speech)', () => {
       }
     }
     expect(capReason).toBe('max_speech');
+  });
+
+  it('auto-falls back to keyless Browser Web Speech during 60s cooldown after a Server STT 429', () => {
+    vi.useFakeTimers();
+    FakeRec.instances = [];
+    (globalThis as unknown as { window: unknown }).window = { webkitSpeechRecognition: FakeRec };
+    resetServerSttCooldown();
+    try {
+      expect(isServerSttInCooldown()).toBe(false);
+      markServerSttBusy(60_000);
+      expect(isServerSttInCooldown()).toBe(true);
+
+      const handle = startSpeechAdapter({
+        mode: 'auto',
+        sttConfigured: true,
+        bcp47: 'hi-IN',
+        onFinal: () => {},
+        onSilence: () => {},
+        onError: () => {},
+      });
+      // Should have bypassed MediaRecorder/Server STT and instantiated Browser SpeechRecognition!
+      expect(FakeRec.instances.length).toBe(1);
+      handle.abort();
+
+      vi.advanceTimersByTime(61_000);
+      expect(isServerSttInCooldown()).toBe(false);
+    } finally {
+      resetServerSttCooldown();
+      vi.useRealTimers();
+      delete (globalThis as unknown as { window?: unknown }).window;
+    }
   });
 });

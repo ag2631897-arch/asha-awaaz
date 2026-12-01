@@ -322,7 +322,16 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             opts.onSilence();
           } else {
             opts.onActivity?.('ended');
-            opts.onError('network_error');
+            const shouldCooldown =
+              res.error === 'RATE_LIMITED' || res.error === 'FAILED' || res.error === 'OFFLINE';
+            if (shouldCooldown && opts.mode === 'auto') {
+              markServerSttBusy(isSpeechRecognitionSupported() ? 60_000 : 15_000);
+              opts.onError(
+                res.error === 'RATE_LIMITED' || isSpeechRecognitionSupported() ? 'stt_busy' : 'network_error',
+              );
+            } else {
+              opts.onError(res.error === 'RATE_LIMITED' ? 'stt_busy' : 'network_error');
+            }
           }
         } catch {
           if (aborted) return;
@@ -331,7 +340,12 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
             opts.onFinal(lastInterimTranscript, 0.8);
           } else {
             opts.onActivity?.('ended');
-            opts.onError('network_error');
+            if (opts.mode === 'auto' && isSpeechRecognitionSupported()) {
+              markServerSttBusy(60_000);
+              opts.onError('stt_busy');
+            } else {
+              opts.onError('network_error');
+            }
           }
         }
       };
@@ -500,15 +514,33 @@ function startMediaRecorderStt(opts: SpeechAdapterOptions): RecognitionHandle {
   };
 }
 
+let serverSttCooldownUntil = 0;
+
+/** Temporarily route Auto mode to keyless Browser Web Speech after a 429 / provider outage. */
+export function markServerSttBusy(durationMs = 60_000, now = Date.now()): void {
+  serverSttCooldownUntil = Math.max(serverSttCooldownUntil, now + durationMs);
+}
+
+export function isServerSttInCooldown(now = Date.now()): boolean {
+  return serverSttCooldownUntil > now;
+}
+
+export function resetServerSttCooldown(): void {
+  serverSttCooldownUntil = 0;
+}
+
 /**
  * Start speech capture via the active SpeechAdapter.
  * - 'server-stt' (when configured): MediaRecorder → POST /api/transcribe (all browsers, DPDP-ready)
- * - 'auto': prefers server-stt when configured on server, else browser Web Speech API
+ * - 'auto': prefers server-stt when configured on server, automatically falling back to keyless
+ *   Chrome/Edge Web Speech for 60 s if server STT hits 429 rate-limit or a provider outage.
  * - 'web-speech': browser Web Speech API
  */
 export function startSpeechAdapter(opts: SpeechAdapterOptions): RecognitionHandle {
-  const useServer = opts.sttConfigured && (opts.mode === 'server-stt' || opts.mode === 'auto');
-  if (useServer) {
+  const serverAllowed = opts.sttConfigured && (opts.mode === 'server-stt' || opts.mode === 'auto');
+  const bypassForCooldown =
+    opts.mode === 'auto' && isServerSttInCooldown() && isSpeechRecognitionSupported();
+  if (serverAllowed && !bypassForCooldown) {
     return startMediaRecorderStt(opts);
   }
   return startRecognition({

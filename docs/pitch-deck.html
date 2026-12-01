@@ -147,8 +147,8 @@
       </div>
       <div class="grid-4">
         <div class="card">
-          <h3>1. Capture &amp; Code-Mix</h3>
-          <p style="font-size:14.5px;margin:0;">120 px mic with pause-tolerant listening &amp; live audio meter. Understands <strong>4 UI languages</strong>, <strong>10 Indian scripts</strong>, <strong>12+ rural dialects</strong>, and wild code-mixing + phonetic slips (<em>“calshium”</em>, <em>“nabjaat”</em>).</p>
+          <h3>1. Capture &amp; Noisy-Room VAD</h3>
+          <p style="font-size:14.5px;margin:0;">120 px mic with <strong>live progressive captions</strong>, real-time RMS audio bars &amp; <strong>adaptive noise-floor VAD</strong> (stops cleanly even with room chatter). Understands <strong>4 UI languages</strong>, <strong>10 scripts</strong>, <strong>12+ dialects</strong> &amp; phonetic slips (<em>“calshium”</em>).</p>
         </div>
         <div class="card">
           <h3>2. Never Guess</h3>
@@ -164,7 +164,7 @@
         </div>
       </div>
       <div class="card danger" style="margin-top:16px;padding:12px 18px;font-size:15px;">
-        <strong>Non-diagnostic safety prompt:</strong> Configurable rules catch rural idioms &amp; vitals (ANC BP ≥ 140/90, <em>पसली चल रही</em> chest indrawing, <em>हाथ-पाँव सूजन</em>, <em>लाल पानी</em>, baby not feeding; negation-aware) and alert <em>“तुरंत ANM को बताएँ”</em> — never a diagnosis.
+        <strong>Non-diagnostic safety prompt:</strong> Configurable rules catch vitals, rural idioms &amp; special pregnancies (ANC BP ≥ 140/90, Hb &lt; 7, <strong>10th-month post-term</strong>, <strong>premature/preterm labor</strong>, <em>पसली चल रही</em>, <em>हाथ-पाँव सूजन</em>, baby not feeding; negation-aware) and alert <em>“तुरंत ANM को बताएँ”</em> — never a diagnosis.
       </div>
     </div>
     <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>3 / 9</span></div>
@@ -215,7 +215,7 @@
           <ul style="font-size:15px;margin:4px 0;">
             <li style="margin-bottom:6px;"><strong>Code-split Voice-First Client (React 18 + TS + Dexie + SW):</strong> Pure-function voice state machine, 4-language UI (<code>hi</code>/<code>mr</code>/<code>bn</code>/<code>en</code>), Pan-India code-mix &amp; phonetic parser, longitudinal Patient Cards (BP trends + voice disambiguation), ANM Roster, HBNC/HBYC tracker, Web Crypto <strong>AES-256-GCM</strong> sync, and RCH/e-Kavach exports.</li>
             <li style="margin-bottom:6px;"><strong>Server (Node 20 + Express):</strong> Serves static SPA + <code>GET /api/health</code> + optional DPDP <code>POST /api/transcribe</code> (Sarvam / Whisper / IndicConformer) + optional Zod-validated <code>POST /api/extract</code> (returns <code>501</code> keyless; never logs audio or transcripts).</li>
-            <li style="margin-bottom:0;"><strong>Automated verification:</strong> 42 client tests, 5 server tests, 0 secrets, clean-clone Docker &amp; live mobile browser pass.</li>
+            <li style="margin-bottom:0;"><strong>Automated verification:</strong> <strong>48 client tests</strong> (incl. adaptive noisy-room VAD, 429 fallback &amp; special pregnancy rules), <strong>5 server tests</strong>, 0 secrets, clean-clone Docker &amp; live mobile browser pass.</li>
           </ul>
         </div>
         <div class="card accent" style="padding:14px 18px;">
@@ -234,7 +234,7 @@
         </div>
       </div>
       <div class="card accent" style="margin-top:12px;padding:10px 16px;font-size:14.5px;border-left:5px solid #0F766E;">
-        <strong>🎙️ Built Voice-First with Wispr Flow:</strong> We practiced what we preach — using <strong>Wispr Flow</strong> throughout development to dictate prompts, product specs, rural dialect/code-mix test cases, and engineering iterations hands-free, turning natural spoken thoughts into a shipped voice-first product for Bharat.
+        <strong>🎙️ Wispr Flow Philosophy Brought to Rural Bharat:</strong> We built ASHA Awaaz <strong>voice-first with Wispr Flow</strong> (hands-free prompting, spec dictation &amp; dialect test-case drafting) and brought that exact frictionless dictation experience to ASHAs: natural Hinglish with mid-sentence pauses + instant spoken self-correction (<em>“नहीं, 140”</em>) → clean structured records with zero typing.
       </div>
     </div>
     <div class="footer"><span>ASHA Awaaz · Team Neural Knights</span><span>5 / 9</span></div>
@@ -259,7 +259,7 @@
             <td><strong>Pluggable SpeechAdapter</strong> (Web Speech + DPDP <code>/api/transcribe</code>)</td>
             <td>Speech in / spoken read-back across 4+ Indic languages</td>
             <td><strong>₹0</strong> (default keyless)</td>
-            <td><strong>Core flow stays alive:</strong> visual read-back, large visit-type buttons + 64 px number pad, and sample-phrase mode need zero speech APIs. Plugging <code>STT_PROVIDER</code> switches via <code>MediaRecorder</code> to India-hosted Sarvam AI, self-hosted Whisper, or AI4Bharat IndicConformer for all browsers &amp; DPDP compliance.</td>
+            <td><strong>Core flow stays alive:</strong> If Server STT hits a <code>429</code> rate limit or outage, <code>Auto</code> mode seamlessly switches to keyless Chrome Web Speech for 60 s; visual read-back, 64 px keypad &amp; 16 Sample Phrases need zero speech APIs. Production plugs Sarvam AI / self-hosted Whisper / AI4Bharat IndicConformer for DPDP compliance.</td>
           </tr>
           <tr>
             <td><strong>Pan-India Code-Mix Parser &amp; Rules</strong></td>
@@ -325,7 +325,7 @@
         <div class="card danger" style="padding:14px 18px;">
           <h3>What It Actively Rejects (Never Saves Garbage)</h3>
           <ul style="font-size:14.5px;margin:4px 0;">
-            <li style="margin-bottom:5px;"><strong>Out-of-range vitals:</strong> <code>BP 900</code>, inverted BP (<code>80/120</code>), <code>Hb 45</code>, <code>Month 14</code>, <code>HBNC Day 5</code>, <code>Temp 50°C</code>, or <code>MUAC 40 cm</code> are cleared to yellow &amp; re-asked aloud.</li>
+            <li style="margin-bottom:5px;"><strong>Out-of-range vitals:</strong> <code>BP 900</code>, inverted BP (<code>80/120</code>), <code>Hb 45</code>, <code>Month 15</code> (1–9 normal, <code>10</code> = Post-term ANM alert), <code>HBNC Day 5</code>, <code>Temp 50°C</code>, or <code>MUAC 40 cm</code> are cleared to yellow &amp; re-asked aloud.</li>
             <li style="margin-bottom:5px;"><strong>Short / noisy speech:</strong> &lt; 3 words (<code>"hello bp"</code>) or confidence &lt; 0.6 rejected without saving; 2 failures calmly open a 64 px manual keypad fallback.</li>
             <li style="margin-bottom:5px;"><strong>Missing required data:</strong> Missing next-visit date or month is never guessed — triggers 1 targeted spoken question (<em>“अगली विज़िट कब है?”</em>).</li>
             <li style="margin-bottom:5px;"><strong>Negated symptoms &amp; unconfirmed drafts:</strong> <em>“bukhar nahin hai”</em> / <em>“piliya nahin hai”</em> raise <strong>0 false alerts</strong>; saying <em>“No”</em> asks <em>“What should I change?”</em> instead of losing data.</li>

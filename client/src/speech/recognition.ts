@@ -61,7 +61,7 @@ export interface RecognitionHandle {
   abort: () => void;
 }
 
-export type RecognitionErrorCode = 'mic_denied' | 'unsupported' | 'network_error' | 'mic_silent';
+export type RecognitionErrorCode = 'mic_denied' | 'unsupported' | 'network_error' | 'mic_silent' | 'stt_busy';
 
 /** Live microphone/engine state for UI feedback. */
 export type RecognitionActivity = 'starting' | 'audio' | 'sound' | 'speech' | 'transcribing' | 'ended';

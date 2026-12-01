@@ -65,6 +65,7 @@ export interface Copy {
   mic_denied: string;
   network_err: string;
   mic_silent: string;
+  stt_busy: string;
   mic_starting: string;
   mic_on: string;
   mic_hearing: string;
@@ -214,6 +215,7 @@ const HI_COPY: Copy = {
     mic_denied: 'माइक की अनुमति नहीं मिली। ब्राउज़र में अनुमति दें या नमूना वाक्य आज़माएँ।',
     network_err: 'इस ब्राउज़र की आवाज़ सेवा नहीं जुड़ पाई (Brave या इन-ऐप ब्राउज़र में ऐसा होता है)। लाइव माइक के लिए Google Chrome / Edge में खोलें, या नीचे नमूना वाक्य आज़माएँ।',
   mic_silent: 'माइक चालू हुआ, पर कोई आवाज़ नहीं आई। माइक म्यूट तो नहीं? एड्रेस बार के 🎤 आइकन से सही माइक चुनें, फिर दोबारा बोलें।',
+  stt_busy: 'सर्वर STT अभी व्यस्त था — अब की-लेस ब्राउज़र माइक अपने-आप चालू है। कृपया एक बार फिर माइक दबाकर बोलिए, या नीचे नमूना वाक्य आज़माएँ।',
   mic_starting: 'माइक शुरू हो रहा है…',
   mic_on: '🎤 माइक चालू है — अब बोलिए',
   mic_hearing: '🟢 आवाज़ आ रही है…',
@@ -353,6 +355,7 @@ const EN_COPY: Copy = {
     mic_denied: 'Microphone permission was denied. Allow mic access or try sample phrases.',
     network_err: 'Browser speech service could not connect (common in embedded preview tabs or Brave). Open in Google Chrome / Edge for live mic, or try sample phrases below.',
   mic_silent: 'The mic turned on but picked up no sound. Is it muted? Pick the right microphone from the 🎤 icon in the address bar, then try again.',
+  stt_busy: 'Server STT was busy (rate limit) — auto-switched to keyless Browser Mic. Tap the mic once to speak again, or try any sample phrase below.',
   mic_starting: 'Starting microphone…',
   mic_on: '🎤 Mic is on — speak now',
   mic_hearing: '🟢 Hearing you…',
@@ -454,6 +457,7 @@ const MR_COPY: Copy = {
   mic_noisy_warn: '🔊 गोंगाट जास्त आहे — बोलल्यानंतर लगेच "बोलून झाले" दाबा',
   speech_box_placeholder: 'बोलायला सुरुवात करा — बोलताना शब्द येथे दिसतील…',
   speech_box_hearing: '🎙️ तुमचा आवाज ऐकत आहोत — शब्द येथे येत आहेत…',
+  stt_busy: 'सर्व्हर STT व्यस्त होता — आता की-लेस ब्राउझर माईक आपोआप सुरू झाला आहे. कृपया पुन्हा माईक दाबून बोला, किंवा खाली नमुना वाक्ये वापरा.',
   silence: 'काही ऐकू आले नाही. पुन्हा बोला.',
   low_conf: 'आवाज स्पष्ट आला नाही, पुन्हा बोला',
   nothing_parsed: 'समजले नाही, पुन्हा बोला',
@@ -515,6 +519,7 @@ const BN_COPY: Copy = {
   mic_noisy_warn: '🔊 আশেপাশে শব্দ বেশি — বলা শেষে নিচে "বলা শেষ" টিপুন',
   speech_box_placeholder: 'কথা বলুন — বলার সাথে সাথে শব্দ এখানে দেখাবে…',
   speech_box_hearing: '🎙️ আপনার কথা শোনা হচ্ছে — শব্দ এখানে আসছে…',
+  stt_busy: 'সার্ভার STT ব্যস্ত ছিল — এখন কী-লেস ব্রাউজার মাইক চালু হয়েছে। অনুগ্রহ করে আবার মাইক টিপে বলুন, বা নিচের নমুনা বাক্য ব্যবহার করুন।',
   silence: 'কিছু শোনা যায়নি। আবার বলুন।',
   low_conf: 'আওয়াজ পরিষ্কার নয়, আবার বলুন',
   nothing_parsed: 'বোঝা যায়নি, আবার বলুন',

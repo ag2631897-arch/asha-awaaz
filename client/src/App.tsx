@@ -295,7 +295,13 @@ export function App() {
       },
       onError: (code) => {
         stopMeter();
-        if (code === 'network_error' || code === 'unsupported' || code === 'mic_denied' || code === 'mic_silent') {
+        if (
+          code === 'network_error' ||
+          code === 'unsupported' ||
+          code === 'mic_denied' ||
+          code === 'mic_silent' ||
+          code === 'stt_busy'
+        ) {
           setShowSamplesDrawer(true);
         }
         dispatch({ type: 'SPEECH_ERROR', code });
@@ -702,6 +708,7 @@ export function App() {
     if (session.notice === 'unsupported') return c.unsupported;
     if (session.notice === 'network_error') return c.network_err;
     if (session.notice === 'mic_silent') return c.mic_silent;
+    if (session.notice === 'stt_busy') return c.stt_busy;
     return null;
   }, [session.phase, session.notice, c]);
 

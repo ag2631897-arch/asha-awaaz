@@ -114,10 +114,10 @@
       <div class="box warn">
         <h2>✅ 60-Second Pre-Flight Checklist (Before Record)</h2>
         <ul>
-          <li>Open live URL in Chrome → press <strong>Ctrl + Shift + R</strong> (loads <strong>sw.js v13</strong>).</li>
+          <li>Open live URL in Chrome → press <strong>Ctrl + Shift + R</strong> (loads <strong>sw.js v16</strong>).</li>
           <li>Open Mobile View: <code>F12</code> → <code>Ctrl+Shift+M</code> → <strong>Pixel 7 (412×880)</strong>; dock DevTools aside so only the clean phone frame shows.</li>
           <li><strong>Settings tab:</strong> Confirm <strong>DPDP Server STT (whisper)</strong> + <strong>LLM Active</strong> + <strong>Hands-free ON</strong> → tap <strong>Reset Demo Data</strong>.</li>
-          <li><strong>Voice tip:</strong> Speak clearly, pause 2.5s (auto-stops) OR tap red <strong>रुकें</strong> immediately if there's fan noise.</li>
+          <li><strong>Voice tip:</strong> Live words appear in ~2 s and adaptive VAD auto-stops ~2 s after you finish (even with room noise) — or tap green <strong>✓ बोल दिया — रोकें</strong> right away!</li>
           <li><strong>Screen recorder:</strong> OBS / Clipchamp / Loom recording BOTH mic + system audio (so Hindi read-back is audible!).</li>
         </ul>
       </div>
@@ -132,7 +132,7 @@
       </div>
       <div class="action"><strong>On screen:</strong> Home screen with top <code>⚠ डेमो — नकली डेटा</code> banner + giant 120 px green mic button. Cursor hovering on mic.</div>
       <div class="say-judge">
-        “India's 10.4 lakh ASHA workers record every home visit twice — paper registers first, English apps late at night. This is <strong>ASHA Awaaz</strong>, our Round 2 extension built <strong>voice-first with Wispr Flow</strong>. Watch how one voice note replaces all of it — using mock data only.”
+        “India's 10.4 lakh ASHA workers spend ~3 minutes per home visit recording data twice — paper registers first, English apps late at night. This is <strong>ASHA Awaaz</strong>, our Round 2 extension bringing <strong>Wispr Flow's voice-first dictation philosophy</strong> to rural Bharat. Watch us capture, alert, fix, and fill 3 outputs in under 25 seconds — using mock data only.”
       </div>
     </div>
 
@@ -145,7 +145,7 @@
       </div>
       <div class="action"><strong>Tap the 120 px mic</strong> and speak naturally:</div>
       <div class="mic-quote">🎤 “Sunita ben, saatvaan mahina, BP 150 by 95, iron ki goli di, agli visit 15 tarikh.”</div>
-      <div class="action">Pause 2.5s (or tap <strong>रुकें</strong>). Let the Hindi whole-number read-back play aloud (<em>“एक सौ पचास बाई पचानवे… सही है?”</em>). Point cursor quickly at <strong>(1) Red non-diagnostic ANM alert</strong>, <strong>(2) 2 Sunitas disambiguation card</strong>, and <strong>(3) BP trend 134/86 → 150/95 ↗</strong>.</div>
+      <div class="action">Pause ~2s (adaptive VAD auto-stops even with background chatter, or tap <strong>✓ बोल दिया — रोकें</strong>). Live words appear while you talk, then Hindi whole-number read-back plays aloud (<em>“एक सौ पचास बाई पचानवे… सही है?”</em>). Point quickly at <strong>(1) Red non-diagnostic ANM alert</strong>, <strong>(2) 2 Sunitas disambiguation card</strong>, and <strong>(3) BP trend 134/86 → 150/95 ↗</strong>.</div>
       <div class="action"><strong>Show hands-free duplicate-name pick:</strong> Speak into Confirm mic:</div>
       <div class="mic-quote">🎤 “Suresh” &nbsp;<span style="font-weight:400;color:#475569;">(switches to सुनीता · सुरेश aloud! Tap Ramesh back if you want BP trend kept)</span></div>
       <div class="action"><strong>Show natural “No → What to change?” correction:</strong> Say just:</div>
@@ -178,10 +178,10 @@
       <div class="action">1. Tap <strong>S-07 (<code>BP 900</code>)</strong> → Point out: <strong>BP 900 is rejected</strong>, cleared to yellow, and re-asked aloud with 64 px keypad (never saves impossible vitals!). Tap <strong>वापस</strong>.</div>
       <div class="action">2. Tap <strong>S-08 (<code>"hello bp"</code> — 2 words, low confidence 0.42)</strong> → Rejected cleanly without saving! <em>(Say: “After 2 noisy failures, it calmly opens a 64 px manual keypad — and negated phrases like ‘bukhar nahin hai’ trigger zero false alarms.”)</em> Tap <strong>रद्द करें</strong>.</div>
       <div class="pill-row">
-        <span class="pill red">✗ Rejects BP 900 / Hb 45 / Month 14 / Day 5</span>
+        <span class="pill red">✗ Rejects BP 900 / Hb 45 / Month 15 / Day 5</span>
         <span class="pill red">✗ Rejects &lt; 3 words &amp; conf &lt; 0.6</span>
-        <span class="pill red">✗ Never guesses missing fields</span>
-        <span class="pill red">✗ Never diagnoses (ANM prompt only)</span>
+        <span class="pill red">⚠ Flags 10th-mo Post-term &amp; Premature</span>
+        <span class="pill red">✗ Never guesses or diagnoses</span>
       </div>
     </div>
 
@@ -218,7 +218,7 @@
         <span class="pace">Confident · Honest · Under 3:00</span>
       </div>
       <div class="say-judge">
-        “Being completely honest about v1 limits: all data is mock data, clinical thresholds and RCH exports are marked <strong>[VERIFY]</strong> for MoHFW review, and our <strong>76/76 (534/534 fields)</strong> benchmark is on text — real rural noisy-home WER needs field audio via our built-in WER bench. The GitHub repo starts <strong>100% keyless via <code>docker compose up --build</code></strong> with 42 client and 5 server tests. Next step: an 8-week pilot with 50 ASHAs targeting under 60 seconds per visit. Thank you!”
+        “Being completely honest about v1 limits: all data is mock data, clinical thresholds and RCH exports are marked <strong>[VERIFY]</strong> for MoHFW review, and our <strong>76/76 (534/534 fields)</strong> benchmark is on text — real rural noisy-home WER needs field audio via our built-in WER bench. The GitHub repo starts <strong>100% keyless via <code>docker compose up --build</code></strong> with <strong>48 client</strong> and <strong>5 server tests</strong>, plus automatic Web Speech fallback if server STT ever rate-limits. Next step: an 8-week pilot with 50 ASHAs targeting under 60 seconds per visit. Thank you!”
       </div>
     </div>
 
@@ -226,7 +226,7 @@
       <h2>🚫 Quick Cheat-Sheet: What ASHA Awaaz Does NOT Accept &amp; Its Current Limits (For Q&amp;A / Judges)</h2>
       <div class="grid-2" style="margin:0;">
         <ul>
-          <li><strong>Rejects impossible vitals:</strong> BP outside <code>60–260 / 30–160</code> or sys ≤ dia, Hb outside <code>3–20</code>, Temp outside <code>34–43°C</code>, Month outside <code>1–9</code>, non-HBNC days, MUAC outside <code>6–25 cm</code>.</li>
+          <li><strong>Rejects impossible vitals:</strong> BP outside <code>60–260 / 30–160</code> or sys ≤ dia, Hb outside <code>3–20</code>, Temp outside <code>34–43°C</code>, Month &gt; <code>10</code> (1–9 standard, <code>10</code> = Post-term ANM alert), non-HBNC days, MUAC outside <code>6–25 cm</code>.</li>
           <li><strong>Rejects noise / fragments:</strong> &lt; 3 words or confidence &lt; 0.6 never save; 2 misses switch to large-button keypad.</li>
           <li><strong>Refuses medical diagnosis:</strong> Never prescribes or diagnoses — alerts only prompt ANM referral.</li>
         </ul>
