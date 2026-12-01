@@ -20,7 +20,7 @@ export const LlmFieldsSchema = z.object({
     .nullable()
     .optional()
     .default(null),
-  pregnancy_month: z.number().int().min(1).max(9).nullable().optional().default(null),
+  pregnancy_month: z.number().int().min(1).max(10).nullable().optional().default(null),
   child_age_months: z.number().int().min(0).max(60).nullable().optional().default(null),
   bp_systolic: z.number().min(60).max(260).nullable().optional().default(null),
   bp_diastolic: z.number().min(30).max(160).nullable().optional().default(null),

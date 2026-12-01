@@ -5,7 +5,7 @@ import { HBNC_DAYS, type FieldKey, type VisitFields } from '../types';
 export const RANGES = {
   bp_systolic: [60, 260],
   bp_diastolic: [30, 160],
-  pregnancy_month: [1, 9],
+  pregnancy_month: [1, 10], // 1–9 standard; 10 = post-term / overdue special case (triggers DR-POSTTERM)
   child_age_months: [0, 60],
   temperature_c: [34, 43],
   weight_kg: [0.5, 150],

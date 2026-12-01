@@ -66,7 +66,7 @@ export async function transcribeWithProvider(
     form.append('language', iso);
     form.append(
       'prompt',
-      'ASHA ANC HBNC HBYC BP Hb IFA TD BCG OPV MUAC सुनीता आशा कविता बेन दीदी पहला दूसरा तीसरा चौथा पाँचवाँ छठा सातवाँ आठवाँ नवाँ महीना तारीख आयरन कैल्शियम गोली टीका हरकत दूध नाभि हाँ नहीं।',
+      'ASHA ANC HBNC HBYC Other visit अन्य विज़िट BP Hb IFA TD BCG OPV MUAC सुनीता आशा कविता बेन दीदी पहला दूसरा तीसरा चौथा पाँचवाँ छठा सातवाँ आठवाँ नवाँ दसवाँ महीना 10th month premature समय से पहले तारीख आयरन कैल्शियम गोली टीका हरकत दूध नाभि हाँ नहीं।',
     );
   }
 

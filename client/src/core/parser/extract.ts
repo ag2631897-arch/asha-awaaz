@@ -78,6 +78,13 @@ const BOUNDARY_CANON = new Set([
   'jhatke',
   'daura',
   'badbu',
+  'premature',
+  'preterm',
+  'postterm',
+  'overdue',
+  fold('प्रीमेच्योर'),
+  fold('प्रीमैच्योर'),
+  fold('प्रीटर्म'),
   ...MEDICINE_SET,
   ...VACCINE_SET,
 ]);
@@ -421,8 +428,17 @@ export function parseTranscript(
     }
   }
 
-  // 5. Visit type + pregnancy_month / hbnc_day / child_age_months
-  const hasAncKw = tokens.some((t, i) => !used.has(i) && (t.t === 'anc_kw' || t.t === 'harkat'));
+  // 5. Visit type + pregnancy_month / hbnc_day / child_age_months + special pregnancy (10th mo post-term / premature)
+  const canonEarly = ` ${canonicalText(tokens)} `;
+  const hasPretermCue =
+    /(?:premature|preterm|pre term|प्रीमेच्योर|प्रीमैच्योर|प्रीटर्म|samay se pehle|samay se pahle|समय से पहले|adhure mahine|अधूरे महीने|paani ki thaili|pani ki thaili|पानी की थैली|paani chhoot|pani chhoot|पानी छूट|water broke|leaking fluid|labor pain|labour pain|लेबर पेन|प्रसव पीड़ा|प्रसव दर्द|कच्चा दर्द|वेळेआधी प्रसूती|সময়ের আগে প্রসব)/.test(
+      canonEarly,
+    ) && !/(?:premature|preterm|प्रीमेच्योर|समय से पहले|पानी की थैली|water broke)\s+(?:nahin|nahi|नहीं)/.test(canonEarly);
+  const hasPostTermCue =
+    /(?:post term|postterm|overdue|edd cross|edd passed|tarikh nikal|तारीख निकल|तारीख पार|9 mahine poore|नौ महीने पूरे|महीने पूरे हो गए)/.test(
+      canonEarly,
+    );
+
   const hasHbncKw = tokens.some((t, i) => !used.has(i) && t.t === 'hbnc_kw');
   const hasHbycKw = tokens.some((t, i) => !used.has(i) && t.t === 'hbyc_kw');
   // Ignore "bachche" when it's part of fetal movement ("bachche ki harkat")
@@ -432,6 +448,10 @@ export function parseTranscript(
       t.t === 'child' &&
       !(tokens[i + 1]?.t === 'harkat' || (tokens[i + 1]?.t === 'ka' && tokens[i + 2]?.t === 'harkat')),
   );
+  const hasAncKw =
+    tokens.some((t, i) => !used.has(i) && (t.t === 'anc_kw' || t.t === 'harkat')) ||
+    hasPostTermCue ||
+    (hasPretermCue && !hasHbncKw && !hasChildKw && !hasHbycKw);
   const hasTeekaKw = tokens.some((t, i) => !used.has(i) && t.t === 'teeka');
   const hasOtherKw = tokens.some((t, i) => !used.has(i) && t.t === 'other_kw');
 
@@ -486,7 +506,7 @@ export function parseTranscript(
     fields.visit_type = 'ANC';
   } else if (dayExpr && !hasChildKw && !cardMonth && !ordMonth) {
     fields.visit_type = 'HBNC';
-  } else if (cardMonth && !hasChildKw && !hasTeekaKw && cardMonth.val >= 1 && cardMonth.val <= 9) {
+  } else if (cardMonth && !hasChildKw && !hasTeekaKw && cardMonth.val >= 1 && cardMonth.val <= 10) {
     fields.visit_type = 'ANC';
   } else if (
     fields.bp_systolic != null &&
@@ -508,10 +528,18 @@ export function parseTranscript(
       fields.pregnancy_month = m.val;
       markSpan(used, m.start, m.end);
     }
+    if (fields.pregnancy_month === 10 || hasPostTermCue) {
+      fields.special_pregnancy = 'post_term';
+    } else if (hasPretermCue) {
+      fields.special_pregnancy = 'premature';
+    }
   } else if (fields.visit_type === 'HBNC') {
     if (dayExpr) {
       fields.hbnc_day = dayExpr.val as HbncDay; // range-checked below
       markSpan(used, dayExpr.start, dayExpr.end);
+    }
+    if (hasPretermCue) {
+      fields.special_pregnancy = 'premature';
     }
   } else if (fields.visit_type === 'HBYC') {
     let months = 0;
@@ -782,9 +810,18 @@ export function parseFieldAnswer(
     case 'pregnancy_month': {
       const v = firstNumberOrOrd(tokens);
       if (v != null && Number.isInteger(v) && inRange('pregnancy_month', v)) {
-        return { pregnancy_month: v, visit_type: current.visit_type ?? 'ANC' };
+        return {
+          pregnancy_month: v,
+          visit_type: current.visit_type ?? 'ANC',
+          ...(v === 10 ? { special_pregnancy: 'post_term' as const } : {}),
+        };
       }
       return null;
+    }
+
+    case 'special_pregnancy': {
+      const p = parseTranscript(transcript, today);
+      return p.fields.special_pregnancy ? { special_pregnancy: p.fields.special_pregnancy } : null;
     }
 
     case 'hbnc_day': {
@@ -894,12 +931,60 @@ function firstNumberOrOrd(tokens: Token[]): number | null {
   return null;
 }
 
+const OTHER_VISIT_FOLLOWUP_HINTS = new Set([
+  'other_kw',
+  'other',
+  'others',
+  'another',
+  'general',
+  'normal',
+  'regular',
+  'routine',
+  'misc',
+  'alag',
+  'dusra',
+  'dusri',
+  'doosra',
+  'doosri',
+  'adar',
+  'aadar',
+  'odar',
+  'adhar',
+  'idhar',
+  'udhar',
+  'athar',
+  fold('अदर'),
+  fold('आदर'),
+  fold('ऑदर'),
+  fold('ओदर'),
+  fold('औदर'),
+  fold('अधर'),
+  fold('इधर'),
+  fold('उधर'),
+  fold('आधार'),
+  fold('अथर'),
+  fold('अन्य'),
+  fold('इतर'),
+  fold('অন্য'),
+  fold('सामान्य'),
+  fold('साधारण'),
+  fold('जनरल'),
+  fold('नॉर्मल'),
+  fold('अलग'),
+  fold('दूसरा'),
+  fold('दूसरी'),
+  fold('दुसरा'),
+  fold('दुसरी'),
+]);
+
 function extractVisitTypeOnly(tokens: Token[]): VisitType | null {
   const set = new Set(tokens.map((t) => t.t));
   if (set.has('hbnc_kw') || (set.has('child') && set.has('din'))) return 'HBNC';
   if (set.has('hbyc_kw') || set.has('teeka') || (set.has('child') && (set.has('mahina') || set.has('saal')))) return 'HBYC';
   if (set.has('anc_kw') || set.has('mahina')) return 'ANC';
-  if (set.has('other_kw')) return 'OTHER';
+  if (tokens.some((tk) => OTHER_VISIT_FOLLOWUP_HINTS.has(tk.t) || OTHER_VISIT_FOLLOWUP_HINTS.has(fold(tk.raw)))) {
+    return 'OTHER';
+  }
   if (set.has('child')) return 'HBYC';
   return null;
 }
@@ -978,15 +1063,21 @@ export function classifyConfirmResponse(
     if (patch) addField('next_visit_date', patch);
   }
 
-  // 4. Month / HBNC day / Child age
+  // 4. Month / HBNC day / Child age / Special pregnancy
   if (parsed.fields.pregnancy_month != null && draft.visit_type !== 'HBYC') {
-    addField('pregnancy_month', { pregnancy_month: parsed.fields.pregnancy_month });
+    addField('pregnancy_month', {
+      pregnancy_month: parsed.fields.pregnancy_month,
+      ...(parsed.fields.pregnancy_month === 10 ? { special_pregnancy: 'post_term' as const } : {}),
+    });
   } else if (parsed.fields.child_age_months != null) {
     addField('child_age_months', { child_age_months: parsed.fields.child_age_months });
   } else if (hasToken('mahina') || payload.some((x) => x.ord != null)) {
     const target: FieldKey = draft.visit_type === 'HBYC' ? 'child_age_months' : 'pregnancy_month';
     const patch = parseFieldAnswer(target, payloadText, today, draft);
     if (patch) addField(target, patch);
+  }
+  if (parsed.fields.special_pregnancy && !matched.includes('pregnancy_month')) {
+    addField('special_pregnancy', { special_pregnancy: parsed.fields.special_pregnancy });
   }
 
   if (parsed.fields.hbnc_day != null) {
@@ -1183,7 +1274,17 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
       case 'visit_type':
         return fields.visit_type === 'ANC' ? 'गरोदर तपासणी' : fields.visit_type === 'HBNC' ? 'नवजात तपासणी' : fields.visit_type === 'HBYC' ? 'बाळ तपासणी' : fields.visit_type ? 'इतर भेट' : '';
       case 'pregnancy_month':
-        return fields.pregnancy_month != null ? `${fields.pregnancy_month}वा महिना` : '';
+        return fields.pregnancy_month != null
+          ? fields.pregnancy_month === 10
+            ? '10वा महिना (तारीख ओलांडली)'
+            : `${fields.pregnancy_month}वा महिना`
+          : '';
+      case 'special_pregnancy':
+        return fields.special_pregnancy === 'premature'
+          ? 'वेळेआधी प्रसूती (प्रीमेच्योर)'
+          : fields.special_pregnancy === 'post_term'
+            ? 'तारीख ओलांडली (पोस्ट-टर्म)'
+            : '';
       case 'hbnc_day':
         return fields.hbnc_day != null ? `दिवस ${fields.hbnc_day}` : '';
       case 'child_age_months':
@@ -1223,7 +1324,17 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
       case 'visit_type':
         return fields.visit_type === 'ANC' ? 'গর্ভবতী পরীক্ষা' : fields.visit_type === 'HBNC' ? 'নবজাতক পরীক্ষা' : fields.visit_type === 'HBYC' ? 'শিশু পরীক্ষা' : fields.visit_type ? 'অন্য ভিজিট' : '';
       case 'pregnancy_month':
-        return fields.pregnancy_month != null ? `${fields.pregnancy_month} মাস` : '';
+        return fields.pregnancy_month != null
+          ? fields.pregnancy_month === 10
+            ? '১০ম মাস (নির্ধারিত তারিখ পার)'
+            : `${fields.pregnancy_month} মাস`
+          : '';
+      case 'special_pregnancy':
+        return fields.special_pregnancy === 'premature'
+          ? 'সময়ের আগে প্রসব (প্রিম্যাচিউর)'
+          : fields.special_pregnancy === 'post_term'
+            ? 'নির্ধারিত তারিখ পার (পোস্ট-টার্ম)'
+            : '';
       case 'hbnc_day':
         return fields.hbnc_day != null ? `দিন ${fields.hbnc_day}` : '';
       case 'child_age_months':
@@ -1274,7 +1385,17 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
                 ? 'अन्य विज़िट'
                 : '';
       case 'pregnancy_month':
-        return fields.pregnancy_month != null ? `${hindiOrdinalWord(fields.pregnancy_month)} महीना` : '';
+        return fields.pregnancy_month != null
+          ? fields.pregnancy_month === 10
+            ? 'दसवाँ महीना, तय तारीख़ पार'
+            : `${hindiOrdinalWord(fields.pregnancy_month)} महीना`
+          : '';
+      case 'special_pregnancy':
+        return fields.special_pregnancy === 'premature'
+          ? 'समय से पहले प्रसव या प्रीमेच्योर'
+          : fields.special_pregnancy === 'post_term'
+            ? 'तय तारीख़ पार, पोस्ट-टर्म'
+            : '';
       case 'hbnc_day':
         return fields.hbnc_day != null ? `दिन ${toHindiWords(fields.hbnc_day)}` : '';
       case 'child_age_months':
@@ -1321,7 +1442,17 @@ export function buildFieldReadback(fields: VisitFields, field: FieldKey, lang: L
       case 'visit_type':
         return fields.visit_type ? `${fields.visit_type} visit` : '';
       case 'pregnancy_month':
-        return fields.pregnancy_month != null ? `${englishOrdinal(fields.pregnancy_month)} month` : '';
+        return fields.pregnancy_month != null
+          ? fields.pregnancy_month === 10
+            ? '10th month, post-term'
+            : `${englishOrdinal(fields.pregnancy_month)} month`
+          : '';
+      case 'special_pregnancy':
+        return fields.special_pregnancy === 'premature'
+          ? 'premature pregnancy alert'
+          : fields.special_pregnancy === 'post_term'
+            ? 'post-term overdue pregnancy'
+            : '';
       case 'hbnc_day':
         return fields.hbnc_day != null ? `day ${toEnglishWords(fields.hbnc_day)}` : '';
       case 'child_age_months':
@@ -1383,6 +1514,7 @@ export function buildReadbackText(
     const order: FieldKey[] = [
       'patient_name',
       'pregnancy_month',
+      'special_pregnancy',
       'hbnc_day',
       'child_age_months',
       'bp',
@@ -1404,6 +1536,7 @@ export function buildReadbackText(
       order.splice(1, 0, 'visit_type');
     }
     for (const k of order) {
+      if (k === 'special_pregnancy' && fields.pregnancy_month === 10 && fields.special_pregnancy === 'post_term') continue;
       const seg = buildFieldReadback(fields, k, lang);
       if (seg) parts.push(seg);
     }

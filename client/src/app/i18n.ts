@@ -230,7 +230,7 @@ const HI_COPY: Copy = {
     manual_name_label: 'मरीज़ का नाम',
     manual_name_placeholder: 'जैसे: सुनीता',
     manual_bp_label: 'BP (जैसे 140/90)',
-    manual_month_label: 'गर्भ का महीना (1–9)',
+    manual_month_label: 'गर्भ का महीना (1–9, 10 = तय तारीख़ पार)',
     manual_day_label: 'नवजात दिन (1, 3, 7, 14, 21, 28, 42)',
     manual_age_label: 'बच्चे की उम्र (महीने)',
     manual_date_label: 'अगली विज़िट की तारीख़',
@@ -369,7 +369,7 @@ const EN_COPY: Copy = {
     manual_name_label: 'Patient name',
     manual_name_placeholder: 'e.g. Sunita',
     manual_bp_label: 'BP (e.g. 140/90)',
-    manual_month_label: 'Pregnancy month (1–9)',
+    manual_month_label: 'Pregnancy month (1–9, 10 = Post-term)',
     manual_day_label: 'Newborn day (1, 3, 7, 14, 21, 28, 42)',
     manual_age_label: 'Child age (months)',
     manual_date_label: 'Next visit date',
@@ -563,6 +563,7 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     patient_name: 'मरीज़ का नाम',
     visit_type: 'विज़िट प्रकार',
     pregnancy_month: 'गर्भ महीना',
+    special_pregnancy: 'विशेष गर्भावस्था स्थिति',
     hbnc_day: 'नवजात दिन',
     child_age_months: 'बच्चे की उम्र',
     bp: 'BP',
@@ -583,6 +584,7 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     patient_name: 'रुग्णाचे नाव',
     visit_type: 'भेटीचा प्रकार',
     pregnancy_month: 'गरोदर महिना',
+    special_pregnancy: 'विशेष गरोदरपण स्थिती',
     hbnc_day: 'नवजात दिवस',
     child_age_months: 'बाळाचे वय',
     bp: 'BP',
@@ -603,6 +605,7 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     patient_name: 'রোগীর নাম',
     visit_type: 'ভিজিটের ধরন',
     pregnancy_month: 'গর্ভের মাস',
+    special_pregnancy: 'বিশেষ গর্ভাবস্থা',
     hbnc_day: 'নবজাতকের দিন',
     child_age_months: 'শিশুর বয়স',
     bp: 'BP',
@@ -623,6 +626,7 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
     patient_name: 'Patient name',
     visit_type: 'Visit type',
     pregnancy_month: 'Pregnancy month',
+    special_pregnancy: 'Special pregnancy case',
     hbnc_day: 'HBNC day',
     child_age_months: 'Child age',
     bp: 'BP',
@@ -644,8 +648,9 @@ export const FIELD_LABELS: Record<Lang, Record<FieldKey, string>> = {
 export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; example: string }>> = {
   hi: {
     patient_name: { q: 'मरीज़ का नाम बताइए', example: 'जैसे: "सुनीता बेन" या "कविता दीदी"' },
-    visit_type: { q: 'विज़िट किस तरह की है?', example: 'जैसे: "गर्भवती", "नवजात", या "छोटा बच्चा"' },
-    pregnancy_month: { q: 'गर्भ का कौन सा महीना है?', example: 'जैसे: "सातवाँ महीना" या "5"' },
+    visit_type: { q: 'विज़िट किस तरह की है?', example: 'जैसे: "गर्भवती", "नवजात", "छोटा बच्चा", या "अन्य विज़िट"' },
+    pregnancy_month: { q: 'गर्भ का कौन सा महीना है?', example: 'जैसे: "सातवाँ महीना", "5", या "10वाँ (तय तारीख़ पार)"' },
+    special_pregnancy: { q: 'क्या विशेष गर्भावस्था स्थिति है?', example: 'जैसे: "प्रीमेच्योर / समय से पहले" या "10वाँ महीना / तारीख़ पार"' },
     hbnc_day: { q: 'नवजात का कौन सा दिन है?', example: 'जैसे: "दिन 7" या "दिन 14" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'बच्चा कितने महीने का है?', example: 'जैसे: "9 महीने" या "1 साल"' },
     bp: { q: 'BP सही से फिर से बताइए', example: 'जैसे: "120 बाय 80" या "140 बाय 90"' },
@@ -664,8 +669,9 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
   },
   mr: {
     patient_name: { q: 'रुग्णाचे नाव सांगा', example: 'उदा.: "सुनीता ताई" किंवा "कविता बाई"' },
-    visit_type: { q: 'भेट कोणत्या प्रकारची आहे?', example: 'उदा.: "गरोदर", "नवजात", किंवा "लहान बाळ"' },
-    pregnancy_month: { q: 'गरोदरपणाचा कितवा महिना आहे?', example: 'उदा.: "सातवा महिना" किंवा "5"' },
+    visit_type: { q: 'भेट कोणत्या प्रकारची आहे?', example: 'उदा.: "गरोदर", "नवजात", "लहान बाळ", किंवा "इतर भेट"' },
+    pregnancy_month: { q: 'गरोदरपणाचा कितवा महिना आहे?', example: 'उदा.: "सातवा महिना", "5", किंवा "10वा (पोस्ट-टर्म)"' },
+    special_pregnancy: { q: 'विशेष गरोदरपण स्थिती आहे का?', example: 'उदा.: "प्रीमेच्योर" किंवा "10वा महिना / तारीख ओलांडली"' },
     hbnc_day: { q: 'नवजात बाळाचा कितवा दिवस आहे?', example: 'उदा.: "दिवस 7" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'बाळ किती महिन्यांचे आहे?', example: 'उदा.: "9 महिने" किंवा "1 वर्ष"' },
     bp: { q: 'BP पुन्हा स्पष्ट सांगा', example: 'उदा.: "120 बाय 80"' },
@@ -684,8 +690,9 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
   },
   bn: {
     patient_name: { q: 'রোগীর নাম বলুন', example: 'যেমন: "সুনীতা দিদি" বা "রীতা"' },
-    visit_type: { q: 'ভিজিটটি কোন ধরনের?', example: 'যেমন: "গর্ভবতী", "নবজাতক", বা "শিশু"' },
-    pregnancy_month: { q: 'গর্ভের কত মাস চলছে?', example: 'যেমন: "সাত মাস" বা "5"' },
+    visit_type: { q: 'ভিজিটটি কোন ধরনের?', example: 'যেমন: "গর্ভবতী", "নবজাতক", "শিশু", বা "অন্য ভিজিট"' },
+    pregnancy_month: { q: 'গর্ভের কত মাস চলছে?', example: 'যেমন: "সাত মাস", "5", বা "10ম (পোস্ট-টার্ম)"' },
+    special_pregnancy: { q: 'বিশেষ গর্ভাবস্থার লক্ষণ আছে কি?', example: 'যেমন: "প্রিম্যাচিউর" বা "১০ম মাস / তারিখ পার"' },
     hbnc_day: { q: 'নবজাতকের কততম দিন?', example: 'যেমন: "দিন 7" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'শিশুর বয়স কত মাস?', example: 'যেমন: "9 মাস" বা "1 বছর"' },
     bp: { q: 'BP আবার পরিষ্কার করে বলুন', example: 'যেমন: "120 বাই 80"' },
@@ -704,8 +711,9 @@ export const MISSING_QUESTIONS: Record<Lang, Record<FieldKey, { q: string; examp
   },
   en: {
     patient_name: { q: "Tell me the patient's name", example: 'e.g. "Sunita ben" or "Kavita"' },
-    visit_type: { q: 'What type of visit is it?', example: 'e.g. "Pregnant (ANC)", "Newborn (HBNC)", or "Child (HBYC)"' },
-    pregnancy_month: { q: 'Which month of pregnancy?', example: 'e.g. "7th month" or "5"' },
+    visit_type: { q: 'What type of visit is it?', example: 'e.g. "Pregnant (ANC)", "Newborn (HBNC)", "Child (HBYC)", or "Other visit"' },
+    pregnancy_month: { q: 'Which month of pregnancy?', example: 'e.g. "7th month", "5", or "10th month (Post-term)"' },
+    special_pregnancy: { q: 'Any special pregnancy alert?', example: 'e.g. "Premature / preterm" or "10th month / post-term"' },
     hbnc_day: { q: 'Which HBNC day is this?', example: 'e.g. "Day 7" or "Day 14" (1, 3, 7, 14, 21, 28, 42)' },
     child_age_months: { q: 'How many months old is the child?', example: 'e.g. "9 months" or "1 year"' },
     bp: { q: 'Please repeat the blood pressure', example: 'e.g. "120 by 80" or "140 by 90"' },
@@ -901,6 +909,26 @@ export function formatCordStatus(v: 'clean' | 'infected' | null | undefined, lan
   return lang === 'en' ? 'Dry & Clean ✓' : lang === 'mr' ? 'कोरडी व स्वच्छ ✓' : lang === 'bn' ? 'শুকনো ও পরিষ্কার ✓' : 'सूखी व साफ़ ✓';
 }
 
+export function formatSpecialPregnancy(v: 'premature' | 'post_term' | null | undefined, lang: Lang): string {
+  if (!v) return '—';
+  if (v === 'premature') {
+    return lang === 'en'
+      ? 'Premature / Preterm ⚠'
+      : lang === 'mr'
+        ? 'प्रीमेच्योर / वेळेआधी प्रसूती ⚠'
+        : lang === 'bn'
+          ? 'প্রিম্যাচিউর / সময়ের আগে ⚠'
+          : 'प्रीमेच्योर / समय से पहले ⚠';
+  }
+  return lang === 'en'
+    ? '10th Month / Post-term (Overdue) ⚠'
+    : lang === 'mr'
+      ? '10वा महिना / तारीख ओलांडली ⚠'
+      : lang === 'bn'
+        ? '১০ম মাস / নির্ধারিত তারিখ পার ⚠'
+        : '10वाँ महीना / तय तारीख़ पार (Post-term) ⚠';
+}
+
 const SHORT_MONTHS_HI = ['जन.', 'फ़र.', 'मार्च', 'अप्रै.', 'मई', 'जून', 'जुल.', 'अग.', 'सितं.', 'अक्टू.', 'नवं.', 'दिसं.'];
 const SHORT_MONTHS_MR = ['जाने.', 'फेब्रु.', 'मार्च', 'एप्रि.', 'मे', 'जून', 'जुलै', 'ऑग.', 'सप्टें.', 'ऑक्टो.', 'नोव्हें.', 'डिसें.'];
 const SHORT_MONTHS_BN = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
@@ -928,6 +956,8 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
     'DR-HB': 'गंभीर एनीमिया (Hb < 7)',
     'DR-LBW': 'कम जन्म वज़न (< 2.5 kg)',
     'DR-MUAC': 'गंभीर कुपोषण (MUAC < 11.5)',
+    'DR-POSTTERM': '10वाँ महीना / तय तारीख़ पार (Post-term)',
+    'DR-PRETERM': 'समय से पहले प्रसव / प्रीमेच्योर (Premature)',
     'DR-FMOVE': 'बच्चे की हरकत कम',
     'DR-CORD': 'नाभि में संक्रमण / मवाद',
     'DR-JAUNDICE': 'नवजात पीलिया',
@@ -945,6 +975,8 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
     'DR-HB': 'तीव्र रक्तक्षय (Hb < 7)',
     'DR-LBW': 'कमी जन्म वजन (< 2.5 kg)',
     'DR-MUAC': 'तीव्र कुपोषण (MUAC < 11.5)',
+    'DR-POSTTERM': '10वा महिना / तारीख ओलांडली (Post-term)',
+    'DR-PRETERM': 'वेळेआधी प्रसूती / प्रीमेच्योर (Premature)',
     'DR-FMOVE': 'बाळाची हालचाल कमी',
     'DR-CORD': 'नाळेचा संसर्ग',
     'DR-JAUNDICE': 'कावीळ (पीलिया)',
@@ -962,6 +994,8 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
     'DR-HB': 'তীব্র রক্তাল্পতা (Hb < 7)',
     'DR-LBW': 'কম জন্ম ওজন (< 2.5 kg)',
     'DR-MUAC': 'তীব্র অপুষ্টি (MUAC < 11.5)',
+    'DR-POSTTERM': '১০ম মাস / নির্ধারিত তারিখ পার (Post-term)',
+    'DR-PRETERM': 'সময়ের আগে প্রসব / প্রিম্যাচিউর (Premature)',
     'DR-FMOVE': 'বাচ্চার নড়াচড়া কম',
     'DR-CORD': 'নাভিতে সংক্রমণ',
     'DR-JAUNDICE': 'জন্ডিস',
@@ -979,6 +1013,8 @@ const DANGER_LABELS: Record<Lang, Record<string, string>> = {
     'DR-HB': 'Severe anemia (Hb < 7)',
     'DR-LBW': 'Low birth weight (< 2.5 kg)',
     'DR-MUAC': 'Severe malnutrition (MUAC < 11.5)',
+    'DR-POSTTERM': '10th month / Post-term (Overdue)',
+    'DR-PRETERM': 'Premature / Preterm pregnancy alert',
     'DR-FMOVE': 'Reduced fetal movement',
     'DR-CORD': 'Umbilical cord infection',
     'DR-JAUNDICE': 'Newborn jaundice',

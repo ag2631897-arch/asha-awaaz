@@ -32,6 +32,7 @@ export interface VisitFields {
   visit_type: VisitType | null;
   hbnc_day: HbncDay | null;
   pregnancy_month: number | null;
+  special_pregnancy?: 'premature' | 'post_term' | null;
   child_age_months: number | null;
   bp_systolic: number | null;
   bp_diastolic: number | null;
@@ -55,6 +56,7 @@ export type FieldKey =
   | 'visit_type'
   | 'hbnc_day'
   | 'pregnancy_month'
+  | 'special_pregnancy'
   | 'child_age_months'
   | 'bp'
   | 'temperature_c'
@@ -74,6 +76,7 @@ export const FIELD_ORDER: FieldKey[] = [
   'patient_name',
   'visit_type',
   'pregnancy_month',
+  'special_pregnancy',
   'hbnc_day',
   'child_age_months',
   'bp',
@@ -146,6 +149,7 @@ export function emptyFields(): VisitFields {
     visit_type: null,
     hbnc_day: null,
     pregnancy_month: null,
+    special_pregnancy: null,
     child_age_months: null,
     bp_systolic: null,
     bp_diastolic: null,

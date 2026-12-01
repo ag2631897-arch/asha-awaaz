@@ -3,8 +3,10 @@ import {
   buildReadbackText,
   classifyConfirmResponse,
   mergeWithLlm,
+  parseFieldAnswer,
   parseTranscript,
 } from '../src/core/parser/extract';
+import { emptyFields } from '../src/core/types';
 import { computeDashboard, isOverdue, nextDue } from '../src/core/schedule';
 import { buildSeedRecords } from '../src/db/seed';
 
@@ -131,6 +133,69 @@ describe('Parser, validation & danger rules (TC-01..TC-04, TC-11)', () => {
     expect(spoken).toContain('सातवां महीना');
     expect(spoken).toContain('एक सौ पचास बाई पचानवे');
     expect(spoken).toContain('सही है?');
+  });
+
+  it('recognizes "Other visit" across English, Hindi, Marathi, Bengali & Whisper Devanagari spellings', () => {
+    const empty = emptyFields();
+    for (const reply of [
+      'other visit',
+      'other',
+      'अदर विज़िट',
+      'आदर विजिट',
+      'इधर विज़िट',
+      'अन्य विज़िट',
+      'दूसरी विज़िट',
+      'general visit',
+      'इतर भेट',
+      'অন্য ভিজিট',
+    ]) {
+      expect(parseFieldAnswer('visit_type', reply, TODAY, empty)).toEqual({ visit_type: 'OTHER' });
+    }
+
+    const full = parseTranscript('Ramesh ji, other visit, BP 130 by 80, paracetamol di', TODAY);
+    expect(full.fields.patient_name).toBe('Ramesh');
+    expect(full.fields.visit_type).toBe('OTHER');
+    expect(full.missing_fields).toEqual([]);
+  });
+
+  it('handles special pregnancy cases: 10th-month post-term (DR-POSTTERM) & premature/preterm (DR-PRETERM)', () => {
+    // 10th month / post-term special case
+    const postTermHi = parseTranscript('Meena ben, dasvaan mahina, BP 124 by 80, agli visit kal', TODAY);
+    expect(postTermHi.fields.visit_type).toBe('ANC');
+    expect(postTermHi.fields.pregnancy_month).toBe(10);
+    expect(postTermHi.fields.special_pregnancy).toBe('post_term');
+    expect(postTermHi.danger_flags).toContain('DR-POSTTERM');
+    expect(postTermHi.missing_fields).toEqual([]);
+    expect(buildReadbackText(postTermHi.fields, 'hi', { dangerFlags: postTermHi.danger_flags })).toContain('दसवाँ महीना');
+
+    const postTermEn = parseTranscript('Sita didi, 10th month pregnancy, BP 120 by 80, agli visit kal', TODAY);
+    expect(postTermEn.fields.pregnancy_month).toBe(10);
+    expect(postTermEn.danger_flags).toContain('DR-POSTTERM');
+
+    // Out-of-range month (> 10, e.g. 15) is still rejected
+    const badMonth = parseTranscript('Pooja ben, pregnant 15 mahina, agli visit kal', TODAY);
+    expect(badMonth.fields.pregnancy_month).toBeNull();
+    expect(badMonth.invalid_fields).toContain('pregnancy_month');
+
+    // Premature / preterm pregnancy
+    const pretermAnc = parseTranscript(
+      'Sunita ben, premature pregnancy, 7th mahina, paani ki thaili fati, agli visit kal',
+      TODAY,
+    );
+    expect(pretermAnc.fields.visit_type).toBe('ANC');
+    expect(pretermAnc.fields.pregnancy_month).toBe(7);
+    expect(pretermAnc.fields.special_pregnancy).toBe('premature');
+    expect(pretermAnc.danger_flags).toContain('DR-PRETERM');
+
+    // Premature newborn (HBNC) triggers BOTH DR-PRETERM and DR-LBW
+    const pretermNb = parseTranscript('Rita ben, premature newborn day 1, vajan 1.9 kilo, agli visit kal', TODAY);
+    expect(pretermNb.fields.visit_type).toBe('HBNC');
+    expect(pretermNb.fields.hbnc_day).toBe(1);
+    expect(pretermNb.danger_flags).toEqual(expect.arrayContaining(['DR-PRETERM', 'DR-LBW']));
+
+    // Negated premature does not false-trigger
+    const negated = parseTranscript('Kavita ben, 7th mahina, premature nahin hai, agli visit kal', TODAY);
+    expect(negated.danger_flags).not.toContain('DR-PRETERM');
   });
 });
 

@@ -34,13 +34,19 @@ interface MuacRule {
   type: 'muac_low';
   muac_lt: number;
 }
+interface PostTermRule {
+  id: string;
+  type: 'post_term';
+  visit_types: string[];
+  month_gte: number;
+}
 interface KeywordRule {
   id: string;
   type: 'keyword';
   terms: string[];
   negation_inside?: boolean;
 }
-type Rule = BpRule | TempRule | HbRule | LbwRule | MuacRule | KeywordRule;
+type Rule = BpRule | TempRule | HbRule | LbwRule | MuacRule | PostTermRule | KeywordRule;
 
 interface CompiledKeyword {
   id: string;
@@ -115,10 +121,25 @@ export function evaluateDanger(fields: VisitFields, canonical: string): DangerRe
         flags.push(rule.id);
         terms.push(`MUAC ${fields.muac_cm} cm`);
       }
+    } else if (rule.type === 'post_term') {
+      if (
+        (fields.visit_type &&
+          rule.visit_types.includes(fields.visit_type) &&
+          fields.pregnancy_month != null &&
+          fields.pregnancy_month >= rule.month_gte) ||
+        fields.special_pregnancy === 'post_term'
+      ) {
+        flags.push(rule.id);
+        terms.push(fields.pregnancy_month != null ? `Month ${fields.pregnancy_month} (post-term)` : 'post-term');
+      }
     }
   }
 
   // Structured clinical danger checks (set by voice or 1-tap Confirm quick-checks)
+  if (fields.special_pregnancy === 'premature' && !flags.includes('DR-PRETERM')) {
+    flags.push('DR-PRETERM');
+    terms.push('premature / preterm');
+  }
   if (fields.fetal_movement === 'reduced') {
     flags.push('DR-FMOVE');
     terms.push('reduced fetal movement');
@@ -136,8 +157,9 @@ export function evaluateDanger(fields: VisitFields, canonical: string): DangerRe
   for (const rule of compiled) {
     // A measured normal temperature overrides the bare word "bukhar".
     if (rule.id === 'DR-FEVER' && (flags.includes('DR-TEMP') || (fields.temperature_c != null && fields.temperature_c < 37.5))) continue;
-    // Explicit breastfeeding_ok = true overrides keyword DR-NOFEED; already-added DR-NOFEED skips duplicate
+    // Explicit breastfeeding_ok = true overrides keyword DR-NOFEED; already-added flags skip duplicates
     if (rule.id === 'DR-NOFEED' && (fields.breastfeeding_ok === true || flags.includes('DR-NOFEED'))) continue;
+    if (flags.includes(rule.id)) continue;
     for (const { term, re } of rule.patterns) {
       const m = re.exec(text);
       if (!m) continue;

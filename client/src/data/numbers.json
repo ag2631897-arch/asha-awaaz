@@ -127,7 +127,8 @@
     "6": ["chhatha", "chhatwan", "chhatwa", "chhata", "chatha", "chhathi", "sixth", "छठा", "छठी", "छठे", "छठवां", "छठवा", "छटवा", "छटा", "छठवें"],
     "7": ["saatvaan", "satvan", "saatvan", "saatva", "satva", "saatwan", "satwan", "saatwa", "satwa", "saatve", "seventh", "सातवां", "सातवाँ", "सातवा", "सातवें", "सातवे", "साँतवा", "सातवीं"],
     "8": ["aathvaan", "athvan", "aathvan", "aathva", "athva", "aathwan", "aathwa", "athwa", "aathve", "eighth", "आठवां", "आठवाँ", "आठवा", "आठवें", "आठवे", "आँठवा", "आठवीं"],
-    "9": ["nauvaan", "nauvan", "nauva", "nauwan", "nauwa", "nawa", "navwa", "ninth", "नौवां", "नौवाँ", "नौवा", "नौवें", "नौवे", "नवां", "नवाँ", "नवा", "नवें"]
+    "9": ["nauvaan", "nauvan", "nauva", "nauwan", "nauwa", "nawa", "navwa", "ninth", "नौवां", "नौवाँ", "नौवा", "नौवें", "नौवे", "नवां", "नवाँ", "नवा", "नवें"],
+    "10": ["dasvaan", "dasvan", "dasva", "daswan", "daswa", "dasve", "dasvi", "tenth", "दसवां", "दसवाँ", "दसवा", "दसवें", "दसवे", "दसवीं", "दहावा", "दहाव्या", "দশম"]
   },
   "ordinal_suffixes": ["वां", "वा", "वें", "वे", "वी", "th", "st", "nd", "rd", "va", "vaan", "van", "wan", "waan", "ve", "vi"]
 }

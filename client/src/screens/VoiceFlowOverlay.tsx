@@ -26,6 +26,7 @@ import {
   formatFetalMovement,
   formatMedicines,
   formatShortDate,
+  formatSpecialPregnancy,
   formatVaccines,
   medicineLabel,
   vaccineLabel,
@@ -403,9 +404,17 @@ function MissingFieldView({
         <MicButton
           state={isListeningSub ? 'listening' : micSupported && isOnline ? 'idle' : 'disabled'}
           onClick={onStartSubListen}
-          label={c.mic_hint}
+          label={isListeningSub ? c.stop_listening : c.mic_hint}
           size={104}
         />
+
+        {isListeningSub && (
+          <p className="text-[14px] font-bold text-primary bg-teal-50 px-3.5 py-1.5 rounded-full border border-primary/40">
+            {lang === 'en'
+              ? '🟢 Listening… speak now (tap red button when done)'
+              : '🟢 सुन रहे हैं… अब बोलिए (बोलकर लाल बटन दबाएँ)'}
+          </p>
+        )}
 
         {state.notice === 'answer_unclear' && (
           <p className="text-[15px] font-bold text-warntext bg-warnbg px-3 py-1.5 rounded-xl border border-amber-400">
@@ -431,17 +440,38 @@ function MissingFieldView({
         )}
 
         {field === 'pregnancy_month' && (
-          <div className="grid grid-cols-5 gap-2">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => (
+          <div className="space-y-2">
+            <div className="grid grid-cols-5 gap-2">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'pregnancy_month', patch: { pregnancy_month: m }, today })}
+                  className="min-h-[56px] rounded-xl bg-surface hover:bg-teal-50 border-2 border-primary font-bold text-[20px]"
+                >
+                  {m}
+                </button>
+              ))}
               <button
-                key={m}
                 type="button"
-                onClick={() => dispatch({ type: 'PATCH_FIELD', field: 'pregnancy_month', patch: { pregnancy_month: m }, today })}
-                className="min-h-[56px] rounded-xl bg-surface hover:bg-teal-50 border-2 border-primary font-bold text-[20px]"
+                onClick={() =>
+                  dispatch({
+                    type: 'PATCH_FIELD',
+                    field: 'pregnancy_month',
+                    patch: { pregnancy_month: 10, special_pregnancy: 'post_term' },
+                    today,
+                  })
+                }
+                className="min-h-[56px] rounded-xl bg-dangerbg hover:bg-red-100 border-2 border-red-600 font-bold text-[16px] text-dangertext"
               >
-                {m}
+                10 ⚠
               </button>
-            ))}
+            </div>
+            <p className="text-[12.5px] text-muted text-center">
+              {lang === 'en'
+                ? 'Tap 10 ⚠ for post-term / overdue pregnancy (> 9 months — alerts ANM)'
+                : '10 ⚠ = तय तारीख़ पार (9 महीने पूरे — ANM को तुरंत सूचना)'}
+            </p>
           </div>
         )}
 
@@ -800,7 +830,20 @@ function ConfirmCardView({
     { key: 'visit_type', value: f.visit_type ? visitTypeLabel(f.visit_type, lang) : null },
   ];
   if (f.visit_type === 'ANC' || f.pregnancy_month != null) {
-    rows.push({ key: 'pregnancy_month', value: f.pregnancy_month != null ? String(f.pregnancy_month) : null });
+    rows.push({
+      key: 'pregnancy_month',
+      value:
+        f.pregnancy_month != null
+          ? f.pregnancy_month === 10
+            ? lang === 'en'
+              ? '10 (Post-term ⚠)'
+              : '10 (तय तारीख़ पार ⚠)'
+            : String(f.pregnancy_month)
+          : null,
+    });
+  }
+  if (f.special_pregnancy) {
+    rows.push({ key: 'special_pregnancy', value: formatSpecialPregnancy(f.special_pregnancy, lang) });
   }
   if (f.visit_type === 'HBNC' || f.hbnc_day != null) {
     rows.push({ key: 'hbnc_day', value: f.hbnc_day != null ? String(f.hbnc_day) : null });
@@ -1035,6 +1078,45 @@ function ConfirmCardView({
                 >
                   ⚠ {lang === 'en' ? 'Movement low' : 'हरकत कम'}
                 </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_FIELD',
+                      field: 'special_pregnancy',
+                      patch: { special_pregnancy: f.special_pregnancy === 'premature' ? null : 'premature' },
+                      today,
+                    })
+                  }
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.special_pregnancy === 'premature'
+                      ? 'bg-red-700 text-white border-red-700'
+                      : 'bg-white text-dangertext border-red-300'
+                  }`}
+                >
+                  ⚠ {lang === 'en' ? 'Premature / Preterm' : 'प्रीमेच्योर / समय से पहले'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_FIELD',
+                      field: 'pregnancy_month',
+                      patch:
+                        f.pregnancy_month === 10
+                          ? { pregnancy_month: 9, special_pregnancy: null }
+                          : { pregnancy_month: 10, special_pregnancy: 'post_term' },
+                      today,
+                    })
+                  }
+                  className={`min-h-[38px] px-2.5 rounded-full text-[13px] font-bold border ${
+                    f.pregnancy_month === 10 || f.special_pregnancy === 'post_term'
+                      ? 'bg-red-700 text-white border-red-700'
+                      : 'bg-white text-dangertext border-red-300'
+                  }`}
+                >
+                  ⚠ {lang === 'en' ? '10th Mo / Post-term' : '10वाँ महीना (तारीख़ पार)'}
+                </button>
                 {(['td_1', 'td_2'] as const).map((vx) => {
                   const active = (f.vaccines_given ?? []).includes(vx);
                   return (
@@ -1199,6 +1281,72 @@ function ConfirmCardView({
                   {visitTypeLabel(vt, lang)}
                 </BigButton>
               ))}
+            </div>
+          ) : state.focusedField === 'pregnancy_month' ? (
+            <div className="grid grid-cols-5 gap-2">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_FIELD',
+                      field: 'pregnancy_month',
+                      patch: { pregnancy_month: m, ...(f.special_pregnancy === 'post_term' ? { special_pregnancy: null } : {}) },
+                      today,
+                    })
+                  }
+                  className="min-h-[52px] rounded-xl bg-white border-2 border-primary font-bold text-[19px]"
+                >
+                  {m}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  dispatch({
+                    type: 'PATCH_FIELD',
+                    field: 'pregnancy_month',
+                    patch: { pregnancy_month: 10, special_pregnancy: 'post_term' },
+                    today,
+                  })
+                }
+                className="min-h-[52px] rounded-xl bg-dangerbg border-2 border-red-600 font-bold text-[15px] text-dangertext"
+              >
+                10 ⚠
+              </button>
+            </div>
+          ) : state.focusedField === 'special_pregnancy' ? (
+            <div className="grid grid-cols-1 gap-2">
+              <BigButton
+                variant="danger"
+                onClick={() =>
+                  dispatch({ type: 'PATCH_FIELD', field: 'special_pregnancy', patch: { special_pregnancy: 'premature' }, today })
+                }
+              >
+                {formatSpecialPregnancy('premature', lang)}
+              </BigButton>
+              <BigButton
+                variant="danger"
+                onClick={() =>
+                  dispatch({
+                    type: 'PATCH_FIELD',
+                    field: 'special_pregnancy',
+                    patch: { pregnancy_month: 10, special_pregnancy: 'post_term' },
+                    today,
+                  })
+                }
+              >
+                {formatSpecialPregnancy('post_term', lang)}
+              </BigButton>
+              <BigButton
+                variant="ghost"
+                onClick={() =>
+                  dispatch({ type: 'PATCH_FIELD', field: 'special_pregnancy', patch: { special_pregnancy: null }, today })
+                }
+              >
+                {lang === 'en' ? 'Clear special case' : 'सामान्य स्थिति (हटाएँ)'}
+              </BigButton>
             </div>
           ) : state.focusedField === 'hbnc_day' ? (
             <div className="grid grid-cols-4 gap-2">

@@ -65,12 +65,12 @@
       "id": "anc-danger",
       "badge_hi": "ख़तरे के संकेत",
       "badge_en": "Danger Signs",
-      "q_hi": "क्या ज़्यादा खून बहना, हाथ-पाँव या चेहरे पर सूजन, तेज़ बुखार, धुँधला दिखना या झटके तो नहीं?",
-      "q_mr": "जास्त रक्तस्राव, हात-पाय सुजणे, ताप किंवा आकडी अशी लक्षणे आहेत का?",
-      "q_bn": "অতিরিক্ত রক্তপাত, হাত-পা ফোলা, জ্বর বা খিঁচুনি কি হচ্ছে?",
-      "q_en": "Any heavy bleeding, swelling of hands/feet/face, high fever, blurred vision, or fits?",
-      "cue_hi": "[VERIFY] कोई भी संकेत मिलने पर तुरंत ANM / PHC से संपर्क करें",
-      "cue_en": "[VERIFY] Any sign triggers immediate non-diagnostic ANM alert",
+      "q_hi": "क्या ज़्यादा खून बहना, हाथ-पाँव या चेहरे पर सूजन, समय से पहले दर्द / पानी की थैली फटना, 10वाँ महीना (तारीख़ पार), तेज़ बुखार या झटके तो नहीं?",
+      "q_mr": "जास्त रक्तस्राव, हात-पाय सुजणे, वेळेआधी प्रसूती कळा, 10वा महिना (तारीख ओलांडली), ताप किंवा आकडी आहे का?",
+      "q_bn": "অতিরিক্ত রক্তপাত, হাত-পা ফোলা, সময়ের আগে ব্যথা / জল ভাঙা, ১০ম মাস (তারিখ পার), জ্বর বা খিঁচুনি কি হচ্ছে?",
+      "q_en": "Any heavy bleeding, swelling, premature pain/water breaking, 10th month overdue (post-term), high fever, or fits?",
+      "cue_hi": "[VERIFY] कोई भी संकेत या विशेष गर्भावस्था (10वाँ महीना / प्रीमेच्योर) → तुरंत ANM को सूचना",
+      "cue_en": "[VERIFY] Any danger sign or special case (10th mo post-term / premature) → immediate ANM alert",
       "say_example": "हाथ-पाँव फूल गए हैं"
     }
   ],

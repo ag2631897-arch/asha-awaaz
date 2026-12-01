@@ -20,7 +20,7 @@ const SYSTEM_PROMPT = [
   'patient_name (string|null, strip honorifics like ben/didi/ji/devi),',
   'visit_type ("ANC"|"HBNC"|"HBYC"|"OTHER"|null),',
   'hbnc_day (one of 1,3,7,14,21,28,42 or null),',
-  'pregnancy_month (1..9 or null),',
+  'pregnancy_month (1..10 where 10 = post-term/overdue, or null),',
   'child_age_months (0..60 or null),',
   'bp_systolic (60..260 or null), bp_diastolic (30..160 or null),',
   'temperature_c (34..43 or null, convert Fahrenheit to Celsius),',

@@ -6,6 +6,8 @@
     { "id": "DR-HB", "type": "hb_low", "hemoglobin_lt": 7 },
     { "id": "DR-LBW", "type": "lbw", "visit_types": ["HBNC"], "weight_lt": 2.5 },
     { "id": "DR-MUAC", "type": "muac_low", "muac_lt": 11.5 },
+    { "id": "DR-POSTTERM", "type": "post_term", "visit_types": ["ANC"], "month_gte": 10 },
+    { "id": "DR-PRETERM", "type": "keyword", "terms": ["premature", "preterm", "pre term", "pre-term", "प्रीमेच्योर", "प्रीमैच्योर", "प्रीटर्म", "samay se pehle", "samay se pahle", "समय से पहले", "adhure mahine", "अधूरे महीने", "paani ki thaili", "pani ki thaili", "पानी की थैली", "paani chhoot", "pani chhoot", "पानी छूट रहा", "पानी छूट गया", "water broke", "leaking fluid", "labor pain", "labour pain", "लेबर पेन", "प्रसव पीड़ा", "प्रसव दर्द", "कच्चा दर्द", "वेळेआधी प्रसूती", "সময়ের আগে প্রসব"] },
     { "id": "DR-BLEED", "type": "keyword", "terms": ["bleeding", "ब्लीडिंग", "khoon zyada", "khoon jyada", "khoon bah", "खून ज्यादा", "खून ज़्यादा", "खून बह", "रक्तस्राव", "raktasrav", "lal paani", "laal pani", "लाल पानी", "खून जादा जा रहा", "खून ज्यादा जा रहा"] },
     { "id": "DR-FEVER", "type": "keyword", "terms": ["bukhar", "तेज बुखार", "badan garam", "बदन गरम", "tap raha", "tap rahi", "तप रहा", "तप रही"] },
     { "id": "DR-DISCHARGE", "type": "keyword", "terms": ["badbu", "बदबू", "badboo", "smell", "foul"] },
