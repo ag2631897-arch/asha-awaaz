@@ -7,7 +7,7 @@
 **Event:** Scaler × Wispr Flow — Build for Bharat, Round 2 *(extension of Round 1 idea "ASHA Awaaz")*
 **Live HTTPS Demo (test voice on mobile/desktop):** https://asha-awaaz-production.up.railway.app
 **GitHub Repository:** https://github.com/ag2631897-arch/asha-awaaz
-**Pitch Deck & Demo Script PDFs:** [`ASHA_Awaaz_Pitch_Deck.pdf`](./docs/ASHA_Awaaz_Pitch_Deck.pdf) · [`ASHA_Awaaz_Demo_Script.pdf`](./docs/ASHA_Awaaz_Demo_Script.pdf)
+**Pitch Deck PDF:** [`ASHA_Awaaz_Pitch_Deck.pdf`](./docs/ASHA_Awaaz_Pitch_Deck.pdf) · 
 **Workflow:** Built **voice-first** with **Wispr Flow** (hands-free prompting, spec dictation & dialect test drafting), bringing Wispr Flow's frictionless spoken-dictation philosophy directly to India's rural frontline health workers.
 
 > **Demo & Safety Notice.** This is a hackathon prototype using **mock/fake data only**. Do not enter real patient information. Danger prompts are configurable rules reminding the worker to contact the ANM — they are **not** medical advice or a diagnosis. Items marked **[VERIFY]** in `docs/` must be validated against official MoHFW guidance before any real-world deployment.
